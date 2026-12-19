@@ -116,7 +116,10 @@ impl RsiReversionConfig {
     /// Returns a copy with cross-back entry behaviour set as given.
     #[must_use]
     pub fn with_require_cross_back(self, require_cross_back: bool) -> Self {
-        Self { require_cross_back, ..self }
+        Self {
+            require_cross_back,
+            ..self
+        }
     }
 
     /// Checks every field. Fields are public, so callers that mutate
@@ -298,7 +301,10 @@ pub fn compute_rsi_series(closes: &[f64], period: usize) -> Vec<Option<f64>> {
 /// not enough valid data.
 #[must_use]
 pub fn latest_rsi(closes: &[f64], period: usize) -> Option<f64> {
-    compute_rsi_series(closes, period).into_iter().last().flatten()
+    compute_rsi_series(closes, period)
+        .into_iter()
+        .last()
+        .flatten()
 }
 
 /// Clamps a raw strength score into 0.0..=1.0, mapping non-finite
@@ -543,7 +549,10 @@ mod tests {
     use super::*;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     fn falling_closes() -> Vec<f64> {
@@ -628,7 +637,10 @@ mod tests {
 
         let crossed_down = evaluate_rsi(Some(75.0), Some(65.0), &config);
         assert_eq!(crossed_down.signal, RsiSignal::ShortEntry);
-        assert_eq!(crossed_down.reason, RsiSignalReason::CrossedDownFromOverbought);
+        assert_eq!(
+            crossed_down.reason,
+            RsiSignalReason::CrossedDownFromOverbought
+        );
     }
 
     #[test]

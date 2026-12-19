@@ -321,7 +321,10 @@ mod tests {
         assert!(obv_sma(&[], 3).is_empty());
 
         assert_eq!(obv_trend(&series, 2), Some(ObvTrend::Rising));
-        assert_eq!(obv_trend(&[450.0, 300.0, 100.0], 2), Some(ObvTrend::Falling));
+        assert_eq!(
+            obv_trend(&[450.0, 300.0, 100.0], 2),
+            Some(ObvTrend::Falling)
+        );
         assert_eq!(obv_trend(&[100.0, 500.0, 100.0], 2), Some(ObvTrend::Flat));
         assert_eq!(obv_trend(&series, 0), None);
         assert_eq!(obv_trend(&series, 5), None);

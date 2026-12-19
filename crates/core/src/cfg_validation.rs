@@ -216,7 +216,11 @@ impl ValidationReport {
 
     /// One-line summary, e.g. `"2 error(s), 1 warning(s)"`.
     pub fn summary(&self) -> String {
-        format!("{} error(s), {} warning(s)", self.error_count(), self.warning_count())
+        format!(
+            "{} error(s), {} warning(s)",
+            self.error_count(),
+            self.warning_count()
+        )
     }
 }
 
@@ -241,19 +245,22 @@ impl Validator {
 
     /// Checks that a float lies within an inclusive range.
     pub fn check_range_f64(&mut self, field: &str, value: f64, min: f64, max: f64) -> &mut Self {
-        self.report.record(validate_range_f64(field, value, min, max));
+        self.report
+            .record(validate_range_f64(field, value, min, max));
         self
     }
 
     /// Checks that an unsigned integer lies within an inclusive range.
     pub fn check_range_u64(&mut self, field: &str, value: u64, min: u64, max: u64) -> &mut Self {
-        self.report.record(validate_range_u64(field, value, min, max));
+        self.report
+            .record(validate_range_u64(field, value, min, max));
         self
     }
 
     /// Checks that a value is a sane percentage.
     pub fn check_percentage(&mut self, field: &str, value: f64, allow_zero: bool) -> &mut Self {
-        self.report.record(validate_percentage(field, value, allow_zero));
+        self.report
+            .record(validate_percentage(field, value, allow_zero));
         self
     }
 
@@ -271,7 +278,8 @@ impl Validator {
 
     /// Adds a warning directly.
     pub fn warn(&mut self, field: &str, code: ErrorCode, message: impl Into<String>) -> &mut Self {
-        self.report.add_warning(FieldError::new(field, code, message));
+        self.report
+            .add_warning(FieldError::new(field, code, message));
         self
     }
 
@@ -284,7 +292,11 @@ impl Validator {
 /// Rejects empty or whitespace-only text.
 pub fn validate_non_empty(field: &str, value: &str) -> Result<(), FieldError> {
     if value.trim().is_empty() {
-        return Err(FieldError::new(field, ErrorCode::Empty, "value must not be empty"));
+        return Err(FieldError::new(
+            field,
+            ErrorCode::Empty,
+            "value must not be empty",
+        ));
     }
     Ok(())
 }
@@ -305,7 +317,11 @@ pub fn validate_max_len(field: &str, value: &str, max_len: usize) -> Result<(), 
 /// Rejects non-finite floats (NaN and infinities).
 pub fn validate_finite(field: &str, value: f64) -> Result<(), FieldError> {
     if !value.is_finite() {
-        return Err(FieldError::new(field, ErrorCode::NotFinite, "value must be a finite number"));
+        return Err(FieldError::new(
+            field,
+            ErrorCode::NotFinite,
+            "value must be a finite number",
+        ));
     }
     Ok(())
 }
@@ -460,7 +476,9 @@ pub fn is_valid_symbol(value: &str) -> bool {
     if !first_ok {
         return false;
     }
-    value.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+    value
+        .chars()
+        .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
 }
 
 /// Field-aware version of [`is_valid_symbol`].
@@ -514,7 +532,9 @@ pub fn extract_https_host(url: &str) -> Option<&str> {
 
 /// True when `host` is a known live-trading host.
 pub fn is_live_host(host: &str) -> bool {
-    LIVE_HOSTS.iter().any(|live| live.eq_ignore_ascii_case(host))
+    LIVE_HOSTS
+        .iter()
+        .any(|live| live.eq_ignore_ascii_case(host))
 }
 
 /// Validates that an endpoint is exactly the allowed testnet endpoint.
@@ -755,14 +775,20 @@ impl TradingConfigValues {
     pub fn validate(&self) -> ValidationReport {
         let mut v = Validator::new();
         v.check_symbol("symbol", &self.symbol);
-        v.report.record(validate_timeframe_secs("timeframe_secs", self.timeframe_secs));
+        v.report.record(validate_timeframe_secs(
+            "timeframe_secs",
+            self.timeframe_secs,
+        ));
         v.check_range_u64(
             "poll_interval_ms",
             self.poll_interval_ms,
             MIN_POLL_INTERVAL_MS,
             MAX_POLL_INTERVAL_MS,
         );
-        v.report.record(validate_timeout_ms("request_timeout_ms", self.request_timeout_ms));
+        v.report.record(validate_timeout_ms(
+            "request_timeout_ms",
+            self.request_timeout_ms,
+        ));
         v.check_range_u64(
             "max_retries",
             u64::from(self.max_retries),
@@ -770,9 +796,14 @@ impl TradingConfigValues {
             u64::from(MAX_RETRIES_LIMIT),
         );
         v.check_endpoint("endpoint", &self.endpoint);
-        v.report.record(validate_live_trading_disabled(self.live_trading, self.testnet));
-        v.report.record(validate_max_len("label", &self.label, MAX_TEXT_LEN));
-        v.report.record(validate_no_embedded_secret("label", &self.label));
+        v.report.record(validate_live_trading_disabled(
+            self.live_trading,
+            self.testnet,
+        ));
+        v.report
+            .record(validate_max_len("label", &self.label, MAX_TEXT_LEN));
+        v.report
+            .record(validate_no_embedded_secret("label", &self.label));
         v.report.merge(self.risk.validate());
 
         if self.request_timeout_ms <= self.poll_interval_ms {
@@ -869,7 +900,10 @@ mod tests {
             validate_testnet_endpoint("endpoint", "https://testnet.binance.vision/api").is_ok()
         );
         let live = validate_testnet_endpoint("endpoint", "https://api.binance.com");
-        assert_eq!(live.map_err(|e| e.code), Err(ErrorCode::LiveTradingForbidden));
+        assert_eq!(
+            live.map_err(|e| e.code),
+            Err(ErrorCode::LiveTradingForbidden)
+        );
         assert!(validate_testnet_endpoint("endpoint", "http://testnet.binance.vision").is_err());
         assert!(
             validate_testnet_endpoint("endpoint", "https://user:pass@testnet.binance.vision")

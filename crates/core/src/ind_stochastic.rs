@@ -609,10 +609,7 @@ mod tests {
     fn classification_and_relation() {
         assert_eq!(classify(20.0, 20.0, 80.0), Some(StochasticZone::Oversold));
         assert_eq!(classify(50.0, 20.0, 80.0), Some(StochasticZone::Neutral));
-        assert_eq!(
-            classify(80.0, 20.0, 80.0),
-            Some(StochasticZone::Overbought)
-        );
+        assert_eq!(classify(80.0, 20.0, 80.0), Some(StochasticZone::Overbought));
         assert_eq!(classify(f64::NAN, 20.0, 80.0), None);
         assert_eq!(classify(50.0, 80.0, 20.0), None);
         assert_eq!(classify(50.0, -1.0, 80.0), None);
@@ -623,19 +620,13 @@ mod tests {
             k: Some(75.0),
             d: Some(37.5),
         };
-        assert_eq!(
-            k_d_relation(above, 1e-9),
-            Some(StochasticRelation::KAboveD)
-        );
+        assert_eq!(k_d_relation(above, 1e-9), Some(StochasticRelation::KAboveD));
         let below = StochasticPoint {
             raw_k: Some(0.0),
             k: Some(0.0),
             d: Some(50.0),
         };
-        assert_eq!(
-            k_d_relation(below, 1e-9),
-            Some(StochasticRelation::KBelowD)
-        );
+        assert_eq!(k_d_relation(below, 1e-9), Some(StochasticRelation::KBelowD));
         let aligned = StochasticPoint {
             raw_k: Some(50.0),
             k: Some(50.0),

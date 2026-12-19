@@ -274,10 +274,7 @@ impl GuardReport {
 /// `trading-env`. Empty and all-dash inputs normalize to an empty string.
 #[must_use]
 pub fn normalize_token(raw: &str) -> String {
-    let trimmed = raw
-        .trim()
-        .trim_matches(['"', '\''])
-        .trim_start_matches('-');
+    let trimmed = raw.trim().trim_matches(['"', '\'']).trim_start_matches('-');
     let mut out = String::with_capacity(trimmed.len());
     let mut last_was_dash = true;
     for ch in trimmed.chars() {
@@ -467,8 +464,13 @@ pub fn check_flag(flag: &str, value: Option<&str>) -> Result<(), GuardError> {
 pub fn endpoint_host(endpoint: &str) -> String {
     let trimmed = endpoint.trim();
     let after_scheme = trimmed.split_once("://").map_or(trimmed, |(_, rest)| rest);
-    let authority = after_scheme.split(['/', '?', '#']).next().unwrap_or_default();
-    let host_and_port = authority.rsplit_once('@').map_or(authority, |(_, rest)| rest);
+    let authority = after_scheme
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or_default();
+    let host_and_port = authority
+        .rsplit_once('@')
+        .map_or(authority, |(_, rest)| rest);
     let host = host_and_port
         .split(':')
         .next()
@@ -614,7 +616,10 @@ impl EnvGuard {
 
     /// Add a finished report to the running total.
     pub fn absorb(&mut self, report: &GuardReport) {
-        self.checked_total = self.checked_total.checked_add(report.checked).unwrap_or(usize::MAX);
+        self.checked_total = self
+            .checked_total
+            .checked_add(report.checked)
+            .unwrap_or(usize::MAX);
     }
 
     /// Check an argument list and absorb the report. See [`check_args`].
@@ -679,20 +684,41 @@ mod tests {
                 "{live} should be refused as live: {parsed:?}"
             );
         }
-        assert_eq!(parse_environment(" TestNet "), Ok(AllowedEnvironment::Testnet));
-        assert_eq!(parse_environment("paper_trading"), Ok(AllowedEnvironment::Paper));
-        assert_eq!(parse_environment("BACKTEST"), Ok(AllowedEnvironment::Backtest));
+        assert_eq!(
+            parse_environment(" TestNet "),
+            Ok(AllowedEnvironment::Testnet)
+        );
+        assert_eq!(
+            parse_environment("paper_trading"),
+            Ok(AllowedEnvironment::Paper)
+        );
+        assert_eq!(
+            parse_environment("BACKTEST"),
+            Ok(AllowedEnvironment::Backtest)
+        );
         assert_eq!(AllowedEnvironment::default(), AllowedEnvironment::Testnet);
     }
 
     #[test]
     fn unknown_and_empty_environments_fail_closed() {
-        assert!(matches!(parse_environment(""), Err(GuardError::EmptyValue { .. })));
-        assert!(matches!(parse_environment("   "), Err(GuardError::EmptyValue { .. })));
-        assert!(matches!(parse_environment("moon"), Err(GuardError::UnknownEnvironment { .. })));
+        assert!(matches!(
+            parse_environment(""),
+            Err(GuardError::EmptyValue { .. })
+        ));
+        assert!(matches!(
+            parse_environment("   "),
+            Err(GuardError::EmptyValue { .. })
+        ));
+        assert!(matches!(
+            parse_environment("moon"),
+            Err(GuardError::UnknownEnvironment { .. })
+        ));
         // Segment matching: near-miss words are unknown, not live.
         assert!(!is_live_token("alive"));
-        assert!(matches!(parse_environment("alive"), Err(GuardError::UnknownEnvironment { .. })));
+        assert!(matches!(
+            parse_environment("alive"),
+            Err(GuardError::UnknownEnvironment { .. })
+        ));
         assert!(is_live_token("enable-live-trading"));
     }
 
@@ -726,13 +752,22 @@ mod tests {
         assert!(check_flag("--env=testnet", None).is_ok());
         assert!(check_flag("--mode", Some("paper")).is_ok());
         assert!(check_flag("--network=sandbox", None).is_ok());
-        assert!(matches!(check_flag("--env=live", None), Err(GuardError::LiveModeRefused { .. })));
+        assert!(matches!(
+            check_flag("--env=live", None),
+            Err(GuardError::LiveModeRefused { .. })
+        ));
         assert!(matches!(
             check_flag("--mode", Some("production")),
             Err(GuardError::LiveModeRefused { .. })
         ));
-        assert!(matches!(check_flag("--env", None), Err(GuardError::EmptyValue { .. })));
-        assert!(matches!(check_flag("", None), Err(GuardError::EmptyValue { .. })));
+        assert!(matches!(
+            check_flag("--env", None),
+            Err(GuardError::EmptyValue { .. })
+        ));
+        assert!(matches!(
+            check_flag("", None),
+            Err(GuardError::EmptyValue { .. })
+        ));
     }
 
     #[test]
@@ -792,7 +827,10 @@ mod tests {
         assert!(check_endpoint("https://mainnet.example.com").is_err());
         assert!(check_endpoint("https://live.example.com").is_err());
         assert!(check_endpoint("https://example.com/data").is_ok());
-        assert!(matches!(check_endpoint(""), Err(GuardError::EmptyValue { .. })));
+        assert!(matches!(
+            check_endpoint(""),
+            Err(GuardError::EmptyValue { .. })
+        ));
         assert_eq!(
             endpoint_host("https://user@testnet.binance.vision:8443/x?y=1"),
             TESTNET_BINANCE_HOST
@@ -804,11 +842,15 @@ mod tests {
     fn guard_accumulates_checked_total_and_errors_describe_themselves() {
         let mut guard = EnvGuard::new();
         assert_eq!(guard.checked_total, 0);
-        guard.check_args(&strings(&["--env=testnet"])).expect("testnet args should pass");
+        guard
+            .check_args(&strings(&["--env=testnet"]))
+            .expect("testnet args should pass");
         guard
             .check_endpoint("https://testnet.binance.vision")
             .expect("testnet endpoint should pass");
-        let environment = guard.parse_environment("paper").expect("paper should parse");
+        let environment = guard
+            .parse_environment("paper")
+            .expect("paper should parse");
         assert_eq!(environment, AllowedEnvironment::Paper);
         assert_eq!(guard.checked_total, 3);
 

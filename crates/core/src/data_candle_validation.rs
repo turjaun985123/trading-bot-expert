@@ -85,12 +85,22 @@ pub struct ValidationIssue {
 impl ValidationIssue {
     /// Creates an error-severity issue.
     pub fn error(index: usize, kind: IssueKind, message: String) -> Self {
-        Self { index, severity: Severity::Error, kind, message }
+        Self {
+            index,
+            severity: Severity::Error,
+            kind,
+            message,
+        }
     }
 
     /// Creates a warning-severity issue.
     pub fn warning(index: usize, kind: IssueKind, message: String) -> Self {
-        Self { index, severity: Severity::Warning, kind, message }
+        Self {
+            index,
+            severity: Severity::Warning,
+            kind,
+            message,
+        }
     }
 
     /// Returns `true` when this issue is an error.
@@ -298,7 +308,10 @@ impl ValidationReport {
 
     /// All findings of one kind, in report order.
     pub fn issues_of_kind(&self, kind: IssueKind) -> Vec<&ValidationIssue> {
-        self.issues.iter().filter(|issue| issue.kind == kind).collect()
+        self.issues
+            .iter()
+            .filter(|issue| issue.kind == kind)
+            .collect()
     }
 }
 
@@ -340,7 +353,13 @@ pub fn validate_series_with(candles: &[Candle], config: &ValidationConfig) -> Va
     for (index, candle) in candles.iter().enumerate() {
         validate_one(candle, index, config, &mut report.issues);
         if index > 0 {
-            validate_adjacent(&candles[index - 1], candle, index, config, &mut report.issues);
+            validate_adjacent(
+                &candles[index - 1],
+                candle,
+                index,
+                config,
+                &mut report.issues,
+            );
         }
     }
     report
@@ -462,7 +481,10 @@ pub fn validate_prices(
         issues.push(ValidationIssue::error(
             index,
             IssueKind::HighBelowLow,
-            format!("candle {index} high {} is below low {}", candle.high, candle.low),
+            format!(
+                "candle {index} high {} is below low {}",
+                candle.high, candle.low
+            ),
         ));
     }
     let body_high = candle.open.max(candle.close);
@@ -470,7 +492,10 @@ pub fn validate_prices(
         issues.push(ValidationIssue::error(
             index,
             IssueKind::HighBelowOpenOrClose,
-            format!("candle {index} high {} is below open/close {}", candle.high, body_high),
+            format!(
+                "candle {index} high {} is below open/close {}",
+                candle.high, body_high
+            ),
         ));
     }
     let body_low = candle.open.min(candle.close);
@@ -478,7 +503,10 @@ pub fn validate_prices(
         issues.push(ValidationIssue::error(
             index,
             IssueKind::LowAboveOpenOrClose,
-            format!("candle {index} low {} is above open/close {}", candle.low, body_low),
+            format!(
+                "candle {index} low {} is above open/close {}",
+                candle.low, body_low
+            ),
         ));
     }
 }
@@ -518,9 +546,7 @@ pub fn validate_volumes(
             ));
         }
     }
-    if let (Some(taker_quote), Some(quote)) =
-        (candle.taker_buy_quote_volume, candle.quote_volume)
-    {
+    if let (Some(taker_quote), Some(quote)) = (candle.taker_buy_quote_volume, candle.quote_volume) {
         if !taker_quote.is_finite() || taker_quote < 0.0 || taker_quote > quote + volume_tol {
             issues.push(ValidationIssue::error(
                 index,
@@ -548,7 +574,10 @@ pub fn validate_times(
         issues.push(ValidationIssue::error(
             index,
             IssueKind::NonPositiveOpenTime,
-            format!("candle {index} open time is not positive: {}", candle.open_time_ms),
+            format!(
+                "candle {index} open time is not positive: {}",
+                candle.open_time_ms
+            ),
         ));
     }
     match candle.duration_ms() {
@@ -702,10 +731,21 @@ mod tests {
     #[test]
     fn ordering_violations_are_errors() {
         // High below close, low above open.
-        let bad = Candle::new(1_700_000_040_000, 1_700_000_099_999, 100.0, 101.0, 99.0, 105.0, 1.0);
+        let bad = Candle::new(
+            1_700_000_040_000,
+            1_700_000_099_999,
+            100.0,
+            101.0,
+            99.0,
+            105.0,
+            1.0,
+        );
         let report = validate_candle(&bad);
         assert!(!report.is_valid());
-        assert_eq!(report.issues_of_kind(IssueKind::HighBelowOpenOrClose).len(), 1);
+        assert_eq!(
+            report.issues_of_kind(IssueKind::HighBelowOpenOrClose).len(),
+            1
+        );
 
         let inverted = Candle::new(
             1_700_000_040_000,
@@ -742,8 +782,18 @@ mod tests {
         candle.taker_buy_volume = Some(99.0);
         candle.taker_buy_quote_volume = Some(2_000.0);
         let report = validate_candle(&candle);
-        assert_eq!(report.issues_of_kind(IssueKind::TakerBuyExceedsVolume).len(), 1);
-        assert_eq!(report.issues_of_kind(IssueKind::TakerBuyQuoteExceedsQuoteVolume).len(), 1);
+        assert_eq!(
+            report
+                .issues_of_kind(IssueKind::TakerBuyExceedsVolume)
+                .len(),
+            1
+        );
+        assert_eq!(
+            report
+                .issues_of_kind(IssueKind::TakerBuyQuoteExceedsQuoteVolume)
+                .len(),
+            1
+        );
 
         let backwards = Candle::new(2_000, 1_000, 100.0, 110.0, 95.0, 105.0, 1.0);
         let report = validate_candle(&backwards);

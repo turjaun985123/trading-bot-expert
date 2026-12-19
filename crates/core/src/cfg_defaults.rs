@@ -284,7 +284,10 @@ impl SafeDefaults {
         if !fraction_in(self.max_position_fraction, MAX_POSITION_FRACTION) {
             issues.push(ConfigIssue::MaxPositionOutOfRange);
         }
-        if !fraction_in(self.daily_loss_limit_fraction, MAX_DAILY_LOSS_LIMIT_FRACTION) {
+        if !fraction_in(
+            self.daily_loss_limit_fraction,
+            MAX_DAILY_LOSS_LIMIT_FRACTION,
+        ) {
             issues.push(ConfigIssue::DailyLossLimitOutOfRange);
         }
         if self.max_open_positions == 0 || self.max_open_positions > MAX_OPEN_POSITIONS {
@@ -503,7 +506,10 @@ mod tests {
         let fixed = cfg.clamped();
         assert!(fixed.validate().is_ok());
         assert_eq!(fixed.symbol, DEFAULT_SYMBOL);
-        assert!(close(fixed.risk_per_trade_fraction, MAX_RISK_PER_TRADE_FRACTION));
+        assert!(close(
+            fixed.risk_per_trade_fraction,
+            MAX_RISK_PER_TRADE_FRACTION
+        ));
         assert_eq!(fixed.max_open_positions, 1);
         assert_eq!(fixed.poll_interval_ms, MIN_POLL_INTERVAL_MS);
         assert!(close(fixed.paper_balance, DEFAULT_PAPER_BALANCE));
@@ -540,7 +546,10 @@ mod tests {
         let lines = SafeDefaults::new().summary_lines();
         assert!(lines.iter().any(|line| line == "mode=paper"));
         assert!(lines.iter().any(|line| line == "symbol=BTCUSDT"));
-        for issue in [ConfigIssue::InvalidSymbol, ConfigIssue::PollIntervalTooSmall] {
+        for issue in [
+            ConfigIssue::InvalidSymbol,
+            ConfigIssue::PollIntervalTooSmall,
+        ] {
             assert!(!issue.message().is_empty());
         }
     }

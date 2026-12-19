@@ -96,11 +96,19 @@ pub fn vwap_typical(
     closes: &[f64],
     volumes: &[f64],
 ) -> Vec<Option<f64>> {
-    let len = highs.len().min(lows.len()).min(closes.len()).min(volumes.len());
+    let len = highs
+        .len()
+        .min(lows.len())
+        .min(closes.len())
+        .min(volumes.len());
     let mut out = Vec::with_capacity(len);
     let mut sum_price_volume = 0.0_f64;
     let mut sum_volume = 0.0_f64;
-    let bars = highs.iter().zip(lows.iter()).zip(closes.iter()).zip(volumes.iter());
+    let bars = highs
+        .iter()
+        .zip(lows.iter())
+        .zip(closes.iter())
+        .zip(volumes.iter());
     for (((&high, &low), &close), &volume) in bars {
         match typical_price(high, low, close) {
             Some(price) if is_valid_bar(price, volume) => {

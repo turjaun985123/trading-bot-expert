@@ -409,7 +409,10 @@ mod tests {
     fn empty_and_short_inputs_are_insufficient() {
         let filter = TrendFilter::with_params(5, 5, 0.001).expect("valid params");
         assert_eq!(filter.direction(&[]), TrendDirection::InsufficientData);
-        assert_eq!(filter.direction(&rising(9)), TrendDirection::InsufficientData);
+        assert_eq!(
+            filter.direction(&rising(9)),
+            TrendDirection::InsufficientData
+        );
         // Exactly ma_period + slope_lookback prices is enough.
         assert_eq!(filter.direction(&rising(10)), TrendDirection::Up);
         let reading = filter.evaluate(&[]);
@@ -421,9 +424,15 @@ mod tests {
     fn non_finite_and_zero_inputs_do_not_panic() {
         let filter = TrendFilter::with_params(3, 2, 0.0).expect("valid params");
         let with_nan = vec![1.0, 2.0, f64::NAN, 4.0, 5.0];
-        assert_eq!(filter.direction(&with_nan), TrendDirection::InsufficientData);
+        assert_eq!(
+            filter.direction(&with_nan),
+            TrendDirection::InsufficientData
+        );
         let with_inf = vec![1.0, 2.0, 3.0, f64::INFINITY, 5.0];
-        assert_eq!(filter.direction(&with_inf), TrendDirection::InsufficientData);
+        assert_eq!(
+            filter.direction(&with_inf),
+            TrendDirection::InsufficientData
+        );
         // Previous MA of zero cannot form a relative slope.
         let zeros_then_rise = vec![0.0, 0.0, 0.0, 1.0, 2.0];
         let reading = filter.evaluate(&zeros_then_rise);
@@ -445,7 +454,10 @@ mod tests {
             min_slope: -1.0,
         });
         assert!(!broken.config.is_valid());
-        assert_eq!(broken.direction(&rising(100)), TrendDirection::InsufficientData);
+        assert_eq!(
+            broken.direction(&rising(100)),
+            TrendDirection::InsufficientData
+        );
     }
 
     #[test]
@@ -456,7 +468,10 @@ mod tests {
         assert_eq!(classify_slope(0.01, 0.01), TrendDirection::Flat);
         assert_eq!(classify_slope(-0.01, 0.01), TrendDirection::Flat);
         assert_eq!(classify_slope(0.0, 0.0), TrendDirection::Flat);
-        assert_eq!(classify_slope(f64::NAN, 0.01), TrendDirection::InsufficientData);
+        assert_eq!(
+            classify_slope(f64::NAN, 0.01),
+            TrendDirection::InsufficientData
+        );
     }
 
     #[test]
@@ -492,7 +507,10 @@ mod tests {
         assert!(config.is_valid());
         assert_eq!(config.required_len(), 60);
         let filter = TrendFilter::default();
-        assert_eq!(filter.direction(&rising(59)), TrendDirection::InsufficientData);
+        assert_eq!(
+            filter.direction(&rising(59)),
+            TrendDirection::InsufficientData
+        );
         assert_eq!(filter.direction(&rising(60)), TrendDirection::Up);
     }
 }

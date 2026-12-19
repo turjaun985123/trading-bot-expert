@@ -143,7 +143,10 @@ impl MacdSeries {
 
     /// The most recent point that has a defined signal/histogram, if any.
     pub fn last_with_signal(&self) -> Option<&MacdPoint> {
-        self.points.iter().rev().find(|point| point.signal.is_some())
+        self.points
+            .iter()
+            .rev()
+            .find(|point| point.signal.is_some())
     }
 }
 
@@ -459,7 +462,11 @@ mod tests {
             .expect("finite input")
             .expect("series is long enough");
         // The fast EMA tracks the rise more closely than the slow EMA.
-        assert!(last.macd > 0.0, "macd should be positive, got {}", last.macd);
+        assert!(
+            last.macd > 0.0,
+            "macd should be positive, got {}",
+            last.macd
+        );
         let signal = last.signal.expect("signal is defined");
         let histogram = last.histogram.expect("histogram is defined");
         assert_close(histogram, last.macd - signal);

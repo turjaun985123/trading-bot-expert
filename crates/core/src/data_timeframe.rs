@@ -216,7 +216,10 @@ impl Timeframe {
             "1week" => "1w",
             other => other,
         };
-        Self::ALL.iter().copied().find(|tf| tf.as_str() == normalized)
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|tf| tf.as_str() == normalized)
     }
 
     /// The timeframe whose length is exactly `seconds`, if one exists.
@@ -226,7 +229,9 @@ impl Timeframe {
 
     /// The timeframe whose length is exactly `minutes`, if one exists.
     pub fn from_minutes(minutes: u64) -> Option<Timeframe> {
-        minutes.checked_mul(SECONDS_PER_MINUTE).and_then(Self::from_seconds)
+        minutes
+            .checked_mul(SECONDS_PER_MINUTE)
+            .and_then(Self::from_seconds)
     }
 
     /// True for timeframes shorter than one day.
@@ -319,7 +324,9 @@ impl Timeframe {
         let offset = self.alignment_offset_secs();
         let shifted = timestamp_secs.checked_sub(offset)?;
         let bucket = shifted.div_euclid(self.seconds_i64());
-        bucket.checked_mul(self.seconds_i64()).and_then(|s| s.checked_add(offset))
+        bucket
+            .checked_mul(self.seconds_i64())
+            .and_then(|s| s.checked_add(offset))
     }
 
     /// Start of the bar containing `timestamp_secs`.
@@ -359,13 +366,15 @@ impl Timeframe {
     /// First bar boundary strictly after `timestamp_secs`, or `None` on
     /// overflow near `i64::MAX`.
     pub fn next_boundary_checked(self, timestamp_secs: i64) -> Option<i64> {
-        self.align_down_checked(timestamp_secs)?.checked_add(self.seconds_i64())
+        self.align_down_checked(timestamp_secs)?
+            .checked_add(self.seconds_i64())
     }
 
     /// First bar boundary strictly after `timestamp_secs`, saturating to
     /// `i64::MAX` on overflow.
     pub fn next_boundary(self, timestamp_secs: i64) -> i64 {
-        self.next_boundary_checked(timestamp_secs).unwrap_or(i64::MAX)
+        self.next_boundary_checked(timestamp_secs)
+            .unwrap_or(i64::MAX)
     }
 
     /// Last bar boundary strictly before `timestamp_secs`, or `None` on
@@ -382,7 +391,8 @@ impl Timeframe {
     /// Last bar boundary strictly before `timestamp_secs`, saturating to
     /// `i64::MIN` on underflow.
     pub fn prev_boundary(self, timestamp_secs: i64) -> i64 {
-        self.prev_boundary_checked(timestamp_secs).unwrap_or(i64::MIN)
+        self.prev_boundary_checked(timestamp_secs)
+            .unwrap_or(i64::MIN)
     }
 
     /// Index of the bar containing `timestamp_secs`, counting from the
@@ -397,7 +407,9 @@ impl Timeframe {
     /// falls outside the `i64` range.
     pub fn bucket_start(self, index: i64) -> Option<i64> {
         let offset = self.alignment_offset_secs();
-        index.checked_mul(self.seconds_i64()).and_then(|s| s.checked_add(offset))
+        index
+            .checked_mul(self.seconds_i64())
+            .and_then(|s| s.checked_add(offset))
     }
 
     /// End (exclusive) of the bar starting at `bar_start_secs`, or `None`
@@ -419,7 +431,8 @@ impl Timeframe {
     /// `None` on overflow. The result keeps the same offset within its
     /// bar as the input.
     pub fn add_bars(self, timestamp_secs: i64, bars: i64) -> Option<i64> {
-        bars.checked_mul(self.seconds_i64()).and_then(|d| timestamp_secs.checked_add(d))
+        bars.checked_mul(self.seconds_i64())
+            .and_then(|d| timestamp_secs.checked_add(d))
     }
 
     /// Number of whole bars between the bars containing `start_secs` and
@@ -427,7 +440,8 @@ impl Timeframe {
     /// both fall in the same bar, negative when `end` precedes `start`.
     /// Saturates rather than overflowing on extreme inputs.
     pub fn bars_between(self, start_secs: i64, end_secs: i64) -> i64 {
-        self.bucket_index(end_secs).saturating_sub(self.bucket_index(start_secs))
+        self.bucket_index(end_secs)
+            .saturating_sub(self.bucket_index(start_secs))
     }
 
     /// Seconds from `timestamp_secs` to the end of its bar, in
@@ -485,7 +499,9 @@ impl FromStr for Timeframe {
     type Err = TimeframeParseError;
 
     fn from_str(text: &str) -> Result<Self, Self::Err> {
-        Timeframe::parse(text).ok_or_else(|| TimeframeParseError { input: text.to_string() })
+        Timeframe::parse(text).ok_or_else(|| TimeframeParseError {
+            input: text.to_string(),
+        })
     }
 }
 

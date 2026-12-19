@@ -268,22 +268,34 @@ impl OscillatorBounds {
 
     /// Bounds for a unit oscillator, `[0, 1]`.
     pub fn unit() -> Self {
-        Self { min: UNIT_MIN, max: UNIT_MAX }
+        Self {
+            min: UNIT_MIN,
+            max: UNIT_MAX,
+        }
     }
 
     /// Bounds for a percent oscillator, `[0, 100]`.
     pub fn percent() -> Self {
-        Self { min: PERCENT_MIN, max: PERCENT_MAX }
+        Self {
+            min: PERCENT_MIN,
+            max: PERCENT_MAX,
+        }
     }
 
     /// Bounds for a signed oscillator, `[-1, 1]`.
     pub fn signed() -> Self {
-        Self { min: SIGNED_MIN, max: SIGNED_MAX }
+        Self {
+            min: SIGNED_MIN,
+            max: SIGNED_MAX,
+        }
     }
 
     /// Bounds for a Williams %R oscillator, `[-100, 0]`.
     pub fn williams() -> Self {
-        Self { min: WILLIAMS_MIN, max: WILLIAMS_MAX }
+        Self {
+            min: WILLIAMS_MIN,
+            max: WILLIAMS_MAX,
+        }
     }
 
     /// Width of the range, saturating to infinity for extreme bounds.
@@ -534,7 +546,10 @@ mod tests {
     use super::*;
 
     fn assert_approx(actual: f64, expected: f64) {
-        assert!(approx_eq(actual, expected, 1e-9), "expected {expected}, got {actual}");
+        assert!(
+            approx_eq(actual, expected, 1e-9),
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -579,7 +594,10 @@ mod tests {
         assert!(normalize_unit(0.5, 0.0, f64::INFINITY).is_none());
         assert!(normalize_percent(f64::NAN, 0.0, 1.0).is_none());
         assert_approx(normalize_unit(f64::INFINITY, 0.0, 1.0).expect("ok"), 1.0);
-        assert_approx(normalize_unit(f64::NEG_INFINITY, 0.0, 1.0).expect("ok"), 0.0);
+        assert_approx(
+            normalize_unit(f64::NEG_INFINITY, 0.0, 1.0).expect("ok"),
+            0.0,
+        );
         // Extreme bounds must not overflow into NaN or out of range.
         let extreme = normalize_unit(0.0, -1.0e308, 1.0e308).expect("finite");
         assert!(OscillatorBounds::unit().contains(extreme));
@@ -676,8 +694,8 @@ mod tests {
                 signed.is_sign_positive() == value.is_sign_positive()
                     || approx_eq(signed, 0.0, EPSILON)
             );
-            let round_trip = percent_from_centered(center_percent(percent).expect("ok"))
-                .expect("finite");
+            let round_trip =
+                percent_from_centered(center_percent(percent).expect("ok")).expect("finite");
             assert!(approx_eq(round_trip, percent, 1e-9));
         }
     }

@@ -48,7 +48,12 @@ Triage first: 3 agents (reproduce, root-cause, scope) before scaling.
 - Expected: a Pirbaba GUI library (window, widgets, chart drawing).
 - Actual: absent entirely.
 - Severity: medium (parity goal), not blocking foundation/CLI steps.
-- Workaround: Pirbaba variant stays CLI-only until a GUI library exists.
+- Workaround: Pirbaba variant stays CLI-only until a GUI library exists;
+  Rust GUI proceeds meanwhile.
+- Fix home (owner ruling 2026-12-19): full GUI library target (100 agents)
+  in its own public repo https://github.com/turjaun985123/pirbaba-gui —
+  no GUI library code is built in this trading-bot repo. The Pirbaba
+  variant GUI lands when that library exists.
 - Recommended agents: 100 (GUI library), after 3-agent triage.
 
 ## P5 — No SQLite binding (audit/trade storage)

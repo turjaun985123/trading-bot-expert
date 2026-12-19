@@ -263,7 +263,10 @@ pub fn bollinger_bands(prices: &[f64], config: BollingerConfig) -> Vec<Option<Bo
             continue;
         }
         let start = available - config.period;
-        bands.push(band_for_window(&prices[start..available], config.multiplier));
+        bands.push(band_for_window(
+            &prices[start..available],
+            config.multiplier,
+        ));
     }
     bands
 }

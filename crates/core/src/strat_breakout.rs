@@ -308,7 +308,9 @@ pub fn evaluate_latest(
     position: Position,
 ) -> Result<BreakoutEvaluation, BreakoutError> {
     config.validate()?;
-    let required = config.required_bars().ok_or(BreakoutError::PeriodOverflow)?;
+    let required = config
+        .required_bars()
+        .ok_or(BreakoutError::PeriodOverflow)?;
     let Some(current) = bars.last() else {
         return Ok(BreakoutEvaluation::idle(position, None));
     };
@@ -431,7 +433,9 @@ mod tests {
     const EPS: f64 = 1e-9;
 
     fn flat_bars(count: usize, price: f64) -> Vec<Bar> {
-        (0..count).map(|_| Bar::new(price + 1.0, price - 1.0, price)).collect()
+        (0..count)
+            .map(|_| Bar::new(price + 1.0, price - 1.0, price))
+            .collect()
     }
 
     fn small_config() -> BreakoutConfig {
@@ -491,8 +495,8 @@ mod tests {
         assert!(eval.entry_channel.is_some());
 
         // Warm-up and empty input are idle, not errors or panics.
-        let warm = evaluate_latest(&bars[..2], &config, Position::Flat)
-            .expect("warm-up evaluation");
+        let warm =
+            evaluate_latest(&bars[..2], &config, Position::Flat).expect("warm-up evaluation");
         assert_eq!(warm.signal, SignalKind::None);
         assert!(warm.entry_channel.is_none());
         let empty = evaluate_latest(&[], &config, Position::Long).expect("empty evaluation");

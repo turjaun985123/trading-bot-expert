@@ -203,9 +203,7 @@ impl Decimal {
 
     /// Exact multiplication by a whole number, or `None` on overflow.
     pub fn checked_mul_int(self, factor: i64) -> Option<Self> {
-        self.units
-            .checked_mul(factor as i128)
-            .map(Self::from_units)
+        self.units.checked_mul(factor as i128).map(Self::from_units)
     }
 
     /// Division by a whole number, truncated toward zero.

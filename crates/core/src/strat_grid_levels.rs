@@ -120,7 +120,12 @@ impl GridConfig {
     /// Create a configuration. Call [`GridConfig::validate`] (or build a
     /// [`Grid`], which validates) before relying on it.
     pub fn new(lower: f64, upper: f64, level_count: usize, kind: GridKind) -> GridConfig {
-        GridConfig { lower, upper, level_count, kind }
+        GridConfig {
+            lower,
+            upper,
+            level_count,
+            kind,
+        }
     }
 
     /// Check every field, returning the first problem found.
@@ -191,7 +196,11 @@ impl GridLevel {
     /// Create a level. `spacing_to_next` is normally filled in by the
     /// generators in this module.
     pub fn new(index: usize, price: f64, spacing_to_next: Option<f64>) -> GridLevel {
-        GridLevel { index, price, spacing_to_next }
+        GridLevel {
+            index,
+            price,
+            spacing_to_next,
+        }
     }
 }
 
@@ -234,7 +243,10 @@ pub struct Grid {
 impl Grid {
     /// Build a grid from a configuration.
     pub fn from_config(config: &GridConfig) -> Result<Grid, GridError> {
-        Ok(Grid { levels: generate_levels(config)?, kind: Some(config.kind) })
+        Ok(Grid {
+            levels: generate_levels(config)?,
+            kind: Some(config.kind),
+        })
     }
 
     /// Build a grid from explicit prices.
@@ -243,7 +255,10 @@ impl Grid {
     /// least [`MIN_LEVELS`] entries and at most [`MAX_LEVELS`].
     pub fn from_prices(prices: &[f64]) -> Result<Grid, GridError> {
         validate_prices(prices)?;
-        Ok(Grid { levels: levels_from_prices(prices), kind: None })
+        Ok(Grid {
+            levels: levels_from_prices(prices),
+            kind: None,
+        })
     }
 
     /// Number of levels in the ladder.
@@ -670,7 +685,10 @@ mod tests {
         assert!(approx(stats.max, 10.0));
         assert!(approx(stats.mean, 10.0));
         assert!(grid.levels[10].spacing_to_next.is_none());
-        assert!(approx(grid.levels[0].spacing_to_next.expect("spacing"), 10.0));
+        assert!(approx(
+            grid.levels[0].spacing_to_next.expect("spacing"),
+            10.0
+        ));
     }
 
     #[test]
@@ -804,6 +822,9 @@ mod tests {
         assert_eq!(GridKind::from_name("Geometric"), Some(GridKind::Geometric));
         assert_eq!(GridKind::from_name("triangle"), None);
         assert_eq!(format!("{}", GridKind::Arithmetic), "arithmetic");
-        assert_eq!(format!("{}", GridError::TooFewLevels), "grid needs at least two levels");
+        assert_eq!(
+            format!("{}", GridError::TooFewLevels),
+            "grid needs at least two levels"
+        );
     }
 }

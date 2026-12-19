@@ -467,7 +467,10 @@ mod tests {
     use super::*;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -553,7 +556,10 @@ mod tests {
 
     #[test]
     fn atr_mode_and_series_evaluation() {
-        let mode = TrailMode::AtrMultiple { atr: 2.0, multiple: 3.0 };
+        let mode = TrailMode::AtrMultiple {
+            atr: 2.0,
+            multiple: 3.0,
+        };
         let mut tracker =
             TrailingStopTracker::new(PositionSide::Long, 100.0, mode).expect("valid tracker");
         assert_close(tracker.stop_price.expect("active"), 94.0);
@@ -612,7 +618,10 @@ mod tests {
             TrailingStopTracker::new(PositionSide::Long, 100.0, TrailMode::Percent(5.0))
                 .expect("valid tracker");
         assert_eq!(tracker.update(-3.0), Err(TrailingStopError::InvalidPrice));
-        assert_eq!(tracker.update(f64::INFINITY), Err(TrailingStopError::InvalidPrice));
+        assert_eq!(
+            tracker.update(f64::INFINITY),
+            Err(TrailingStopError::InvalidPrice)
+        );
         assert_eq!(tracker.updates_seen, 0);
         assert_close(tracker.stop_price.expect("active"), 95.0);
     }

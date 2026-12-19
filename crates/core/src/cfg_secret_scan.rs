@@ -157,7 +157,11 @@ impl Default for ScanConfig {
 impl ScanConfig {
     /// Creates a config with the given thresholds, clamped to sane ranges.
     pub fn new(min_token_len: usize, entropy_threshold: f64) -> Self {
-        ScanConfig { min_token_len, entropy_threshold }.normalized()
+        ScanConfig {
+            min_token_len,
+            entropy_threshold,
+        }
+        .normalized()
     }
 
     /// Returns this config with thresholds clamped to sane ranges.
@@ -199,7 +203,11 @@ impl ScanReport {
 
     /// Returns the highest severity among findings, or 0 when clean.
     pub fn max_severity(&self) -> u8 {
-        self.findings.iter().map(|f| f.kind.severity()).max().unwrap_or(0)
+        self.findings
+            .iter()
+            .map(|f| f.kind.severity())
+            .max()
+            .unwrap_or(0)
     }
 }
 
@@ -298,7 +306,10 @@ pub fn is_secret_key(normalized_key: &str) -> bool {
         return false;
     }
     let safe_suffixes = ["_env", "_file", "_path", "_url", "_type", "_name", "_hint"];
-    if safe_suffixes.iter().any(|suffix| normalized_key.ends_with(suffix)) {
+    if safe_suffixes
+        .iter()
+        .any(|suffix| normalized_key.ends_with(suffix))
+    {
         return false;
     }
     if normalized_key.starts_with("public_") || normalized_key == "public_key" {
@@ -370,7 +381,10 @@ pub fn char_class_count(token: &str) -> usize {
             other = true;
         }
     }
-    [lower, upper, digit, other].iter().filter(|flag| **flag).count()
+    [lower, upper, digit, other]
+        .iter()
+        .filter(|flag| **flag)
+        .count()
 }
 
 /// Returns `true` when `token` is at least `min_len` hex characters.
@@ -651,7 +665,9 @@ pub fn scan_aws_access_key(
             continue;
         }
         let tail = &window[4..20];
-        let valid = tail.iter().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit());
+        let valid = tail
+            .iter()
+            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit());
         if !valid || overlaps_covered(start, start + 20, covered) {
             continue;
         }
@@ -742,7 +758,10 @@ pub fn tokenize_line(line: &str) -> Vec<(usize, String)> {
     let mut current_start = 0usize;
     for (idx, c) in line.char_indices() {
         let is_delimiter = c.is_whitespace()
-            || matches!(c, '"' | '\'' | '`' | ',' | ';' | '[' | ']' | '{' | '}' | '(' | ')');
+            || matches!(
+                c,
+                '"' | '\'' | '`' | ',' | ';' | '[' | ']' | '{' | '}' | '(' | ')'
+            );
         if is_delimiter {
             if !current.is_empty() {
                 tokens.push((current_start, std::mem::take(&mut current)));

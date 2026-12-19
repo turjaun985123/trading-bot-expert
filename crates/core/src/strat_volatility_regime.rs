@@ -138,20 +138,33 @@ impl RegimeConfig {
             return Err(RegimeError::InvalidConfig("short_window must be >= 2"));
         }
         if self.long_window < self.short_window {
-            return Err(RegimeError::InvalidConfig("long_window must be >= short_window"));
+            return Err(RegimeError::InvalidConfig(
+                "long_window must be >= short_window",
+            ));
         }
         if !self.periods_per_year.is_finite() || self.periods_per_year <= 0.0 {
-            return Err(RegimeError::InvalidConfig("periods_per_year must be finite and > 0"));
+            return Err(RegimeError::InvalidConfig(
+                "periods_per_year must be finite and > 0",
+            ));
         }
-        let thresholds = [self.very_low_max, self.low_max, self.normal_max, self.high_max];
+        let thresholds = [
+            self.very_low_max,
+            self.low_max,
+            self.normal_max,
+            self.high_max,
+        ];
         if thresholds.iter().any(|t| !t.is_finite() || *t <= 0.0) {
-            return Err(RegimeError::InvalidConfig("thresholds must be finite and > 0"));
+            return Err(RegimeError::InvalidConfig(
+                "thresholds must be finite and > 0",
+            ));
         }
         if !(self.very_low_max < self.low_max
             && self.low_max < self.normal_max
             && self.normal_max < self.high_max)
         {
-            return Err(RegimeError::InvalidConfig("thresholds must be strictly increasing"));
+            return Err(RegimeError::InvalidConfig(
+                "thresholds must be strictly increasing",
+            ));
         }
         Ok(())
     }
@@ -397,10 +410,7 @@ pub fn volatility_ratio(short_vol: f64, long_vol: f64) -> Option<f64> {
 ///
 /// Errors only on an invalid config, empty input, or fewer than two
 /// usable log returns; individual invalid prices are skipped.
-pub fn classify_closes(
-    closes: &[f64],
-    config: &RegimeConfig,
-) -> Result<RegimeReport, RegimeError> {
+pub fn classify_closes(closes: &[f64], config: &RegimeConfig) -> Result<RegimeReport, RegimeError> {
     config.validate()?;
     if closes.is_empty() {
         return Err(RegimeError::EmptyInput);
@@ -517,11 +527,7 @@ pub fn average_true_range_pct(
 /// Classifies from an ATR reading: annualises `atr / price` as a
 /// rough per-bar volatility proxy and applies the config bands.
 /// `None` for invalid inputs.
-pub fn classify_atr_ratio(
-    atr: f64,
-    price: f64,
-    config: &RegimeConfig,
-) -> Option<VolatilityRegime> {
+pub fn classify_atr_ratio(atr: f64, price: f64, config: &RegimeConfig) -> Option<VolatilityRegime> {
     if !atr.is_finite() || !price.is_finite() || atr < 0.0 || price <= 0.0 {
         return None;
     }
@@ -783,7 +789,10 @@ mod tests {
     fn invalid_config_is_rejected() {
         let mut config = RegimeConfig::default();
         config.low_max = config.very_low_max;
-        assert!(matches!(config.validate(), Err(RegimeError::InvalidConfig(_))));
+        assert!(matches!(
+            config.validate(),
+            Err(RegimeError::InvalidConfig(_))
+        ));
         let closes = alternating(100.0, 0.01, 30);
         assert!(matches!(
             classify_closes(&closes, &config),
@@ -805,17 +814,36 @@ mod tests {
         let z = report.z_score.expect("z-score should exist");
         assert!(z > 0.0, "z-score was {z}");
         assert_eq!(classify_percentile(percentile), VolatilityRegime::Extreme);
-        assert_close(percentile_rank(2.0, &[1.0, 2.0, 3.0, 4.0]).unwrap(), 50.0, 1e-9);
+        assert_close(
+            percentile_rank(2.0, &[1.0, 2.0, 3.0, 4.0]).unwrap(),
+            50.0,
+            1e-9,
+        );
     }
 
     #[test]
     fn tracker_requires_confirmation_before_switching() {
         let mut tracker = RegimeTracker::new(RegimeConfig::default(), 3);
-        assert_eq!(tracker.update_regime(VolatilityRegime::Low), VolatilityRegime::Low);
-        assert_eq!(tracker.update_regime(VolatilityRegime::High), VolatilityRegime::Low);
-        assert_eq!(tracker.update_regime(VolatilityRegime::Unknown), VolatilityRegime::Low);
-        assert_eq!(tracker.update_regime(VolatilityRegime::High), VolatilityRegime::Low);
-        assert_eq!(tracker.update_regime(VolatilityRegime::High), VolatilityRegime::High);
+        assert_eq!(
+            tracker.update_regime(VolatilityRegime::Low),
+            VolatilityRegime::Low
+        );
+        assert_eq!(
+            tracker.update_regime(VolatilityRegime::High),
+            VolatilityRegime::Low
+        );
+        assert_eq!(
+            tracker.update_regime(VolatilityRegime::Unknown),
+            VolatilityRegime::Low
+        );
+        assert_eq!(
+            tracker.update_regime(VolatilityRegime::High),
+            VolatilityRegime::Low
+        );
+        assert_eq!(
+            tracker.update_regime(VolatilityRegime::High),
+            VolatilityRegime::High
+        );
         assert_eq!(tracker.transitions, 1);
         tracker.reset();
         assert_eq!(tracker.current, VolatilityRegime::Unknown);
@@ -832,7 +860,10 @@ mod tests {
         assert!(atr_pct > 0.0 && atr_pct < 0.05);
         assert_eq!(average_true_range_pct(&highs, &lows, &closes[..3], 3), None);
         assert_eq!(classify_atr_ratio(-1.0, 100.0, &config), None);
-        assert_eq!(classify_atr_ratio(0.1, 100.0, &config), Some(VolatilityRegime::VeryLow));
+        assert_eq!(
+            classify_atr_ratio(0.1, 100.0, &config),
+            Some(VolatilityRegime::VeryLow)
+        );
 
         let regimes = [
             VolatilityRegime::Unknown,

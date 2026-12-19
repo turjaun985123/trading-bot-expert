@@ -316,8 +316,14 @@ mod tests {
             TradingSymbol::parse("BTC/USDT/ETH"),
             Err(SymbolError::MalformedSeparator)
         );
-        assert_eq!(TradingSymbol::parse("/USDT"), Err(SymbolError::MalformedSeparator));
-        assert_eq!(TradingSymbol::parse("BTCXYZQ"), Err(SymbolError::UnknownQuote));
+        assert_eq!(
+            TradingSymbol::parse("/USDT"),
+            Err(SymbolError::MalformedSeparator)
+        );
+        assert_eq!(
+            TradingSymbol::parse("BTCXYZQ"),
+            Err(SymbolError::UnknownQuote)
+        );
         assert!(TradingSymbol::parse("A").is_err());
         assert!(TradingSymbol::parse(&"A".repeat(64)).is_err());
         assert!(!is_valid_symbol("not a symbol!"));

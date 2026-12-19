@@ -324,10 +324,7 @@ mod tests {
             Some(SmaRelation::FastBelow)
         );
         let flat = [3.0, 3.0, 3.0, 3.0];
-        assert_eq!(
-            sma_relation(&flat, 2, 4, 1e-9),
-            Some(SmaRelation::Aligned)
-        );
+        assert_eq!(sma_relation(&flat, 2, 4, 1e-9), Some(SmaRelation::Aligned));
         assert_eq!(sma_relation(&flat, 2, 10, 1e-9), None);
         assert_eq!(sma_relation(&rising, 0, 4, 1e-9), None);
     }

@@ -258,7 +258,10 @@ impl ExitLevels {
     /// A malformed range (`low > high`, non-finite) is treated as open.
     pub fn outcome_for_candle(&self, high: f64, low: f64) -> CandleExit {
         if !high.is_finite() || !low.is_finite() || low > high {
-            return CandleExit { outcome: ExitOutcome::Open, ambiguous: false };
+            return CandleExit {
+                outcome: ExitOutcome::Open,
+                ambiguous: false,
+            };
         }
         let (hit_tp, hit_sl) = match self.side {
             PositionSide::Long => (high >= self.take_profit, low <= self.stop_loss),
@@ -271,7 +274,10 @@ impl ExitLevels {
         } else {
             ExitOutcome::Open
         };
-        CandleExit { outcome, ambiguous: hit_tp && hit_sl }
+        CandleExit {
+            outcome,
+            ambiguous: hit_tp && hit_sl,
+        }
     }
 
     /// Profit/loss at `price` expressed in units of initial risk ("R").
@@ -316,7 +322,11 @@ impl ExitLevels {
         let tick = require_positive(tick_size, "tick_size")?;
         let toward_entry = |level: f64| -> f64 {
             let units = level / tick;
-            let rounded = if level > self.entry { units.floor() } else { units.ceil() };
+            let rounded = if level > self.entry {
+                units.floor()
+            } else {
+                units.ceil()
+            };
             rounded * tick
         };
         ExitLevels::new(
@@ -530,7 +540,11 @@ pub fn partial_ladder(
     for index in 0..steps {
         let step = (index + 1) as f64;
         let price = entry * (1.0 + sign * final_tp_percent * step / count / 100.0);
-        let fraction = if index + 1 == steps { 1.0 - allocated } else { 1.0 / count };
+        let fraction = if index + 1 == steps {
+            1.0 - allocated
+        } else {
+            1.0 / count
+        };
         allocated += fraction;
         ladder.push(PartialTakeProfit { price, fraction });
     }
@@ -564,9 +578,16 @@ pub fn weighted_ladder(prices: &[f64], weights: &[f64]) -> TpSlResult<Vec<Partia
     let mut ladder = Vec::with_capacity(prices.len());
     let mut allocated = 0.0;
     for (index, (price, weight)) in prices.iter().zip(weights).enumerate() {
-        let fraction = if index + 1 == prices.len() { 1.0 - allocated } else { weight / total };
+        let fraction = if index + 1 == prices.len() {
+            1.0 - allocated
+        } else {
+            weight / total
+        };
         allocated += fraction;
-        ladder.push(PartialTakeProfit { price: *price, fraction });
+        ladder.push(PartialTakeProfit {
+            price: *price,
+            fraction,
+        });
     }
     Ok(ladder)
 }
@@ -692,7 +713,10 @@ mod tests {
 
     #[test]
     fn breakeven_covers_round_trip_fees() {
-        close(breakeven_price(PositionSide::Long, 100.0, 0.0).unwrap(), 100.0);
+        close(
+            breakeven_price(PositionSide::Long, 100.0, 0.0).unwrap(),
+            100.0,
+        );
         let long = breakeven_price(PositionSide::Long, 100.0, 0.1).unwrap();
         assert!(long > 100.0);
         // Selling at breakeven after 0.1% exit fee repays entry plus fee.

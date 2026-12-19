@@ -119,7 +119,9 @@ pub struct SensitiveValue {
 impl SensitiveValue {
     /// Wrap a secret value.
     pub fn new(value: impl Into<String>) -> Self {
-        SensitiveValue { inner: value.into() }
+        SensitiveValue {
+            inner: value.into(),
+        }
     }
 
     /// Borrow the real secret. Call sites should be rare and auditable.
@@ -185,7 +187,9 @@ impl Redactor {
 
 impl Default for Redactor {
     fn default() -> Self {
-        Redactor { style: RedactionStyle::default() }
+        Redactor {
+            style: RedactionStyle::default(),
+        }
     }
 }
 
@@ -518,7 +522,10 @@ mod tests {
         assert_eq!(redact_with_style("abcdef", keep_all), "***");
         let keep_none = RedactionStyle::KeepSuffix(0);
         assert_eq!(redact_with_style("abcdef", keep_none), "***");
-        let ends = RedactionStyle::KeepPrefixSuffix { prefix: 2, suffix: 2 };
+        let ends = RedactionStyle::KeepPrefixSuffix {
+            prefix: 2,
+            suffix: 2,
+        };
         assert_eq!(redact_with_style("abcdefgh", ends), "ab***gh");
         assert_eq!(redact_with_style("abcd", ends), "***");
         assert_eq!(redact_with_style("", ends), "");
@@ -539,7 +546,11 @@ mod tests {
 
     #[test]
     fn pairs_mask_only_sensitive_entries() {
-        let pairs = [("symbol", "BTCUSDT"), ("api_key", "abcdefghwxyz"), ("interval", "1m")];
+        let pairs = [
+            ("symbol", "BTCUSDT"),
+            ("api_key", "abcdefghwxyz"),
+            ("interval", "1m"),
+        ];
         let shown = redact_pairs(&pairs);
         assert_eq!(shown[0], ("symbol".to_string(), "BTCUSDT".to_string()));
         assert_eq!(shown[1], ("api_key".to_string(), "***wxyz".to_string()));
@@ -553,7 +564,10 @@ mod tests {
         let line = "connecting api_key=abcdefghwxyz symbol=BTCUSDT";
         assert_eq!(redact_text(line), "connecting api_key=*** symbol=BTCUSDT");
         let json = "{\"password\": \"hunter2\", \"user\": \"op\"}";
-        assert_eq!(redact_text(json), "{\"password\": \"***\", \"user\": \"op\"}");
+        assert_eq!(
+            redact_text(json),
+            "{\"password\": \"***\", \"user\": \"op\"}"
+        );
         let header = "Authorization: Bearer abcdefghwxyz";
         assert_eq!(redact_text(header), "Authorization: Bearer ***");
         let query = "GET /api?symbol=BTCUSDT&signature=deadbeefcafe HTTP/1.1";
@@ -563,7 +577,10 @@ mod tests {
 
     #[test]
     fn text_scrubbing_leaves_prose_and_unicode_alone() {
-        assert_eq!(redact_text("token expired, retrying"), "token expired, retrying");
+        assert_eq!(
+            redact_text("token expired, retrying"),
+            "token expired, retrying"
+        );
         assert_eq!(redact_text(""), "");
         assert_eq!(redact_text("ключ secret=abc123def"), "ключ secret=***");
         assert_eq!(redact_text("secret="), "secret=");

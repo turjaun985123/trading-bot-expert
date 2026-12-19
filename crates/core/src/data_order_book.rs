@@ -200,7 +200,10 @@ pub fn spread_bps_from(best_bid_price: f64, best_ask_price: f64) -> Option<f64> 
 /// quantities, and the result is sorted best-price-first (bids descending,
 /// asks ascending).
 pub fn normalize_levels(levels: Vec<PriceLevel>, side: Side) -> Vec<PriceLevel> {
-    let mut valid: Vec<PriceLevel> = levels.into_iter().filter(|level| level.is_valid()).collect();
+    let mut valid: Vec<PriceLevel> = levels
+        .into_iter()
+        .filter(|level| level.is_valid())
+        .collect();
     match side {
         Side::Bid => valid.sort_by(|a, b| b.price.total_cmp(&a.price)),
         Side::Ask => valid.sort_by(|a, b| a.price.total_cmp(&b.price)),
@@ -612,7 +615,10 @@ mod tests {
     }
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -622,8 +628,14 @@ mod tests {
                 level(100.0, 1.0),
                 level(101.0, 2.0),
                 level(100.0, 0.5),
-                PriceLevel { price: -1.0, quantity: 5.0 },
-                PriceLevel { price: 99.0, quantity: f64::NAN },
+                PriceLevel {
+                    price: -1.0,
+                    quantity: 5.0,
+                },
+                PriceLevel {
+                    price: 99.0,
+                    quantity: f64::NAN,
+                },
             ],
             vec![level(103.0, 1.0), level(102.0, 1.0)],
         );
@@ -725,7 +737,10 @@ mod tests {
         assert_close(fill.filled_quantity, 2.5);
         assert_close(fill.remaining_quantity, 0.0);
         assert_close(fill.total_notional, 1.5 * 101.0 + 102.0);
-        assert_close(fill.average_price.expect("average"), (1.5 * 101.0 + 102.0) / 2.5);
+        assert_close(
+            fill.average_price.expect("average"),
+            (1.5 * 101.0 + 102.0) / 2.5,
+        );
         assert_close(fill.worst_price.expect("worst price"), 102.0);
         assert_eq!(fill.levels_consumed, 2);
         let slippage = fill.slippage_bps.expect("slippage");
@@ -759,7 +774,10 @@ mod tests {
         assert_eq!(book.bid_level_count(), 4);
         assert_close(book.best_bid().expect("best bid").quantity, 0.75);
         // Zero quantity deletes the level.
-        let removal = PriceLevel { price: 100.5, quantity: 0.0 };
+        let removal = PriceLevel {
+            price: 100.5,
+            quantity: 0.0,
+        };
         assert!(book.upsert(Side::Bid, removal));
         assert_close(book.best_bid().expect("best bid").price, 100.0);
         assert!(book.upsert(Side::Bid, level(100.0, 1.0)));
@@ -790,7 +808,10 @@ mod tests {
         assert!(PriceLevel::new(f64::NAN, 1.0).is_none());
         assert!(PriceLevel::new(100.0, f64::INFINITY).is_none());
         assert_close(level(100.0, 2.0).notional(), 200.0);
-        let invalid = PriceLevel { price: -100.0, quantity: 2.0 };
+        let invalid = PriceLevel {
+            price: -100.0,
+            quantity: 2.0,
+        };
         assert_close(invalid.notional(), 0.0);
         assert!(mid_price_from(0.0, 101.0).is_none());
         assert!(spread_bps_from(100.0, f64::NAN).is_none());

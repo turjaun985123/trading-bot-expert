@@ -469,7 +469,11 @@ pub fn sample_signals(seed: u64, count: usize) -> Vec<Signal> {
     let mut rng = Lcg::new(seed);
     let mut signals = Vec::with_capacity(count);
     for _ in 0..count {
-        signals.push(Signal::new(rng.next_signed(), rng.next_unit() * 4.0, rng.next_unit()));
+        signals.push(Signal::new(
+            rng.next_signed(),
+            rng.next_unit() * 4.0,
+            rng.next_unit(),
+        ));
     }
     signals
 }

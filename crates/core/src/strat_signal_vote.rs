@@ -273,7 +273,10 @@ pub fn combine_signals(votes: &[SignalVote], config: &VoteConfig) -> VoteResult 
 
     let raw_score = (result.long_weight - result.short_weight) / result.total_weight;
     result.score = raw_score.clamp(-1.0, 1.0);
-    let largest = result.long_weight.max(result.short_weight).max(result.neutral_weight);
+    let largest = result
+        .long_weight
+        .max(result.short_weight)
+        .max(result.neutral_weight);
     result.agreement = (largest / result.total_weight).clamp(0.0, 1.0);
 
     let voters_ok = result.voter_count >= config.min_voters;
@@ -324,7 +327,10 @@ pub fn normalized_weights(votes: &[SignalVote]) -> Vec<f64> {
     if total <= 0.0 {
         return vec![0.0; votes.len()];
     }
-    votes.iter().map(|vote| vote.effective_weight() / total).collect()
+    votes
+        .iter()
+        .map(|vote| vote.effective_weight() / total)
+        .collect()
 }
 
 /// Stateful collector that accumulates votes and decides on demand.
@@ -399,7 +405,10 @@ mod tests {
     use super::*;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() <= 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() <= 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -444,7 +453,10 @@ mod tests {
         assert_close(result.score, 0.25);
         assert_eq!(result.direction, Direction::Long);
         let stricter = VoteConfig::with_threshold(0.5);
-        assert_eq!(combine_signals(&votes, &stricter).direction, Direction::Neutral);
+        assert_eq!(
+            combine_signals(&votes, &stricter).direction,
+            Direction::Neutral
+        );
     }
 
     #[test]

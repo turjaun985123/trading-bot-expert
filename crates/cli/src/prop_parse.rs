@@ -447,7 +447,7 @@ impl Decimal {
         }
         let mut scaled = self.scaled;
         let mut scale = self.scale;
-        while scale > 0 && scaled.is_multiple_of(10) {
+        while scale > 0 && scaled % 10 == 0 {
             scaled /= 10;
             scale = scale.saturating_sub(1);
         }

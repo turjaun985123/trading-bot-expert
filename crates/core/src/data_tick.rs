@@ -148,7 +148,9 @@ pub fn bucket_start_ms(timestamp_ms: i64, interval_ms: i64) -> Option<i64> {
     if interval_ms <= 0 {
         return None;
     }
-    timestamp_ms.div_euclid(interval_ms).checked_mul(interval_ms)
+    timestamp_ms
+        .div_euclid(interval_ms)
+        .checked_mul(interval_ms)
 }
 
 /// OHLCV summary of all ticks inside one time bucket.
@@ -567,7 +569,10 @@ mod tests {
     use super::*;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]

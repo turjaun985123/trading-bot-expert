@@ -263,7 +263,11 @@ pub fn rsi_series(closes: &[f64], period: usize) -> Vec<Option<f64>> {
 /// The most recent RSI value for `closes`, or `None` if the input is
 /// too short (at most `period` finite prices) or `period` is zero.
 pub fn latest_rsi(closes: &[f64], period: usize) -> Option<f64> {
-    rsi_series(closes, period).into_iter().rev().flatten().next()
+    rsi_series(closes, period)
+        .into_iter()
+        .rev()
+        .flatten()
+        .next()
 }
 
 #[cfg(test)]

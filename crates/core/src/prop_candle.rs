@@ -40,7 +40,14 @@ impl Candle {
     /// Builds a candle from raw parts without normalising them, so tests
     /// can also construct deliberately invalid candles.
     pub fn new(open_time_ms: i64, open: f64, high: f64, low: f64, close: f64, volume: f64) -> Self {
-        Self { open_time_ms, open, high, low, close, volume }
+        Self {
+            open_time_ms,
+            open,
+            high,
+            low,
+            close,
+            volume,
+        }
     }
 
     /// Absolute size of the candle body, `|close - open|`.
@@ -107,7 +114,13 @@ pub enum CandleViolation {
 
 /// Checks every single-candle invariant, returning the first violation.
 pub fn check_candle(candle: &Candle) -> Result<(), CandleViolation> {
-    let values = [candle.open, candle.high, candle.low, candle.close, candle.volume];
+    let values = [
+        candle.open,
+        candle.high,
+        candle.low,
+        candle.close,
+        candle.volume,
+    ];
     if values.iter().any(|value| !value.is_finite()) {
         return Err(CandleViolation::NonFinite);
     }
@@ -259,7 +272,11 @@ pub struct PropertyReport {
 /// `base_seed`, generate a series of varying length and verify every
 /// invariant, including that each candle opens at the previous close.
 pub fn run_property_checks(base_seed: u64, iterations: usize) -> PropertyReport {
-    let mut report = PropertyReport { series_checked: 0, candles_checked: 0, violations: 0 };
+    let mut report = PropertyReport {
+        series_checked: 0,
+        candles_checked: 0,
+        violations: 0,
+    };
     for iteration in 0..iterations {
         let seed = base_seed.wrapping_add(iteration as u64);
         let length = 1 + (iteration % 64);
@@ -282,8 +299,7 @@ pub fn run_property_checks(base_seed: u64, iterations: usize) -> PropertyReport 
             if candle.body() > candle.range() + EPSILON {
                 report.violations += 1;
             }
-            if candle.midpoint() < candle.low - EPSILON
-                || candle.midpoint() > candle.high + EPSILON
+            if candle.midpoint() < candle.low - EPSILON || candle.midpoint() > candle.high + EPSILON
             {
                 report.violations += 1;
             }
@@ -344,7 +360,10 @@ mod tests {
             assert!(approx(a.volume, b.volume));
         }
         let other = generate_candles(100, 32, 100.0, 0, 1_000);
-        assert!(first.iter().zip(other.iter()).any(|(a, b)| (a.close - b.close).abs() > EPSILON));
+        assert!(first
+            .iter()
+            .zip(other.iter())
+            .any(|(a, b)| (a.close - b.close).abs() > EPSILON));
     }
 
     #[test]

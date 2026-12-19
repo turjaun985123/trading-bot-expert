@@ -288,12 +288,16 @@ impl DcaPlan {
 
     /// Timestamp of the first installment, if any.
     pub fn first_unix_secs(&self) -> Option<i64> {
-        self.installments.first().map(|item| item.scheduled_unix_secs)
+        self.installments
+            .first()
+            .map(|item| item.scheduled_unix_secs)
     }
 
     /// Timestamp of the last installment, if any.
     pub fn last_unix_secs(&self) -> Option<i64> {
-        self.installments.last().map(|item| item.scheduled_unix_secs)
+        self.installments
+            .last()
+            .map(|item| item.scheduled_unix_secs)
     }
 
     /// How many installments are scheduled at or before `now_unix_secs`.
@@ -451,7 +455,10 @@ pub fn dip_adjusted_amount(
     max_multiplier: f64,
 ) -> Result<f64, DcaError> {
     let inputs = [base_amount, current_price, reference_price, max_multiplier];
-    if inputs.iter().any(|value| !value.is_finite() || *value <= 0.0) {
+    if inputs
+        .iter()
+        .any(|value| !value.is_finite() || *value <= 0.0)
+    {
         return Err(DcaError::InvalidDipInput);
     }
     if max_multiplier < 1.0 {
@@ -702,7 +709,10 @@ mod tests {
         assert_eq!(short.fills.len(), 1);
         assert!(approx(short.unspent_quote, 200.0));
 
-        assert_eq!(simulate_plan(&plan, &[10.0, -1.0]), Err(DcaError::InvalidPrice(1)));
+        assert_eq!(
+            simulate_plan(&plan, &[10.0, -1.0]),
+            Err(DcaError::InvalidPrice(1))
+        );
     }
 
     #[test]
