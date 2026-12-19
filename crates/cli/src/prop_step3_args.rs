@@ -589,7 +589,7 @@ mod tests {
                 "--symbol".to_string(),
                 args.symbol.to_ascii_lowercase(),
                 "--timeframe".to_string(),
-                args.timeframe.to_ascii_uppercase(),
+                args.timeframe.clone(),
                 "--fast".to_string(),
                 args.fast_period.to_string(),
                 "--slow".to_string(),
