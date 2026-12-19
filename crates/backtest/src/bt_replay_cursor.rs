@@ -195,7 +195,7 @@ impl ReplayCursor {
     /// Advances past up to `count` candles without yielding them and
     /// returns how many were actually skipped. Skipping past the end
     /// simply exhausts the cursor.
-    pub fn skip(&mut self, count: usize) -> usize {
+    pub fn skip_bars(&mut self, count: usize) -> usize {
         let skipped = count.min(self.remaining());
         self.index = self.index.saturating_add(skipped);
         skipped
@@ -386,7 +386,7 @@ mod tests {
         assert_eq!(cursor.peek(), None);
         assert_eq!(cursor.next(), None);
         assert_eq!(cursor.next(), None);
-        assert_eq!(cursor.skip(10), 0);
+        assert_eq!(cursor.skip_bars(10), 0);
         assert_eq!(cursor.rewind(10), 0);
         assert!(cursor.seek(0));
         assert!(!cursor.seek(1));
@@ -415,14 +415,14 @@ mod tests {
     #[test]
     fn skip_rewind_and_seek_are_bounded() {
         let mut cursor = sample();
-        assert_eq!(cursor.skip(2), 2);
+        assert_eq!(cursor.skip_bars(2), 2);
         assert_eq!(cursor.index(), 2);
         assert_eq!(cursor.peek().map(|c| c.open_time_ms), Some(1_800_000));
 
         assert_eq!(cursor.rewind(1), 1);
         assert_eq!(cursor.next().map(|c| c.open_time_ms), Some(900_000));
 
-        assert_eq!(cursor.skip(usize::MAX), 2);
+        assert_eq!(cursor.skip_bars(usize::MAX), 2);
         assert!(cursor.is_exhausted());
         assert_eq!(cursor.rewind(usize::MAX), 4);
         assert_eq!(cursor.index(), 0);

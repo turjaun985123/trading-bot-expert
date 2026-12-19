@@ -773,10 +773,12 @@ mod tests {
 
     #[test]
     fn validate_flags_bad_periods_and_decimals() {
-        let mut config = ReplayTableConfig::default();
-        config.fast_period = 21;
-        config.slow_period = 9;
-        config.price_decimals = 42;
+        let config = ReplayTableConfig {
+            fast_period: 21,
+            slow_period: 9,
+            price_decimals: 42,
+            ..ReplayTableConfig::default()
+        };
         let problems = config.validate();
         assert_eq!(problems.len(), 2);
         let normalized = config.normalized();

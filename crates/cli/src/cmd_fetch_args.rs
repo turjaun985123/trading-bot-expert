@@ -766,8 +766,10 @@ mod tests {
         let blank = FetchArgs::parse_str("   ").expect("blank string is defaults");
         assert_eq!(blank, FetchArgs::default());
 
-        let mut manual = FetchArgs::default();
-        manual.symbol = "btcusdt".to_owned();
+        let mut manual = FetchArgs {
+            symbol: "btcusdt".to_owned(),
+            ..FetchArgs::default()
+        };
         assert!(matches!(
             manual.validate(),
             Err(FetchArgsError::InvalidSymbol(_))

@@ -605,8 +605,10 @@ mod tests {
         assert!(BacktestArgs::new("", 10.0, 5.0, 100.0).is_err());
         assert!(BacktestArgs::new("x.json", f64::NAN, 5.0, 100.0).is_err());
         assert!(BacktestArgs::new("x.json", 10.0, 5.0, f64::INFINITY).is_err());
-        let mut mutated = BacktestArgs::default();
-        mutated.start_equity = -1.0;
+        let mut mutated = BacktestArgs {
+            start_equity: -1.0,
+            ..BacktestArgs::default()
+        };
         assert!(mutated.validate().is_err());
         mutated.start_equity = 100.0;
         assert!(mutated.validate().is_ok());

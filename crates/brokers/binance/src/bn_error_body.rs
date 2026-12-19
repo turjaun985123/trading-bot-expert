@@ -294,10 +294,10 @@ pub fn category_for_code(code: i64) -> BnErrorCategory {
         // invalid listen key, lookback and parameter-combination errors.
         -1013
         | -1020
-        | -1100..=-1106
+        | -1106..=-1100
         | -1111
         | -1112
-        | -1114..=-1119
+        | -1119..=-1114
         | -1125
         | -1127
         | -1128

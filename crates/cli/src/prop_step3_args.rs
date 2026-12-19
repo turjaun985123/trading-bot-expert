@@ -644,8 +644,10 @@ mod tests {
         ] {
             assert_eq!(parse_args(&input), Err(ArgError::LiveRefused));
         }
-        let mut forged = Step3Args::default();
-        forged.testnet_only = false;
+        let forged = Step3Args {
+            testnet_only: false,
+            ..Step3Args::default()
+        };
         assert_eq!(forged.validate(), Err(ArgError::LiveRefused));
     }
 
