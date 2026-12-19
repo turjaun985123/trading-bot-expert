@@ -820,8 +820,8 @@ pub fn extract_body(
     if !tokens.is_empty() {
         for (index, token) in tokens.iter().enumerate() {
             let is_last = index.saturating_add(1) == tokens.len();
-            let unsupported = (token == "chunked" && !is_last)
-                || (token != "chunked" && token != "identity");
+            let unsupported =
+                (token == "chunked" && !is_last) || (token != "chunked" && token != "identity");
             if unsupported {
                 return Err(HttpParseError::UnsupportedTransferEncoding(token.clone()));
             }
