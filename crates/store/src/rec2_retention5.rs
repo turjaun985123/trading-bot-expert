@@ -389,7 +389,7 @@ mod tests {
         assert_eq!(plan.decisions[0].month, ym(2025, 12));
         assert!(plan.deletes_nothing());
         // Far future: all past keep_months, but the floor of 3 stays hot.
-        let plan = plan_retention5(&months, ym(2026, 11), &RetentionPolicy5::default());
+        let plan = plan_retention5(&months, ym(2029, 6), &RetentionPolicy5::default());
         assert_eq!(plan.count(RetentionAction5::KeepHot), 3);
         assert_eq!(plan.count(RetentionAction5::DeleteCandidate), 9);
         assert_eq!(plan.delete_bytes, 900);
