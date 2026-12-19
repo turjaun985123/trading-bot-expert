@@ -4,3 +4,6 @@
 config.local.toml
 /data/
 pirbaba/std/
+
+!/data/btcusdt_15m_recorded.csv
+!/data/MANIFEST.md

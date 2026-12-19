@@ -193,8 +193,14 @@ impl SourceManifest {
             let (key, value) = (key.trim(), value.trim());
             match key {
                 "source" => set_once(&mut source, key, value.to_string())?,
-                "period_start_ms" => set_once(&mut period_start_ms, key, parse_i64("period_start_ms", value)?)?,
-                "period_end_ms" => set_once(&mut period_end_ms, key, parse_i64("period_end_ms", value)?)?,
+                "period_start_ms" => set_once(
+                    &mut period_start_ms,
+                    key,
+                    parse_i64("period_start_ms", value)?,
+                )?,
+                "period_end_ms" => {
+                    set_once(&mut period_end_ms, key, parse_i64("period_end_ms", value)?)?
+                }
                 "rows" => set_once(&mut rows, key, parse_u64("rows", value)?)?,
                 "sha256" => set_once(&mut sha256, key, value.to_string())?,
                 other => return Err(ManifestError::UnknownField(other.to_string())),
@@ -355,8 +361,14 @@ mod tests {
         let other = "f".repeat(64);
         assert!(matches!(
             manifest.verify_against(8_736, &other),
-            Err(ManifestError::Mismatch { field: "sha256", .. })
+            Err(ManifestError::Mismatch {
+                field: "sha256",
+                ..
+            })
         ));
-        assert_eq!(manifest.verify_against(8_736, "short"), Err(ManifestError::InvalidSha256));
+        assert_eq!(
+            manifest.verify_against(8_736, "short"),
+            Err(ManifestError::InvalidSha256)
+        );
     }
 }

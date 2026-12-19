@@ -347,5 +347,4 @@ mod tests {
         assert_eq!(report.validate().len(), 3);
         assert!(report.compounded_oos_pct().is_none());
     }
-
 }

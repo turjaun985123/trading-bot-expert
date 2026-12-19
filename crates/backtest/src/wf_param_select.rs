@@ -352,6 +352,9 @@ mod tests {
         let bad_p = MaParams { fast: 21, slow: 21 };
         assert_eq!(select_best(&[bad]), Err(SelectError::InvalidParams(bad_p)));
         let one = [cand(5, 21, 0.1, 0.1, 1)];
-        assert_eq!(select_best_with_epsilon(&one, -0.1), Err(SelectError::InvalidEpsilon));
+        assert_eq!(
+            select_best_with_epsilon(&one, -0.1),
+            Err(SelectError::InvalidEpsilon)
+        );
     }
 }

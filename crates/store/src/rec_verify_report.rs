@@ -334,8 +334,6 @@ mod tests {
     fn long_digests_are_shortened_in_render() {
         let long = "0123456789abcdef".repeat(4);
         let report = clean().with_hashes(Some(long.clone()), Some(long));
-        assert!(report
-            .render()
-            .contains("hash: ok (0123456789abcdef...)"));
+        assert!(report.render().contains("hash: ok (0123456789abcdef...)"));
     }
 }

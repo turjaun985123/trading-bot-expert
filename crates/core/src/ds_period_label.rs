@@ -376,5 +376,4 @@ mod tests {
         assert_eq!(duration_label(10, 10), "0m");
         assert_eq!(duration_label(10, 5), "0m");
     }
-
 }

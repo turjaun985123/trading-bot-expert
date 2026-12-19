@@ -391,5 +391,4 @@ mod tests {
         assert_eq!(args.fold_count(37), 1);
         assert_eq!(args.fold_count(36), 0);
     }
-
 }

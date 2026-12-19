@@ -336,13 +336,31 @@ mod tests {
     #[test]
     fn invalid_inputs_are_refused() {
         let open = OpenLong::new(1.0, 100.0);
-        assert_eq!(force_close_default(open, 0.0), Err(ForceCloseError::InvalidFinalClose));
-        assert_eq!(force_close_default(open, f64::NAN), Err(ForceCloseError::InvalidFinalClose));
+        assert_eq!(
+            force_close_default(open, 0.0),
+            Err(ForceCloseError::InvalidFinalClose)
+        );
+        assert_eq!(
+            force_close_default(open, f64::NAN),
+            Err(ForceCloseError::InvalidFinalClose)
+        );
         let short = OpenLong::new(-1.0, 100.0);
-        assert_eq!(force_close_default(short, 100.0), Err(ForceCloseError::InvalidQuantity));
+        assert_eq!(
+            force_close_default(short, 100.0),
+            Err(ForceCloseError::InvalidQuantity)
+        );
         let no_entry = OpenLong::new(1.0, 0.0);
-        assert_eq!(force_close_default(no_entry, 100.0), Err(ForceCloseError::InvalidEntryPrice));
-        assert_eq!(force_close(open, 100.0, -1.0, 5.0), Err(ForceCloseError::InvalidCostBps));
-        assert_eq!(force_close(open, 100.0, 10.0, 10_000.0), Err(ForceCloseError::InvalidCostBps));
+        assert_eq!(
+            force_close_default(no_entry, 100.0),
+            Err(ForceCloseError::InvalidEntryPrice)
+        );
+        assert_eq!(
+            force_close(open, 100.0, -1.0, 5.0),
+            Err(ForceCloseError::InvalidCostBps)
+        );
+        assert_eq!(
+            force_close(open, 100.0, 10.0, 10_000.0),
+            Err(ForceCloseError::InvalidCostBps)
+        );
     }
 }
