@@ -319,14 +319,14 @@ fn parse_klines_json(text: &str) -> Result<Vec<CandleRow>, String> {
             _ => i += 1,
         }
     }
-    if scalars.is_empty() || scalars.len() % 12 != 0 {
+    if scalars.is_empty() || !scalars.len().is_multiple_of(12) {
         return Err(format!(
             "klines JSON: expected rows of 12 fields, got {} scalar fields",
             scalars.len()
         ));
     }
     let mut candles = Vec::new();
-    for row in scalars.chunks_exact(12) {
+    for row in scalars.as_chunks::<12>().0.iter() {
         let parse_i64 = |field: &str| {
             field
                 .parse::<i64>()
@@ -354,7 +354,7 @@ fn validate_series(candles: &[CandleRow]) -> Result<(), String> {
         return Err("no candles".to_string());
     }
     for (index, candle) in candles.iter().enumerate() {
-        if candle.open_time_ms % INTERVAL_MS != 0 {
+        if !candle.open_time_ms.is_multiple_of(INTERVAL_MS) {
             return Err(format!("bar {index}: open_time not 15m-aligned"));
         }
         let sane = candle.high >= candle.low

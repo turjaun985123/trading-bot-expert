@@ -751,8 +751,10 @@ mod tests {
 
     #[test]
     fn position_and_daily_loss_ranges_are_enforced() {
-        let mut limits = ReplayRiskLimits::default();
-        limits.max_position_pct = 0.0;
+        let mut limits = ReplayRiskLimits {
+            max_position_pct: 0.0,
+            ..ReplayRiskLimits::default()
+        };
         assert_eq!(
             limits.validate(),
             Err(ReplayLimitError::PositionPctOutOfRange { value: 0.0 })
@@ -762,8 +764,10 @@ mod tests {
         limits.max_position_pct = 100.01;
         assert!(!limits.is_valid());
 
-        let mut limits = ReplayRiskLimits::default();
-        limits.daily_loss_pct = -1.0;
+        let mut limits = ReplayRiskLimits {
+            daily_loss_pct: -1.0,
+            ..ReplayRiskLimits::default()
+        };
         assert_eq!(
             limits.validate(),
             Err(ReplayLimitError::DailyLossPctOutOfRange { value: -1.0 })
@@ -774,8 +778,10 @@ mod tests {
 
     #[test]
     fn fee_and_slippage_caps_are_enforced() {
-        let mut limits = ReplayRiskLimits::default();
-        limits.assumed_fee_bps = 60.0;
+        let limits = ReplayRiskLimits {
+            assumed_fee_bps: 60.0,
+            ..ReplayRiskLimits::default()
+        };
         assert_eq!(
             limits.validate(),
             Err(ReplayLimitError::AssumedFeeExceedsCap {
@@ -784,8 +790,10 @@ mod tests {
             })
         );
 
-        let mut limits = ReplayRiskLimits::default();
-        limits.assumed_slippage_bps = 75.0;
+        let limits = ReplayRiskLimits {
+            assumed_slippage_bps: 75.0,
+            ..ReplayRiskLimits::default()
+        };
         assert_eq!(
             limits.validate(),
             Err(ReplayLimitError::AssumedSlippageExceedsCap {
@@ -794,9 +802,11 @@ mod tests {
             })
         );
 
-        let mut limits = ReplayRiskLimits::default();
-        limits.max_fee_bps = HARD_MAX_FEE_BPS + 1.0;
-        limits.assumed_fee_bps = 10.0;
+        let limits = ReplayRiskLimits {
+            max_fee_bps: HARD_MAX_FEE_BPS + 1.0,
+            assumed_fee_bps: 10.0,
+            ..ReplayRiskLimits::default()
+        };
         assert!(!limits.is_valid());
 
         let limits = ReplayRiskLimits::default();

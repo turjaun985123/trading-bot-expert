@@ -37,11 +37,11 @@ fn close_cents(text: &str) -> Vec<i64> {
         }
     }
     assert!(
-        !scalars.is_empty() && scalars.len() % 12 == 0,
+        !scalars.is_empty() && scalars.len().is_multiple_of(12),
         "fixture must be kline rows of 12 fields"
     );
     scalars
-        .chunks_exact(12)
+        .as_chunks::<12>().0.iter()
         .map(|row| parse_cents(&row[4]))
         .collect()
 }
