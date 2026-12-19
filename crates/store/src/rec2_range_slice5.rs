@@ -119,7 +119,7 @@ impl FoldSpec {
 }
 
 /// One extracted fold: index ranges plus the window bounds they came from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FoldWindow {
     /// Zero-based fold number, in chronological order.
     pub index: usize,

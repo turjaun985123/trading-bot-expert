@@ -94,7 +94,7 @@ pub fn days_in_month(year: i32, month: u32) -> Option<u32> {
         4 | 6 | 9 | 11 => 30,
         2 => {
             let leap =
-                year.is_multiple_of(4) && !year.is_multiple_of(100) || year.is_multiple_of(400);
+                year % 4 == 0 && year % 100 != 0 || year % 400 == 0;
             if leap {
                 29
             } else {

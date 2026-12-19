@@ -97,7 +97,7 @@ impl fmt::Display for MonthId5 {
 
 /// Gregorian leap-year test.
 pub fn is_leap_year(year: i32) -> bool {
-    year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400))
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
 /// Metadata for one recorded month, as supplied by the caller.
@@ -403,7 +403,7 @@ mod tests {
         incomplete.candles -= 96;
         let mut unverified = full_month(2026, 2);
         unverified.checksum_verified = false;
-        let months = vec![referenced, incomplete, unverified, full_month(2027, 1)];
+        let months = vec![referenced, incomplete.clone(), unverified, full_month(2027, 1)];
         let plan = plan_retention5(&months, ym(2029, 6), &RetentionPolicy5::default());
         assert_eq!(plan.decisions[0].action, RetentionAction5::ProtectedByRun);
         assert_eq!(plan.decisions[1].action, RetentionAction5::HoldForReview);

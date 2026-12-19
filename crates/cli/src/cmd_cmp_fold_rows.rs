@@ -232,14 +232,14 @@ pub fn format_csv_row(row: &CmpFoldRow) -> String {
 }
 
 /// Rows belonging to one fold, preserving input order.
-pub fn rows_for_fold<'a>(rows: &'a [CmpFoldRow], fold: usize) -> Vec<&'a CmpFoldRow> {
+pub fn rows_for_fold(rows: &[CmpFoldRow], fold: usize) -> Vec<&CmpFoldRow> {
     rows.iter().filter(|row| row.fold == fold).collect()
 }
 
 /// The row with the highest finite OOS return in one fold, if any.
 /// Ties keep the earliest row; benchmarks are eligible, so a fold can
 /// honestly report buy-and-hold as its best performer.
-pub fn best_oos_in_fold<'a>(rows: &'a [CmpFoldRow], fold: usize) -> Option<&'a CmpFoldRow> {
+pub fn best_oos_in_fold(rows: &[CmpFoldRow], fold: usize) -> Option<&CmpFoldRow> {
     let mut best: Option<&CmpFoldRow> = None;
     for row in rows
         .iter()
