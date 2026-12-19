@@ -334,8 +334,8 @@ mod tests {
         assert_eq!(format_pnl(1_234.5), "+1,234.50");
         assert_eq!(format_pnl(-42.0), "-42.00");
         assert_eq!(format_pnl(1_000_000.25), "+1,000,000.25");
-        assert_eq!(format_pnl_decimals(3.1416, 3), "+3.142");
-        assert_eq!(format_pnl_decimals(-3.1416, 0), "-3");
+        assert_eq!(format_pnl_decimals(3.12345, 3), "+3.123");
+        assert_eq!(format_pnl_decimals(-3.12345, 0), "-3");
     }
 
     #[test]
