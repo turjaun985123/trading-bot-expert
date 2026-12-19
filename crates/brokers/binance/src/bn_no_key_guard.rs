@@ -435,7 +435,10 @@ mod tests {
     #[test]
     fn secrets_and_authorization_headers_are_rejected() {
         assert_eq!(classify_field("apiSecret"), Some(ForbiddenField::ApiSecret));
-        assert_eq!(classify_field("secret_key"), Some(ForbiddenField::ApiSecret));
+        assert_eq!(
+            classify_field("secret_key"),
+            Some(ForbiddenField::ApiSecret)
+        );
         let headers = [
             ("Accept", "application/json"),
             ("Authorization", "Bearer example"),

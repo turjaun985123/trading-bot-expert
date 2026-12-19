@@ -589,7 +589,10 @@ mod tests {
         let other = "https://example.com/api/v3/ping";
         assert_eq!(validate_testnet_url(other), Err(CurlPlanError::WrongHost));
         let creds = "https://user:pass@testnet.binance.vision/api/v3/ping";
-        assert_eq!(validate_testnet_url(creds), Err(CurlPlanError::HasCredentials));
+        assert_eq!(
+            validate_testnet_url(creds),
+            Err(CurlPlanError::HasCredentials)
+        );
         let port = "https://testnet.binance.vision:8443/api/v3/ping";
         assert_eq!(validate_testnet_url(port), Err(CurlPlanError::InvalidPort));
         let ok_port = "https://testnet.binance.vision:443/api/v3/ping";
