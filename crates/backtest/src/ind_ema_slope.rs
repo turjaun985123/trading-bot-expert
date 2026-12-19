@@ -318,7 +318,10 @@ mod tests {
 
     fn assert_close(actual: Option<f64>, expected: f64) {
         let value = actual.expect("expected a defined value");
-        assert!((value - expected).abs() < 1e-9, "expected {expected}, got {value}");
+        assert!(
+            (value - expected).abs() < 1e-9,
+            "expected {expected}, got {value}"
+        );
     }
 
     #[test]
@@ -348,7 +351,10 @@ mod tests {
         assert_eq!(classify_slope_bps(Some(10.0), 10.0), SlopeRegime::Flat);
         assert_eq!(classify_slope_bps(Some(-10.5), 10.0), SlopeRegime::Down);
         assert_eq!(classify_slope_bps(None, 0.0), SlopeRegime::InsufficientData);
-        assert_eq!(classify_slope_bps(Some(5.0), -1.0), SlopeRegime::InsufficientData);
+        assert_eq!(
+            classify_slope_bps(Some(5.0), -1.0),
+            SlopeRegime::InsufficientData
+        );
         assert!(SlopeRegime::Up.allows_long());
         assert!(!SlopeRegime::Flat.allows_long());
         assert!(!SlopeRegime::InsufficientData.allows_long());
@@ -356,8 +362,14 @@ mod tests {
 
     #[test]
     fn step5_defaults_first_slope_at_index_295() {
-        assert_eq!(first_slope_index(DEFAULT_EMA_PERIOD, DEFAULT_SLOPE_LOOKBACK), Some(295));
-        assert_eq!((first_slope_index(0, 96), first_slope_index(200, 0)), (None, None));
+        assert_eq!(
+            first_slope_index(DEFAULT_EMA_PERIOD, DEFAULT_SLOPE_LOOKBACK),
+            Some(295)
+        );
+        assert_eq!(
+            (first_slope_index(0, 96), first_slope_index(200, 0)),
+            (None, None)
+        );
         let closes: Vec<f64> = (0..400).map(|i| 100.0 + i as f64).collect();
         let readings = ema200_slope_readings(&closes);
         assert_eq!(readings[198].ema, None);
@@ -408,7 +420,10 @@ mod tests {
         assert_eq!(slopes[1], None);
         assert_close(slopes[2], 100.0);
         assert_close(slopes[3], -100.0);
-        assert_eq!(slope_bps_series(&[None, Some(100.0), Some(101.0)], 2)[2], None);
+        assert_eq!(
+            slope_bps_series(&[None, Some(100.0), Some(101.0)], 2)[2],
+            None
+        );
         assert_eq!(slope_bps_series(&ema, 0), vec![None; 4]);
     }
 
@@ -446,6 +461,9 @@ mod tests {
         let mut default_tracker = EmaSlopeRegime::step5_default();
         assert_eq!(default_tracker.period(), DEFAULT_EMA_PERIOD);
         assert_eq!(default_tracker.lookback(), DEFAULT_SLOPE_LOOKBACK);
-        assert_eq!(default_tracker.push(100.0).regime, SlopeRegime::InsufficientData);
+        assert_eq!(
+            default_tracker.push(100.0).regime,
+            SlopeRegime::InsufficientData
+        );
     }
 }

@@ -257,8 +257,14 @@ pub fn analyze(
         None
     };
 
-    let wins = gaps.iter().filter(|g| g.outcome == FoldOutcome::Win).count();
-    let losses = gaps.iter().filter(|g| g.outcome == FoldOutcome::Loss).count();
+    let wins = gaps
+        .iter()
+        .filter(|g| g.outcome == FoldOutcome::Win)
+        .count();
+    let losses = gaps
+        .iter()
+        .filter(|g| g.outcome == FoldOutcome::Loss)
+        .count();
     let ties = gaps.len() - wins - losses;
     let decided = wins + losses;
     let decided_win_fraction = if decided > 0 {
@@ -327,13 +333,19 @@ mod tests {
     #[test]
     fn compounding_chains_fold_returns() {
         // +10% then -10% compounds to -1%, not 0%.
-        assert!(close(compounded_return(&[0.10, -0.10]).expect("valid"), -0.01));
+        assert!(close(
+            compounded_return(&[0.10, -0.10]).expect("valid"),
+            -0.01
+        ));
         assert!(close(compounded_return(&[0.0, 0.0]).expect("zeros"), 0.0));
         assert!(compounded_return(&[]).is_none());
         assert!(compounded_return(&[f64::NAN]).is_none());
         assert!(compounded_return(&[-1.5]).is_none());
         // A total loss is representable and compounds to -100%.
-        assert!(close(compounded_return(&[0.5, -1.0]).expect("wipeout"), -1.0));
+        assert!(close(
+            compounded_return(&[0.5, -1.0]).expect("wipeout"),
+            -1.0
+        ));
     }
 
     #[test]
@@ -381,7 +393,10 @@ mod tests {
         assert!(close(r.compounded_benchmark, expect_benchmark));
         assert!(close(r.compounded_gap, expect_strategy - expect_benchmark));
         let geo = r.compounded_geometric_excess.expect("benchmark alive");
-        assert!(close(geo, (1.0 + expect_strategy) / (1.0 + expect_benchmark) - 1.0));
+        assert!(close(
+            geo,
+            (1.0 + expect_strategy) / (1.0 + expect_benchmark) - 1.0
+        ));
         assert_eq!(r.verdict, BenchmarkVerdict::BeatBenchmark);
         assert!(r.strategy_positive);
         assert!(r.summary_line("rsi").contains("verdict=beat-benchmark"));
@@ -418,7 +433,12 @@ mod tests {
     fn winning_most_folds_can_lose_compounded_race() {
         // Three small wins, one large miss: the win count flatters.
         let cfg = BenchmarkGapConfig::default();
-        let folds = [f(0, 0.01, 0.0), f(1, 0.01, 0.0), f(2, 0.01, 0.0), f(3, -0.20, 0.0)];
+        let folds = [
+            f(0, 0.01, 0.0),
+            f(1, 0.01, 0.0),
+            f(2, 0.01, 0.0),
+            f(3, -0.20, 0.0),
+        ];
         let r = analyze(&folds, &cfg).expect("valid folds");
         assert_eq!(r.wins, 3);
         assert!(close(r.win_fraction, 0.75));
@@ -449,6 +469,9 @@ mod tests {
         let bad = BenchmarkGapConfig { tie_epsilon: -0.1 };
         assert!(!bad.is_valid());
         let folds = [f(0, 0.01, 0.01)];
-        assert_eq!(analyze(&folds, &bad), Err(BenchmarkGapError::InvalidEpsilon));
+        assert_eq!(
+            analyze(&folds, &bad),
+            Err(BenchmarkGapError::InvalidEpsilon)
+        );
     }
 }

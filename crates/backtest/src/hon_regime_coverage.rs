@@ -135,7 +135,9 @@ impl RegimeCoverage {
     /// Whether all three regimes appear at least once. Necessary
     /// for a broad window, never sufficient for a strategy claim.
     pub fn covers_all_regimes(&self) -> bool {
-        MonthRegime::ALL.iter().all(|&regime| self.has_regime(regime))
+        MonthRegime::ALL
+            .iter()
+            .all(|&regime| self.has_regime(regime))
     }
 
     /// Regimes with zero months, in report order. A strategy result
@@ -332,11 +334,18 @@ mod tests {
     use super::*;
 
     fn lm(year: i32, month: u32, return_frac: f64) -> LabeledMonth {
-        LabeledMonth { year, month, return_frac }
+        LabeledMonth {
+            year,
+            month,
+            return_frac,
+        }
     }
 
     fn approx(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-12, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-12,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -352,7 +361,9 @@ mod tests {
     #[test]
     fn counts_shares_and_context() {
         // 5 up, 4 down, 3 range under the default 2% band.
-        let returns = [0.10, 0.05, -0.08, 0.01, -0.04, 0.03, -0.01, 0.06, -0.12, 0.0, 0.04, -0.03];
+        let returns = [
+            0.10, 0.05, -0.08, 0.01, -0.04, 0.03, -0.01, 0.06, -0.12, 0.0, 0.04, -0.03,
+        ];
         let cov = summarize_regime_coverage(&returns, DEFAULT_RANGE_THRESHOLD).unwrap();
         assert_eq!(cov.total_months, 12);
         assert_eq!(cov.up_months, 5);
@@ -374,7 +385,10 @@ mod tests {
         // All-up short window: down and range untested.
         let cov = summarize_regime_coverage(&[0.05, 0.06, 0.04], 0.02).unwrap();
         assert!(!cov.covers_all_regimes());
-        assert_eq!(cov.missing_regimes(), vec![MonthRegime::Down, MonthRegime::Range]);
+        assert_eq!(
+            cov.missing_regimes(),
+            vec![MonthRegime::Down, MonthRegime::Range]
+        );
         let notes = cov.coverage_notes();
         assert_eq!(notes.len(), 3);
         assert!(notes.iter().any(|n| n.contains("no down months")));
@@ -384,7 +398,10 @@ mod tests {
         let mut returns = vec![0.05; 11];
         returns.push(-0.05);
         let cov = summarize_regime_coverage(&returns, 0.02).unwrap();
-        assert!(cov.coverage_notes().iter().any(|n| n.contains("only 1 down month")));
+        assert!(cov
+            .coverage_notes()
+            .iter()
+            .any(|n| n.contains("only 1 down month")));
     }
 
     #[test]

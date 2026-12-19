@@ -319,8 +319,14 @@ mod tests {
 
     #[test]
     fn parses_canonical_names() {
-        assert_eq!(parse_strategy("ma-crossover"), Ok(StrategyKind::MaCrossover));
-        assert_eq!(parse_strategy("rsi-reversion"), Ok(StrategyKind::RsiReversion));
+        assert_eq!(
+            parse_strategy("ma-crossover"),
+            Ok(StrategyKind::MaCrossover)
+        );
+        assert_eq!(
+            parse_strategy("rsi-reversion"),
+            Ok(StrategyKind::RsiReversion)
+        );
         assert_eq!(parse_strategy("rsi-regime"), Ok(StrategyKind::RsiRegime));
         assert_eq!(parse_strategy("buy-and-hold"), Ok(StrategyKind::BuyAndHold));
     }
@@ -328,7 +334,10 @@ mod tests {
     #[test]
     fn parses_aliases_case_and_separator_insensitively() {
         assert_eq!(parse_strategy(" MA "), Ok(StrategyKind::MaCrossover));
-        assert_eq!(parse_strategy("Moving_Average"), Ok(StrategyKind::MaCrossover));
+        assert_eq!(
+            parse_strategy("Moving_Average"),
+            Ok(StrategyKind::MaCrossover)
+        );
         assert_eq!(parse_strategy("RSI"), Ok(StrategyKind::RsiReversion));
         assert_eq!(parse_strategy("rsi + regime"), Ok(StrategyKind::RsiRegime));
         assert_eq!(parse_strategy("Hold"), Ok(StrategyKind::BuyAndHold));
@@ -376,7 +385,10 @@ mod tests {
             ])
         );
         assert_eq!(parse_strategy_list("all"), Ok(StrategyKind::ALL.to_vec()));
-        assert_eq!(parse_strategy_list("rsi-regime,all").map(|v| v.len()), Ok(4));
+        assert_eq!(
+            parse_strategy_list("rsi-regime,all").map(|v| v.len()),
+            Ok(4)
+        );
     }
 
     #[test]
@@ -405,7 +417,13 @@ mod tests {
             assert!(!kind.description().is_empty());
             assert_eq!(kind.aliases()[0], kind.canonical_name());
         }
-        assert_eq!(valid_names(), "ma-crossover, rsi-reversion, rsi-regime, buy-and-hold");
-        assert_eq!("rsi".parse::<StrategyKind>(), Ok(StrategyKind::RsiReversion));
+        assert_eq!(
+            valid_names(),
+            "ma-crossover, rsi-reversion, rsi-regime, buy-and-hold"
+        );
+        assert_eq!(
+            "rsi".parse::<StrategyKind>(),
+            Ok(StrategyKind::RsiReversion)
+        );
     }
 }

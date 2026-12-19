@@ -73,7 +73,10 @@ pub fn returns_from_equity(equity: &[f64]) -> Option<Vec<f64>> {
     if equity.len() < 2 {
         return None;
     }
-    if equity.iter().any(|value| !value.is_finite() || *value <= 0.0) {
+    if equity
+        .iter()
+        .any(|value| !value.is_finite() || *value <= 0.0)
+    {
         return None;
     }
     let mut returns = Vec::with_capacity(equity.len() - 1);

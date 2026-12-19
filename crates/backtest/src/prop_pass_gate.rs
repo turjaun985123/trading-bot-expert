@@ -363,7 +363,12 @@ mod tests {
             assert!(!passes_pass_gate(inputs(compounded, costs, 0, trades)));
             assert!(!passes_pass_gate(inputs(compounded, costs, folds, 0)));
             assert!(!passes_pass_gate(inputs(0.0, costs, folds, trades)));
-            assert!(!passes_pass_gate(inputs(-compounded.abs(), costs, folds, trades)));
+            assert!(!passes_pass_gate(inputs(
+                -compounded.abs(),
+                costs,
+                folds,
+                trades
+            )));
         }
     }
 
@@ -436,13 +441,25 @@ mod tests {
     fn invalid_fold_returns_fail_with_reasons() {
         use PassGateVerdict as V;
         assert_eq!(evaluate_fold_returns(&[], true, 10), V::FailNoFolds);
-        assert_eq!(evaluate_fold_returns(&[0.01, f64::NAN], true, 10), V::FailNonFiniteReturn);
-        assert_eq!(evaluate_fold_returns(&[f64::INFINITY], true, 10), V::FailNonFiniteReturn);
-        assert_eq!(evaluate_fold_returns(&[-1.5], true, 10), V::FailInvalidFoldReturn);
+        assert_eq!(
+            evaluate_fold_returns(&[0.01, f64::NAN], true, 10),
+            V::FailNonFiniteReturn
+        );
+        assert_eq!(
+            evaluate_fold_returns(&[f64::INFINITY], true, 10),
+            V::FailNonFiniteReturn
+        );
+        assert_eq!(
+            evaluate_fold_returns(&[-1.5], true, 10),
+            V::FailInvalidFoldReturn
+        );
         // A total-loss fold compounds to -100% and fails as negative.
         let wiped = compounded_oos_return(&[0.10, -1.0, 0.10]).expect("valid folds");
         assert!((wiped + 1.0).abs() < 1e-12);
-        assert_eq!(evaluate_fold_returns(&[0.10, -1.0, 0.10], true, 10), V::FailNonPositiveReturn);
+        assert_eq!(
+            evaluate_fold_returns(&[0.10, -1.0, 0.10], true, 10),
+            V::FailNonPositiveReturn
+        );
         assert!(compounded_oos_return(&[]).is_none());
         assert!(compounded_oos_return(&[-1.5]).is_none());
     }

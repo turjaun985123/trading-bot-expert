@@ -148,13 +148,18 @@ impl DatasetVerifyArgs5 {
     }
     /// Span from first to last candle open (ms); saturates.
     pub fn expected_span_ms(&self) -> u64 {
-        self.expect_candles.saturating_sub(1).saturating_mul(self.spacing_ms)
+        self.expect_candles
+            .saturating_sub(1)
+            .saturating_mul(self.spacing_ms)
     }
     /// Canonical CLI flags, for logging and exact round-tripping
     /// through [`DatasetVerifyArgs5::parse`] (defaults spelled out).
     pub fn to_args(&self) -> Vec<String> {
         let mut args = vec!["--path".to_owned(), self.path.clone()];
-        args.extend(["--expect-candles".to_owned(), self.expect_candles.to_string()]);
+        args.extend([
+            "--expect-candles".to_owned(),
+            self.expect_candles.to_string(),
+        ]);
         args.extend(["--spacing-ms".to_owned(), self.spacing_ms.to_string()]);
         match &self.manifest {
             Some(manifest) => args.extend(["--manifest".to_owned(), manifest.clone()]),
@@ -177,7 +182,11 @@ impl fmt::Display for DatasetVerifyArgs5 {
         let manifest = self.manifest.as_deref().unwrap_or("none");
         let sha256 = self.expect_sha256.as_deref().unwrap_or("none");
         write!(f, "path={} manifest={manifest} ", self.path)?;
-        write!(f, "expect_candles={} expect_sha256={sha256} ", self.expect_candles)?;
+        write!(
+            f,
+            "expect_candles={} expect_sha256={sha256} ",
+            self.expect_candles
+        )?;
         write!(f, "spacing_ms={} strict={}", self.spacing_ms, self.strict)
     }
 }
@@ -191,8 +200,15 @@ pub enum DatasetVerifyArgs5Error {
     ConflictingFlags(String),
     UnexpectedPositional(String),
     InvalidPath(String),
-    InvalidNumber { name: &'static str, value: String },
-    OutOfRange { name: &'static str, value: u64, max: u64 },
+    InvalidNumber {
+        name: &'static str,
+        value: String,
+    },
+    OutOfRange {
+        name: &'static str,
+        value: u64,
+        max: u64,
+    },
     InvalidSha256(String),
 }
 impl fmt::Display for DatasetVerifyArgs5Error {
@@ -210,7 +226,10 @@ impl fmt::Display for DatasetVerifyArgs5Error {
                 write!(f, "{name} {value} out of range 1..={max}")
             }
             Self::InvalidSha256(v) => {
-                write!(f, "invalid sha256 '{v}'; expected {SHA256_HEX_LEN} hex chars")
+                write!(
+                    f,
+                    "invalid sha256 '{v}'; expected {SHA256_HEX_LEN} hex chars"
+                )
             }
         }
     }
@@ -347,11 +366,17 @@ mod tests {
             "--no-manifest",
         ])
         .expect("positional and Step 4 alias forms parse");
-        assert_eq!((args.path.as_str(), args.expect_candles), ("data/other.csv", 8_736));
+        assert_eq!(
+            (args.path.as_str(), args.expect_candles),
+            ("data/other.csv", 8_736)
+        );
         assert_eq!(args.manifest, None);
         let short = DatasetVerifyArgs5::parse_slice(&["-pdata/x.csv", "-n=7", "-m", "M.md"])
             .expect("short forms parse");
-        assert_eq!((short.path.as_str(), short.expect_candles), ("data/x.csv", 7));
+        assert_eq!(
+            (short.path.as_str(), short.expect_candles),
+            ("data/x.csv", 7)
+        );
         assert_eq!(short.manifest.as_deref(), Some("M.md"));
         let after = DatasetVerifyArgs5::parse_slice(&["--", "-odd.csv"]).expect("terminator");
         assert_eq!(after.path, "-odd.csv");
@@ -398,7 +423,9 @@ mod tests {
                 Err(E::OutOfRange { value: got, max: 10, .. }) if got == value
             ));
         }
-        for bad in ["", "-5", "+5", "5.5", "1,000", "many", "_5", "5_", "5__0", "1e4"] {
+        for bad in [
+            "", "-5", "+5", "5.5", "1,000", "many", "_5", "5_", "5__0", "1e4",
+        ] {
             let got = parse_bounded5(bad, "expect-candles", 10);
             assert!(matches!(got, Err(E::InvalidNumber { .. })), "value {bad:?}");
         }
@@ -411,8 +438,16 @@ mod tests {
         assert_eq!(normalize_sha2565(&lower).expect("lower"), lower);
         let prefixed = format!("sha256:{}", "B".repeat(64));
         assert_eq!(normalize_sha2565(&prefixed).expect("prefixed"), lower);
-        for bad in ["abc".to_owned(), "g".repeat(64), "a".repeat(63), "a".repeat(65)] {
-            assert!(matches!(normalize_sha2565(&bad), Err(E::InvalidSha256(_))), "{bad:?}");
+        for bad in [
+            "abc".to_owned(),
+            "g".repeat(64),
+            "a".repeat(63),
+            "a".repeat(65),
+        ] {
+            assert!(
+                matches!(normalize_sha2565(&bad), Err(E::InvalidSha256(_))),
+                "{bad:?}"
+            );
         }
         assert!(normalize_sha2565(&format!("md5:{}", "a".repeat(64))).is_err());
         assert!(DatasetVerifyArgs5::default().sha256_matches("anything"));
@@ -425,12 +460,18 @@ mod tests {
     #[test]
     fn helpers_path_validation_and_round_trip() {
         assert_eq!(canonical_flag5("--expect-candles"), Some("expect-candles"));
-        assert_eq!(canonical_flag5("--expected-candles"), Some("expect-candles"));
+        assert_eq!(
+            canonical_flag5("--expected-candles"),
+            Some("expect-candles")
+        );
         assert_eq!(canonical_flag5("--expect-sha256"), Some("expect-sha256"));
         assert_eq!(canonical_flag5("--bogus"), None);
         let pair = ("--expect-candles".to_owned(), Some("9".to_owned()));
         assert_eq!(split_flag_token5("--expect-candles=9"), pair);
-        assert_eq!(split_flag_token5("-n9"), ("-n".to_owned(), Some("9".to_owned())));
+        assert_eq!(
+            split_flag_token5("-n9"),
+            ("-n".to_owned(), Some("9".to_owned()))
+        );
         assert_eq!(split_flag_token5("--strict"), ("--strict".to_owned(), None));
         assert_eq!(validate_path5(" data/x.csv ").expect("path"), "data/x.csv");
         for bad in ["", "-", "data/", "a\nb.csv"] {

@@ -130,7 +130,6 @@ impl FoldComparisonRow {
         }
         best.map(|(kind, _)| kind)
     }
-
 }
 
 /// Signed percent with two decimals, e.g. `+1.23%`. Missing or
@@ -195,7 +194,10 @@ pub fn csv_row(row: &FoldComparisonRow) -> String {
         fields.push(format_return_pct_csv(cell.net_return));
         fields.push(cell.trades.to_string());
     }
-    fields.push(row.best().map_or_else(String::new, |k| k.label().to_string()));
+    fields.push(
+        row.best()
+            .map_or_else(String::new, |k| k.label().to_string()),
+    );
     fields.join(",")
 }
 
@@ -259,7 +261,9 @@ fn text_fields(row: &FoldComparisonRow) -> [String; 8] {
             None => "n/a".to_string(),
         };
     }
-    fields[7] = row.best().map_or_else(|| "-".to_string(), |k| k.label().to_string());
+    fields[7] = row
+        .best()
+        .map_or_else(|| "-".to_string(), |k| k.label().to_string());
     fields
 }
 
@@ -352,7 +356,12 @@ mod tests {
             0,
             "2026-01-01",
             "2026-01-08",
-            [c(0.0123, 4), c(-0.0045, 2), FoldStrategyCell::flat(), c(0.02, 1)],
+            [
+                c(0.0123, 4),
+                c(-0.0045, 2),
+                FoldStrategyCell::flat(),
+                c(0.02, 1),
+            ],
         )
     }
 
@@ -361,7 +370,12 @@ mod tests {
             1,
             "2026-01-08",
             "2026-01-15",
-            [FoldStrategyCell::missing(), c(0.03, 5), c(-0.02, 1), c(-0.01, 1)],
+            [
+                FoldStrategyCell::missing(),
+                c(0.03, 5),
+                c(-0.02, 1),
+                c(-0.01, 1),
+            ],
         )
     }
 
@@ -414,7 +428,12 @@ mod tests {
             1,
             "a",
             "b",
-            [c(0.01, 1), c(0.01, 1), FoldStrategyCell::missing(), c(0.01, 1)],
+            [
+                c(0.01, 1),
+                c(0.01, 1),
+                FoldStrategyCell::missing(),
+                c(0.01, 1),
+            ],
         );
         assert_eq!(tied.best(), Some(FoldStrategyKind::MaCrossover));
         let empty = FoldComparisonRow::new(2, "a", "b", [FoldStrategyCell::missing(); 4]);
@@ -425,7 +444,10 @@ mod tests {
     fn compounded_fails_closed_on_gaps() {
         let rows = vec![sample_row(), second_row()];
         // MA is missing in fold 1, so its compounding is blocked.
-        assert_eq!(compounded_return(&rows, FoldStrategyKind::MaCrossover), None);
+        assert_eq!(
+            compounded_return(&rows, FoldStrategyKind::MaCrossover),
+            None
+        );
         let bh = compounded_return(&rows, FoldStrategyKind::BuyAndHold).unwrap();
         assert!((bh - (1.02 * 0.99 - 1.0)).abs() < 1e-12);
         assert_eq!(compounded_return(&[], FoldStrategyKind::MaCrossover), None);

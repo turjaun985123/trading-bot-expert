@@ -304,8 +304,8 @@ mod tests {
     fn rsi_regime_takes_the_later_availability() {
         // EMA200 slope dominates both RSI periods in the grid.
         for period in RSI_PERIOD_GRID {
-            let rule = rsi_regime_warmup(period, RegimeFilter::Ema200Slope96)
-                .expect("valid period");
+            let rule =
+                rsi_regime_warmup(period, RegimeFilter::Ema200Slope96).expect("valid period");
             assert_eq!(rule.first_signal_index, 295);
             assert_eq!(rule.first_fill_index, 296);
         }

@@ -81,9 +81,15 @@ pub fn directional_movement(
     let down = prev_low - low;
     let plus_dm = if up > down && up > 0.0 { up } else { 0.0 };
     let minus_dm = if down > up && down > 0.0 { down } else { 0.0 };
-    let true_range = (high - low).max((high - prev_close).abs()).max((low - prev_close).abs());
+    let true_range = (high - low)
+        .max((high - prev_close).abs())
+        .max((low - prev_close).abs());
     if plus_dm.is_finite() && minus_dm.is_finite() && true_range.is_finite() {
-        Some(DirectionalMovement { plus_dm, minus_dm, true_range })
+        Some(DirectionalMovement {
+            plus_dm,
+            minus_dm,
+            true_range,
+        })
     } else {
         None
     }
@@ -227,7 +233,12 @@ impl WilderAdx {
                 }
             }
         };
-        let reading = AdxReading { plus_di, minus_di, dx, adx };
+        let reading = AdxReading {
+            plus_di,
+            minus_di,
+            dx,
+            adx,
+        };
         self.current = Some(reading);
         Some(reading)
     }
@@ -319,7 +330,10 @@ mod tests {
         }
         assert_eq!(directional_movement(9.0, 10.0, 11.0, 8.0, 9.0), None);
         assert_eq!(directional_movement(f64::NAN, 8.0, 11.0, 8.0, 9.0), None);
-        assert_eq!(directional_movement(12.0, 9.0, 11.0, 8.0, f64::INFINITY), None);
+        assert_eq!(
+            directional_movement(12.0, 9.0, 11.0, 8.0, f64::INFINITY),
+            None
+        );
         // DX helper edges.
         assert_close(dx_from_di(0.0, 0.0).unwrap(), 0.0);
         assert_close(dx_from_di(30.0, 10.0).unwrap(), 50.0);
@@ -374,7 +388,9 @@ mod tests {
             }
         }
         let values = adx_value_series(&highs, &lows, &closes, ADX_DEFAULT_PERIOD);
-        assert!(values[..2 * ADX_DEFAULT_PERIOD - 1].iter().all(Option::is_none));
+        assert!(values[..2 * ADX_DEFAULT_PERIOD - 1]
+            .iter()
+            .all(Option::is_none));
         assert!(values[2 * ADX_DEFAULT_PERIOD - 1].is_some());
         let highs = [10.0, 11.0, 12.0];
         let lows = [9.0, 10.0];
@@ -406,8 +422,8 @@ mod tests {
         assert!(!ranging_gate_open(up.adx, ADX_RANGING_MAX));
 
         let falling = |base: f64| (0..n).map(|i| base - i as f64).collect::<Vec<f64>>();
-        let down =
-            adx_wilder_series(&falling(200.0), &falling(199.0), &falling(199.5), 14)[n - 1].unwrap();
+        let down = adx_wilder_series(&falling(200.0), &falling(199.0), &falling(199.5), 14)[n - 1]
+            .unwrap();
         assert!(down.minus_di > down.plus_di);
         assert_close(down.plus_di, 0.0);
         assert_close(down.adx.unwrap(), 100.0);
@@ -418,7 +434,9 @@ mod tests {
         // Deterministic pseudo-random walk, no external crates.
         let mut state = 0x9e37_79b9_u64;
         let mut next = move || {
-            state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             ((state >> 33) % 1000) as f64 / 100.0
         };
         let (mut highs, mut lows, mut closes) = (Vec::new(), Vec::new(), Vec::new());
@@ -453,7 +471,12 @@ mod tests {
     #[test]
     fn invalid_bar_resets_and_ranging_gate_is_strict() {
         let mut state = WilderAdx::new(2).unwrap();
-        let bars = [(10.0, 8.0, 9.0), (12.0, 9.0, 11.0), (11.0, 9.5, 10.0), (10.0, 8.0, 8.5)];
+        let bars = [
+            (10.0, 8.0, 9.0),
+            (12.0, 9.0, 11.0),
+            (11.0, 9.5, 10.0),
+            (10.0, 8.0, 8.5),
+        ];
         for (high, low, close) in bars {
             state.update(high, low, close);
         }

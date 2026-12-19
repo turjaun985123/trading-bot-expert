@@ -29,7 +29,9 @@ const HEADERS: [&str; 10] = [
     "MaxDD %",
 ];
 /// Whether each column is right-aligned (`true`) or left-aligned.
-const RIGHT_ALIGNED: [bool; 10] = [true, false, false, false, true, true, true, true, true, true];
+const RIGHT_ALIGNED: [bool; 10] = [
+    true, false, false, false, true, true, true, true, true, true,
+];
 
 /// Which compared strategy a row belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -211,7 +213,9 @@ pub fn format_csv_row(row: &CmpFoldRow) -> String {
             NOT_AVAILABLE.to_string()
         }
     }
-    let excess = row.excess_pct().map_or_else(|| NOT_AVAILABLE.to_string(), bare);
+    let excess = row
+        .excess_pct()
+        .map_or_else(|| NOT_AVAILABLE.to_string(), bare);
     format!(
         "{},{},{},{},{},{},{},{},{},{}",
         row.fold,
@@ -237,7 +241,10 @@ pub fn rows_for_fold<'a>(rows: &'a [CmpFoldRow], fold: usize) -> Vec<&'a CmpFold
 /// honestly report buy-and-hold as its best performer.
 pub fn best_oos_in_fold<'a>(rows: &'a [CmpFoldRow], fold: usize) -> Option<&'a CmpFoldRow> {
     let mut best: Option<&CmpFoldRow> = None;
-    for row in rows.iter().filter(|r| r.fold == fold && r.oos_return_pct.is_finite()) {
+    for row in rows
+        .iter()
+        .filter(|r| r.fold == fold && r.oos_return_pct.is_finite())
+    {
         let better = match best {
             None => true,
             Some(current) => row.oos_return_pct > current.oos_return_pct,
@@ -332,8 +339,22 @@ mod tests {
             )
         };
         vec![
-            row(1, StrategyKind::MaCrossover, "fast=9 slow=30", -2.50, 6, -4.10),
-            row(1, StrategyKind::RsiRegime, "rsi14<30 exit>=50 ema200", 0.50, 2, -1.20),
+            row(
+                1,
+                StrategyKind::MaCrossover,
+                "fast=9 slow=30",
+                -2.50,
+                6,
+                -4.10,
+            ),
+            row(
+                1,
+                StrategyKind::RsiRegime,
+                "rsi14<30 exit>=50 ema200",
+                0.50,
+                2,
+                -1.20,
+            ),
             row(1, StrategyKind::BuyHold, "", -3.75, 0, -5.00),
             CmpFoldRow::new(
                 2,
@@ -395,7 +416,10 @@ mod tests {
     fn labels_are_sanitised_capped_and_csv_safe() {
         assert_eq!(sanitise_label("a\nb|c,d"), "a b c d");
         assert_eq!(sanitise_label("   "), "-");
-        assert_eq!(sanitise_label(&"x".repeat(80)).chars().count(), MAX_LABEL_CHARS);
+        assert_eq!(
+            sanitise_label(&"x".repeat(80)).chars().count(),
+            MAX_LABEL_CHARS
+        );
         let csv = format_csv_row(&sample_rows()[1]);
         assert_eq!(csv.matches(',').count(), 9, "{csv}");
         assert!(csv.starts_with("1,2026-01-01..2026-01-08,rsi+regime,"));
@@ -427,7 +451,10 @@ mod tests {
         let best = best_oos_in_fold(&rows, 1).expect("fold 1 has rows");
         assert_eq!(best.strategy, StrategyKind::RsiRegime);
         assert!(best_oos_in_fold(&rows, 99).is_none());
-        assert_eq!(positive_fold_count(&rows, StrategyKind::MaCrossover), (1, 2));
+        assert_eq!(
+            positive_fold_count(&rows, StrategyKind::MaCrossover),
+            (1, 2)
+        );
         let rsi = StrategyKind::RsiMeanReversion;
         assert_eq!(positive_fold_count(&rows, rsi), (0, 0));
     }

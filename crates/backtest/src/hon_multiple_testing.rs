@@ -140,9 +140,29 @@ pub fn norm_ppf(p: f64) -> Option<f64> {
         return None;
     }
     // Acklam coefficients, truncated well inside the accuracy needed here.
-    let a = [-39.69683029, 220.94609842, -275.92851045, 138.35775187, -30.66479807, 2.50662828];
-    let b = [-54.47609880, 161.58583686, -155.69897960, 66.80131189, -13.28068155];
-    let c = [-0.00778489, -0.32239646, -2.40075828, -2.54973254, 4.37466414, 2.93816398];
+    let a = [
+        -39.69683029,
+        220.94609842,
+        -275.92851045,
+        138.35775187,
+        -30.66479807,
+        2.50662828,
+    ];
+    let b = [
+        -54.47609880,
+        161.58583686,
+        -155.69897960,
+        66.80131189,
+        -13.28068155,
+    ];
+    let c = [
+        -0.00778489,
+        -0.32239646,
+        -2.40075828,
+        -2.54973254,
+        4.37466414,
+        2.93816398,
+    ];
     let d = [0.00778470, 0.32246713, 2.44513414, 3.75440866];
     let p_low = 0.02425;
     let value = if p < p_low {
@@ -377,8 +397,16 @@ mod tests {
         assert!(close(inflation, 0.0233, 1e-3));
         let haircut = haircut_best_estimate(0.05, 0.01, TOTAL_GRID_SIZE).unwrap();
         assert!(close(haircut, 0.05 - inflation, 1e-12));
-        assert!(close(haircut_best_estimate(0.05, 0.0, 63).unwrap(), 0.05, 1e-12));
-        assert!(close(haircut_best_estimate(0.05, 0.01, 1).unwrap(), 0.05, 1e-9));
+        assert!(close(
+            haircut_best_estimate(0.05, 0.0, 63).unwrap(),
+            0.05,
+            1e-12
+        ));
+        assert!(close(
+            haircut_best_estimate(0.05, 0.01, 1).unwrap(),
+            0.05,
+            1e-9
+        ));
         assert!(expected_best_inflation(-0.01, 63).is_none());
         assert!(haircut_best_estimate(f64::INFINITY, 0.01, 63).is_none());
     }

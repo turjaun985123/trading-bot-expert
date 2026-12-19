@@ -125,8 +125,7 @@ pub fn analyze_trade_returns5(returns: &[f64]) -> TradeReturnStats5 {
     let expectancy_per_trade = (trades > 0).then(|| net_return_sum / trades as f64);
     let avg_win = (wins > 0).then(|| gross_gain / wins as f64);
     let avg_loss_magnitude = (losses > 0).then(|| gross_loss_magnitude / losses as f64);
-    let profit_factor =
-        (gross_loss_magnitude > 0.0).then(|| gross_gain / gross_loss_magnitude);
+    let profit_factor = (gross_loss_magnitude > 0.0).then(|| gross_gain / gross_loss_magnitude);
     let payoff_ratio = match (avg_win, avg_loss_magnitude) {
         (Some(win), Some(loss)) if loss > 0.0 => Some(win / loss),
         _ => None,
@@ -197,9 +196,7 @@ pub fn expectancy_from_components5(
     avg_win: f64,
     avg_loss_magnitude: f64,
 ) -> Option<f64> {
-    if !valid_rate5(win_rate)
-        || !valid_magnitude5(avg_win)
-        || !valid_magnitude5(avg_loss_magnitude)
+    if !valid_rate5(win_rate) || !valid_magnitude5(avg_win) || !valid_magnitude5(avg_loss_magnitude)
     {
         return None;
     }
@@ -239,7 +236,6 @@ pub fn compounded_return5(returns: &[f64]) -> Option<f64> {
         None
     }
 }
-
 
 /// Profit-factor label: three decimals if defined, else the reason it is
 /// undefined (never `inf`, `NaN`, or a placeholder number).
@@ -338,10 +334,7 @@ mod tests {
         // Expectancy is still defined and positive for the sample.
         approx(stats.expectancy_per_trade.expect("defined"), 0.01);
         assert!(stats.has_positive_expectancy());
-        assert_eq!(
-            profit_factor_label5(&stats),
-            "undefined (no losing trades)"
-        );
+        assert_eq!(profit_factor_label5(&stats), "undefined (no losing trades)");
         assert_eq!(profit_factor_from_gross5(0.03, 0.0), None);
     }
 
@@ -362,10 +355,7 @@ mod tests {
         assert_eq!(flat.verdict, ExpectancyVerdict5::AllFlat);
         approx(flat.expectancy_per_trade.expect("defined"), 0.0);
         assert!(flat.profit_factor.is_none());
-        assert_eq!(
-            profit_factor_label5(&flat),
-            "undefined (all trades flat)"
-        );
+        assert_eq!(profit_factor_label5(&flat), "undefined (all trades flat)");
 
         let even = analyze_trade_returns5(&[0.02, -0.02]);
         assert_eq!(even.verdict, ExpectancyVerdict5::ZeroExpectancy);

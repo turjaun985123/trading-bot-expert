@@ -90,7 +90,12 @@ impl EntryRule {
     /// Build a rule with the default gate ceilings. The Step 5 grid uses
     /// thresholds 25, 30, and 35; any finite value in `(0, 100)` is allowed.
     pub fn new(buy_threshold: f64, regime: RegimeGate) -> Result<Self, EntryRuleError> {
-        Self::with_ceilings(buy_threshold, regime, DEFAULT_ADX_MAX, DEFAULT_ATR_CLOSE_MAX)
+        Self::with_ceilings(
+            buy_threshold,
+            regime,
+            DEFAULT_ADX_MAX,
+            DEFAULT_ATR_CLOSE_MAX,
+        )
     }
 
     /// Build a rule with explicit gate ceilings.
@@ -266,9 +271,7 @@ pub fn entry_signal_indices(
 ) -> Vec<usize> {
     (1..rsi.len())
         .filter(|&i| crossed_into_oversold(rsi[i - 1], rsi[i], rule.buy_threshold))
-        .filter(|&i| {
-            !rule.regime.requires_inputs() || matches!(regime_ok.get(i), Some(Some(true)))
-        })
+        .filter(|&i| !rule.regime.requires_inputs() || matches!(regime_ok.get(i), Some(Some(true))))
         .collect()
 }
 
@@ -315,9 +318,19 @@ mod tests {
     #[test]
     fn missing_or_nonfinite_rsi_never_enters() {
         let r = rule(25.0, RegimeGate::None);
-        assert_eq!(eval(&r, None, Some(20.0)).decision, EntryDecision::InsufficientData);
-        assert_eq!(eval(&r, Some(40.0), Some(f64::NAN)).decision, EntryDecision::InvalidInput);
-        assert!(!crossed_into_oversold(Some(f64::INFINITY), Some(10.0), 25.0));
+        assert_eq!(
+            eval(&r, None, Some(20.0)).decision,
+            EntryDecision::InsufficientData
+        );
+        assert_eq!(
+            eval(&r, Some(40.0), Some(f64::NAN)).decision,
+            EntryDecision::InvalidInput
+        );
+        assert!(!crossed_into_oversold(
+            Some(f64::INFINITY),
+            Some(10.0),
+            25.0
+        ));
         assert!(!is_oversold(f64::NAN, 30.0) && is_oversold(29.0, 30.0));
     }
 
@@ -422,8 +435,14 @@ mod tests {
     fn invalid_rule_parameters_are_rejected() {
         use EntryRuleError::*;
         assert_eq!(EntryRule::new(0.0, RegimeGate::None), Err(InvalidThreshold));
-        assert_eq!(EntryRule::new(100.0, RegimeGate::None), Err(InvalidThreshold));
-        assert_eq!(EntryRule::new(f64::NAN, RegimeGate::None), Err(InvalidThreshold));
+        assert_eq!(
+            EntryRule::new(100.0, RegimeGate::None),
+            Err(InvalidThreshold)
+        );
+        assert_eq!(
+            EntryRule::new(f64::NAN, RegimeGate::None),
+            Err(InvalidThreshold)
+        );
         let bad_adx = EntryRule::with_ceilings(30.0, RegimeGate::AdxRanging, 0.0, 0.004);
         assert_eq!(bad_adx, Err(InvalidAdxMax));
         let bad_atr = EntryRule::with_ceilings(30.0, RegimeGate::AtrVolatility, 25.0, -0.1);

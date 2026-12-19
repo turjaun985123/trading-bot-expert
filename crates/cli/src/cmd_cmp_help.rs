@@ -343,7 +343,10 @@ mod tests {
         let cmp = Some(CmpCommand::StrategyCompare);
         assert_eq!(CmpCommand::from_name("strategy-compare"), cmp);
         assert_eq!(CmpCommand::from_name(" CMP "), cmp);
-        assert_eq!(CmpCommand::from_name("walk-forward"), Some(CmpCommand::WalkForward));
+        assert_eq!(
+            CmpCommand::from_name("walk-forward"),
+            Some(CmpCommand::WalkForward)
+        );
         assert_eq!(CmpCommand::from_name("wf"), Some(CmpCommand::WalkForward));
         assert_eq!(CmpCommand::from_name(""), None);
         assert_eq!(CmpCommand::from_name("   "), None);
@@ -364,7 +367,10 @@ mod tests {
     fn defaults_match_step5_spec() {
         assert_eq!((TRAIN_DAYS, TEST_DAYS, STEP_DAYS), (30, 7, 7));
         assert_eq!((FOLD_COUNT, DATASET_CANDLES), (47, 35_040));
-        assert_eq!((MA_FAST_GRID, MA_SLOW_GRID), ([5, 9, 12, 21], [21, 30, 50, 100]));
+        assert_eq!(
+            (MA_FAST_GRID, MA_SLOW_GRID),
+            ([5, 9, 12, 21], [21, 30, 50, 100])
+        );
         assert_eq!((RSI_PERIODS, RSI_BUY_LEVELS), ([7, 14], [25, 30, 35]));
         assert_eq!(RSI_EXIT_LEVELS, [50, 60]);
         assert_eq!(DEFAULT_FEE_BPS + DEFAULT_SLIPPAGE_BPS, 15);
@@ -383,7 +389,11 @@ mod tests {
             assert!(help.contains(cmd.summary()));
         }
         for strategy in CmpStrategy::ALL {
-            assert!(help.contains(strategy.label()), "missing {}", strategy.label());
+            assert!(
+                help.contains(strategy.label()),
+                "missing {}",
+                strategy.label()
+            );
         }
         assert!(help.contains("TESTNET only"));
         assert!(help.contains("positive after costs"));

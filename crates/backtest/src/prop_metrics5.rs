@@ -273,8 +273,14 @@ mod tests {
             // Positive scaling: expectancy scales linearly, profit
             // factor and win rate are unchanged.
             let scaled: Vec<f64> = trades.iter().map(|t| t * 7.5).collect();
-            assert!(close(expectancy(&scaled).unwrap(), expectancy(&trades).unwrap() * 7.5));
-            assert!(close(win_rate(&scaled).unwrap(), win_rate(&trades).unwrap()));
+            assert!(close(
+                expectancy(&scaled).unwrap(),
+                expectancy(&trades).unwrap() * 7.5
+            ));
+            assert!(close(
+                win_rate(&scaled).unwrap(),
+                win_rate(&trades).unwrap()
+            ));
             if let (Some(a), Some(b)) = (profit_factor(&trades), profit_factor(&scaled)) {
                 assert!(a.is_infinite() == b.is_infinite());
                 if a.is_finite() {
@@ -283,7 +289,10 @@ mod tests {
             }
             // Reversal (a permutation): order-free metrics unchanged.
             let reversed: Vec<f64> = trades.iter().rev().copied().collect();
-            assert!(close(expectancy(&reversed).unwrap(), expectancy(&trades).unwrap()));
+            assert!(close(
+                expectancy(&reversed).unwrap(),
+                expectancy(&trades).unwrap()
+            ));
             assert!(close(net_result(&reversed), net_result(&trades)));
             assert!(close(gross_profit(&reversed), gross_profit(&trades)));
             assert!(close(gross_loss(&reversed), gross_loss(&trades)));

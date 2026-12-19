@@ -361,16 +361,23 @@ mod tests {
         assert!(!has_forbidden_cmp_claim(&ctx.render()));
         assert!(!has_forbidden_cmp_claim(CMP_SHORT_FOOTER));
         for line in ctx.lines() {
-            assert!(!has_forbidden_cmp_claim(&line), "line claims too much: {line}");
+            assert!(
+                !has_forbidden_cmp_claim(&line),
+                "line claims too much: {line}"
+            );
             assert!(line.len() <= 260, "line too long to scan: {line}");
         }
     }
 
     #[test]
     fn forbidden_claim_detector_catches_hype_case_insensitively() {
-        assert!(has_forbidden_cmp_claim("the Best Strategy, guaranteed profit"));
+        assert!(has_forbidden_cmp_claim(
+            "the Best Strategy, guaranteed profit"
+        ));
         assert!(has_forbidden_cmp_claim("a RISK-FREE winner"));
-        assert!(!has_forbidden_cmp_claim("measured loss over the stated period"));
+        assert!(!has_forbidden_cmp_claim(
+            "measured loss over the stated period"
+        ));
     }
 
     #[test]

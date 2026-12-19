@@ -157,3 +157,23 @@ read its own dataset until P2 (JSON/CSV parsing help) lands.
 - No new Pirbaba problem was hit while writing the Step 5 parity slice;
   if CI surfaces one, it will be logged here as P9 with repro and
   recommended agent count.
+
+## P9 — ATR loop miscompute with declarations inside jotokkhon (Step 5 CI)
+
+- Repro shape: Wilder ATR over embedded high/low/close arrays with
+  loop-local `dhoro` declarations inside `jotokkhon` loops (seed loop
+  and update loop), integer cents math, released Pirbaba v0.9.0.
+  Full code was in `pirbaba/main.prr` at commit `a85e423`.
+- Expected: `ATR_BPS_LAST=48`, `RSI_REGIME_TRADES=1`,
+  `RSI_REGIME_SUM_BPS=-100` (Rust parity runner and independent
+  Python reference agree; RSI_LAST_X100=6411 matched in Pirbaba).
+- Actual (CI run 50516774140): `ATR_BPS_LAST=1397`,
+  `RSI_REGIME_TRADES=0`, `RSI_REGIME_SUM_BPS=0`. Embedded arrays
+  verified byte-equal to the dataset tail, so the divergence is in
+  Pirbaba execution of the ATR loops, not the data.
+- Severity: high — silent wrong arithmetic in a realistic program.
+- Workaround: hoist every loop variable declaration outside the loops
+  and rename `atr` to `atr_scaled`; parity then re-checked in CI.
+- Recommended agents: 20 (compiler bug) after 3-agent triage to
+  bisect whether loop-local declarations, the name `atr`, or slot
+  reuse across the two loops is the trigger.

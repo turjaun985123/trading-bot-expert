@@ -427,7 +427,10 @@ mod tests {
     fn label_and_index_identify_a_combination() {
         let grid = rsi_grid();
         let params = RsiParams::with_default_exits(14, 30, 50).expect("valid params");
-        assert_eq!(params.label(), "rsi(p=14,buy<30,sell>=50,stop=300bps,maxhold=96)");
+        assert_eq!(
+            params.label(),
+            "rsi(p=14,buy<30,sell>=50,stop=300bps,maxhold=96)"
+        );
         let index = grid_index(&grid, &params).expect("member of grid");
         assert_eq!(grid[index], params);
         let outsider = RsiParams::with_default_exits(21, 30, 50).expect("valid params");

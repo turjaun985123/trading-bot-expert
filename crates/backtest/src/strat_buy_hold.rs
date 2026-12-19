@@ -48,7 +48,10 @@ impl Default for BuyHoldCosts {
 impl BuyHoldCosts {
     /// Creates costs from per-side fee and slippage in bps.
     pub fn new(fee_bps_per_side: f64, slippage_bps_per_side: f64) -> Self {
-        Self { fee_bps_per_side, slippage_bps_per_side }
+        Self {
+            fee_bps_per_side,
+            slippage_bps_per_side,
+        }
     }
 
     /// Total per-side cost in bps (fee plus slippage).
@@ -80,13 +83,9 @@ pub enum BuyHoldError {
         bars: usize,
     },
     /// An open or close inside the range was NaN or infinite.
-    NonFinitePrice {
-        index: usize,
-    },
+    NonFinitePrice { index: usize },
     /// An open or close inside the range was zero or negative.
-    NonPositivePrice {
-        index: usize,
-    },
+    NonPositivePrice { index: usize },
     /// No fold ranges were supplied.
     EmptyFolds,
     /// One fold range failed; `fold_index` identifies it.
@@ -153,7 +152,9 @@ pub struct BuyHoldFolds {
 impl BuyHoldFolds {
     /// Equity after the last fold.
     pub fn final_equity(&self) -> f64 {
-        self.folds.last().map_or(self.initial_equity, |f| f.final_equity)
+        self.folds
+            .last()
+            .map_or(self.initial_equity, |f| f.final_equity)
     }
 
     /// Compounded net return across folds, costs paid every fold.
@@ -277,7 +278,10 @@ pub fn buy_and_hold_folds(
         equity = result.final_equity;
         folds.push(result);
     }
-    Ok(BuyHoldFolds { initial_equity, folds })
+    Ok(BuyHoldFolds {
+        initial_equity,
+        folds,
+    })
 }
 
 /// Net return at several slippage levels (bps/side), fee fixed:
@@ -291,7 +295,10 @@ pub fn slippage_sensitivity(
     let mut out = Vec::with_capacity(slippage_bps_levels.len());
     for level in slippage_bps_levels {
         let costs = BuyHoldCosts::new(fee_bps_per_side, *level);
-        out.push((*level, buy_and_hold(bars, range.clone(), 1.0, costs)?.net_return));
+        out.push((
+            *level,
+            buy_and_hold(bars, range.clone(), 1.0, costs)?.net_return,
+        ));
     }
     Ok(out)
 }
@@ -405,9 +412,15 @@ mod tests {
         assert!(close(per_fold[0], continuous.net_return));
         // Two entries/exits compound to a larger loss than one hold.
         assert!(folds.compounded_net_return() < continuous.net_return);
-        assert!(close(folds.compounded_net_return(), (1.0 + per_fold[0]).powi(2) - 1.0));
+        assert!(close(
+            folds.compounded_net_return(),
+            (1.0 + per_fold[0]).powi(2) - 1.0
+        ));
         assert_eq!(folds.positive_folds(), 0);
-        assert!(close(folds.folds[1].initial_equity, folds.folds[0].final_equity));
+        assert!(close(
+            folds.folds[1].initial_equity,
+            folds.folds[0].final_equity
+        ));
     }
 
     #[test]
@@ -435,16 +448,29 @@ mod tests {
         assert_eq!(bad, Err(BuyHoldError::InvalidInitialEquity));
         let bad = buy_and_hold(&data, 0..1, 100.0, BuyHoldCosts::new(-1.0, 5.0));
         assert_eq!(bad, Err(BuyHoldError::InvalidCosts));
-        assert_eq!(buy_and_hold(&data, 1..1, 100.0, costs), Err(BuyHoldError::EmptyRange));
-        let oob = BuyHoldError::RangeOutOfBounds { start: 0, end_exclusive: 9, bars: 3 };
+        assert_eq!(
+            buy_and_hold(&data, 1..1, 100.0, costs),
+            Err(BuyHoldError::EmptyRange)
+        );
+        let oob = BuyHoldError::RangeOutOfBounds {
+            start: 0,
+            end_exclusive: 9,
+            bars: 3,
+        };
         assert_eq!(buy_and_hold(&data, 0..9, 100.0, costs), Err(oob.clone()));
         let bad = buy_and_hold(&data, 0..2, 100.0, costs);
         assert_eq!(bad, Err(BuyHoldError::NonFinitePrice { index: 1 }));
         let bad = buy_and_hold(&data, 2..3, 100.0, costs);
         assert_eq!(bad, Err(BuyHoldError::NonPositivePrice { index: 2 }));
-        assert_eq!(buy_and_hold_folds(&data, &[], 100.0, costs), Err(BuyHoldError::EmptyFolds));
+        assert_eq!(
+            buy_and_hold_folds(&data, &[], 100.0, costs),
+            Err(BuyHoldError::EmptyFolds)
+        );
         let bad = buy_and_hold_folds(&data, &[0..1, 0..9], 100.0, costs);
-        let err = BuyHoldError::InvalidFold { fold_index: 1, source: Box::new(oob) };
+        let err = BuyHoldError::InvalidFold {
+            fold_index: 1,
+            source: Box::new(oob),
+        };
         assert_eq!(bad, Err(err));
     }
 }

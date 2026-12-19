@@ -230,7 +230,9 @@ pub fn render_cmp_report(
     let timeframe = sanitize_cmp_label(&config.timeframe, "?");
     let dataset = sanitize_cmp_label(&config.dataset_label, "?");
     let mut out = String::new();
-    out.push_str(&format!("{symbol} {timeframe} strategy comparison (recorded data)\n"));
+    out.push_str(&format!(
+        "{symbol} {timeframe} strategy comparison (recorded data)\n"
+    ));
     out.push_str(&format!(
         "Dataset: {dataset}, {} candles, Binance public archive.\n",
         config.candles
@@ -373,7 +375,11 @@ mod tests {
             (CmpFamily::MaCrossover, Some(0.0), CmpVerdict::Fail),
             (CmpFamily::RsiMeanReversion, Some(-1.0), CmpVerdict::Fail),
             (CmpFamily::RsiRegime, None, CmpVerdict::NotEvaluated),
-            (CmpFamily::RsiRegime, Some(f64::NAN), CmpVerdict::NotEvaluated),
+            (
+                CmpFamily::RsiRegime,
+                Some(f64::NAN),
+                CmpVerdict::NotEvaluated,
+            ),
             (CmpFamily::BuyAndHold, Some(50.0), CmpVerdict::Benchmark),
         ];
         for (family, compounded, expected) in cases {

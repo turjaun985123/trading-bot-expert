@@ -92,7 +92,10 @@ impl GateVerdict {
             return None;
         }
         let passing_count = oos_returns.iter().filter(|value| **value > 0.0).count();
-        let best_oos_return = oos_returns.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let best_oos_return = oos_returns
+            .iter()
+            .copied()
+            .fold(f64::NEG_INFINITY, f64::max);
         Some(Self {
             candidate_count: oos_returns.len(),
             passing_count,
@@ -167,12 +170,20 @@ pub enum CompareOutcome {
 impl CompareOutcome {
     /// Every compare outcome, completed runs first.
     pub const ALL: &'static [Self] = &[
-        Self::CompletedGatePassed, Self::CompletedGateFailed,
-        Self::InvalidParameters, Self::DatasetMissing,
-        Self::DatasetPermissionDenied, Self::DatasetInvalid,
-        Self::InsufficientData, Self::NoCandidates, Self::InvalidResult,
-        Self::LiveRefused, Self::OutputWriteFailed, Self::Interrupted,
-        Self::Internal, Self::General,
+        Self::CompletedGatePassed,
+        Self::CompletedGateFailed,
+        Self::InvalidParameters,
+        Self::DatasetMissing,
+        Self::DatasetPermissionDenied,
+        Self::DatasetInvalid,
+        Self::InsufficientData,
+        Self::NoCandidates,
+        Self::InvalidResult,
+        Self::LiveRefused,
+        Self::OutputWriteFailed,
+        Self::Interrupted,
+        Self::Internal,
+        Self::General,
     ];
 
     /// Outcome for a completed run, from its gate verdict.
@@ -296,10 +307,17 @@ pub fn compare_exit_code(result: Result<GateVerdict, CompareOutcome>, policy: Ga
 
 /// Every numeric exit code this module can produce, ascending.
 pub const CMP_EXIT_CODES: &[i32] = &[
-    CMP_EXIT_SUCCESS, CMP_EXIT_GENERAL_ERROR, CMP_EXIT_USAGE_ERROR,
-    CMP_EXIT_GATE_FAILED, CMP_EXIT_DATA_ERROR, CMP_EXIT_INPUT_ERROR,
-    CMP_EXIT_SOFTWARE_ERROR, CMP_EXIT_OUTPUT_ERROR,
-    CMP_EXIT_PERMISSION_ERROR, CMP_EXIT_CONFIG_ERROR, CMP_EXIT_INTERRUPTED,
+    CMP_EXIT_SUCCESS,
+    CMP_EXIT_GENERAL_ERROR,
+    CMP_EXIT_USAGE_ERROR,
+    CMP_EXIT_GATE_FAILED,
+    CMP_EXIT_DATA_ERROR,
+    CMP_EXIT_INPUT_ERROR,
+    CMP_EXIT_SOFTWARE_ERROR,
+    CMP_EXIT_OUTPUT_ERROR,
+    CMP_EXIT_PERMISSION_ERROR,
+    CMP_EXIT_CONFIG_ERROR,
+    CMP_EXIT_INTERRUPTED,
 ];
 
 /// Whether a numeric code is one this module defines.
@@ -381,12 +399,21 @@ mod tests {
     #[test]
     fn run_result_prefers_error_over_gate_verdict() {
         let passing = GateVerdict::from_oos_returns(&[0.03]).expect("verdict");
-        assert_eq!(compare_exit_code(Ok(passing), GatePolicy::EnforcePassGate), 0);
+        assert_eq!(
+            compare_exit_code(Ok(passing), GatePolicy::EnforcePassGate),
+            0
+        );
         let failing = GateVerdict::from_oos_returns(&[-0.03]).expect("verdict");
-        assert_eq!(compare_exit_code(Ok(failing), GatePolicy::EnforcePassGate), 3);
+        assert_eq!(
+            compare_exit_code(Ok(failing), GatePolicy::EnforcePassGate),
+            3
+        );
         assert_eq!(compare_exit_code(Ok(failing), GatePolicy::ReportOnly), 0);
         let err = Err(CompareOutcome::DatasetInvalid);
-        assert_eq!(compare_exit_code(err, GatePolicy::ReportOnly), CMP_EXIT_DATA_ERROR);
+        assert_eq!(
+            compare_exit_code(err, GatePolicy::ReportOnly),
+            CMP_EXIT_DATA_ERROR
+        );
     }
 
     #[test]
@@ -425,12 +452,18 @@ mod tests {
     #[test]
     fn io_kinds_and_display_are_stable() {
         let from_io = CompareOutcome::from_dataset_io_error_kind;
-        assert_eq!(from_io(io::ErrorKind::NotFound), CompareOutcome::DatasetMissing);
+        assert_eq!(
+            from_io(io::ErrorKind::NotFound),
+            CompareOutcome::DatasetMissing
+        );
         assert_eq!(
             from_io(io::ErrorKind::PermissionDenied),
             CompareOutcome::DatasetPermissionDenied
         );
-        assert_eq!(from_io(io::ErrorKind::InvalidData), CompareOutcome::DatasetMissing);
+        assert_eq!(
+            from_io(io::ErrorKind::InvalidData),
+            CompareOutcome::DatasetMissing
+        );
         assert_eq!(
             CompareOutcome::CompletedGateFailed.to_string(),
             "completed_gate_failed: report complete; no candidate passed the gate"

@@ -159,11 +159,15 @@ kaj mul() -> songkhya {
   // cents math identical to the Rust parity runner. Buy cross below
   // RSI 30.00 with ATR <= 40 bps of close; exit RSI >= 55.00, stop
   // 300 bps, or max-hold 96 bars; fills next open, 15 bps/side cost.
+  // All loop variables are declared outside the loops: with
+  // declarations inside jotokkhon, released Pirbaba v0.9.0 computed
+  // ATR_BPS_LAST=1397 instead of 48 (P9 in docs/PIRBABA_PROBLEMS.md).
   dhoro bodlano ag: songkhya = 0;
   dhoro bodlano al: songkhya = 0;
+  dhoro bodlano sd: songkhya = 0;
   dhoro bodlano si: songkhya = 1;
   jotokkhon si <= 14 {
-    dhoro sd: songkhya = close_at(&rec_close_0, &rec_close_1, si) - close_at(&rec_close_0, &rec_close_1, si - 1);
+    sd = close_at(&rec_close_0, &rec_close_1, si) - close_at(&rec_close_0, &rec_close_1, si - 1);
     jodi sd > 0 {
       ag = ag + sd;
     } nahole {
@@ -173,31 +177,37 @@ kaj mul() -> songkhya {
   }
   ag = ag * 1000 / 14;
   al = al * 1000 / 14;
-  dhoro bodlano atr: songkhya = 0;
+  dhoro bodlano atr_scaled: songkhya = 0;
+  dhoro bodlano th: songkhya = 0;
+  dhoro bodlano tl: songkhya = 0;
+  dhoro bodlano tpc: songkhya = 0;
+  dhoro bodlano ttr: songkhya = 0;
+  dhoro bodlano td1: songkhya = 0;
+  dhoro bodlano td2: songkhya = 0;
   dhoro bodlano ti: songkhya = 1;
   jotokkhon ti <= 14 {
-    dhoro th: songkhya = close_at(&rec_high_0, &rec_high_1, ti);
-    dhoro tl: songkhya = close_at(&rec_low_0, &rec_low_1, ti);
-    dhoro tpc: songkhya = close_at(&rec_close_0, &rec_close_1, ti - 1);
-    dhoro bodlano ttr: songkhya = th - tl;
-    dhoro bodlano td1: songkhya = th - tpc;
+    th = close_at(&rec_high_0, &rec_high_1, ti);
+    tl = close_at(&rec_low_0, &rec_low_1, ti);
+    tpc = close_at(&rec_close_0, &rec_close_1, ti - 1);
+    ttr = th - tl;
+    td1 = th - tpc;
     jodi td1 < 0 {
       td1 = 0 - td1;
     }
     jodi td1 > ttr {
       ttr = td1;
     }
-    dhoro bodlano td2: songkhya = tl - tpc;
+    td2 = tl - tpc;
     jodi td2 < 0 {
       td2 = 0 - td2;
     }
     jodi td2 > ttr {
       ttr = td2;
     }
-    atr = atr + ttr;
+    atr_scaled = atr_scaled + ttr;
     ti = ti + 1;
   }
-  atr = atr * 1000 / 14;
+  atr_scaled = atr_scaled * 1000 / 14;
   dhoro bodlano rsi_prev: songkhya = 0;
   jodi al == 0 {
     rsi_prev = 10000;
@@ -209,11 +219,25 @@ kaj mul() -> songkhya {
   dhoro bodlano rr_ebar: songkhya = 0;
   dhoro bodlano rr_trades: songkhya = 0;
   dhoro bodlano rr_sum_bps: songkhya = 0;
+  dhoro bodlano qd: songkhya = 0;
+  dhoro bodlano qgain: songkhya = 0;
+  dhoro bodlano qloss: songkhya = 0;
+  dhoro bodlano qh: songkhya = 0;
+  dhoro bodlano ql: songkhya = 0;
+  dhoro bodlano qpc: songkhya = 0;
+  dhoro bodlano qtr: songkhya = 0;
+  dhoro bodlano qd1: songkhya = 0;
+  dhoro bodlano qd2: songkhya = 0;
+  dhoro bodlano qclose: songkhya = 0;
+  dhoro bodlano qatr_bps: songkhya = 0;
+  dhoro bodlano qexit: bul = mittha;
+  dhoro bodlano qexit_price: songkhya = 0;
+  dhoro bodlano qdiff: songkhya = 0;
   dhoro bodlano qi: songkhya = 15;
   jotokkhon qi < 120 {
-    dhoro qd: songkhya = close_at(&rec_close_0, &rec_close_1, qi) - close_at(&rec_close_0, &rec_close_1, qi - 1);
-    dhoro bodlano qgain: songkhya = 0;
-    dhoro bodlano qloss: songkhya = 0;
+    qd = close_at(&rec_close_0, &rec_close_1, qi) - close_at(&rec_close_0, &rec_close_1, qi - 1);
+    qgain = 0;
+    qloss = 0;
     jodi qd > 0 {
       qgain = qd;
     } nahole {
@@ -226,27 +250,27 @@ kaj mul() -> songkhya {
     } nahole {
       rsi_cur = 10000 - 10000 * al / (ag + al);
     }
-    dhoro qh: songkhya = close_at(&rec_high_0, &rec_high_1, qi);
-    dhoro ql: songkhya = close_at(&rec_low_0, &rec_low_1, qi);
-    dhoro qpc: songkhya = close_at(&rec_close_0, &rec_close_1, qi - 1);
-    dhoro bodlano qtr: songkhya = qh - ql;
-    dhoro bodlano qd1: songkhya = qh - qpc;
+    qh = close_at(&rec_high_0, &rec_high_1, qi);
+    ql = close_at(&rec_low_0, &rec_low_1, qi);
+    qpc = close_at(&rec_close_0, &rec_close_1, qi - 1);
+    qtr = qh - ql;
+    qd1 = qh - qpc;
     jodi qd1 < 0 {
       qd1 = 0 - qd1;
     }
     jodi qd1 > qtr {
       qtr = qd1;
     }
-    dhoro bodlano qd2: songkhya = ql - qpc;
+    qd2 = ql - qpc;
     jodi qd2 < 0 {
       qd2 = 0 - qd2;
     }
     jodi qd2 > qtr {
       qtr = qd2;
     }
-    atr = (atr * 13 + qtr * 1000) / 14;
-    dhoro qclose: songkhya = close_at(&rec_close_0, &rec_close_1, qi);
-    dhoro qatr_bps: songkhya = atr * 10 / qclose;
+    atr_scaled = (atr_scaled * 13 + qtr * 1000) / 14;
+    qclose = close_at(&rec_close_0, &rec_close_1, qi);
+    qatr_bps = atr_scaled * 10 / qclose;
     jodi rr_entry == 0 {
       jodi qi + 1 < 120 {
         jodi rsi_prev >= 3000 {
@@ -259,7 +283,7 @@ kaj mul() -> songkhya {
         }
       }
     } nahole {
-      dhoro bodlano qexit: bul = mittha;
+      qexit = mittha;
       jodi rsi_cur >= 5500 {
         qexit = sotto;
       }
@@ -271,8 +295,8 @@ kaj mul() -> songkhya {
       }
       jodi qexit == sotto {
         jodi qi + 1 < 120 {
-          dhoro qexit_price: songkhya = close_at(&rec_open_0, &rec_open_1, qi + 1) * 9985 / 10000;
-          dhoro qdiff: songkhya = qexit_price - rr_entry;
+          qexit_price = close_at(&rec_open_0, &rec_open_1, qi + 1) * 9985 / 10000;
+          qdiff = qexit_price - rr_entry;
           jodi qdiff >= 0 {
             rr_sum_bps = rr_sum_bps + qdiff * 10000 / rr_entry;
           } nahole {
@@ -287,10 +311,12 @@ kaj mul() -> songkhya {
     qi = qi + 1;
   }
   dhoro bodlano rr_signal_long: bul = mittha;
+  dhoro bodlano qfexit: songkhya = 0;
+  dhoro bodlano qfdiff: songkhya = 0;
   jodi rr_entry != 0 {
     rr_signal_long = sotto;
-    dhoro qfexit: songkhya = close_at(&rec_close_0, &rec_close_1, 119) * 9985 / 10000;
-    dhoro qfdiff: songkhya = qfexit - rr_entry;
+    qfexit = close_at(&rec_close_0, &rec_close_1, 119) * 9985 / 10000;
+    qfdiff = qfexit - rr_entry;
     jodi qfdiff >= 0 {
       rr_sum_bps = rr_sum_bps + qfdiff * 10000 / rr_entry;
     } nahole {
@@ -299,7 +325,7 @@ kaj mul() -> songkhya {
     rr_trades = rr_trades + 1;
     rr_entry = 0;
   }
-  dhoro qatr_last: songkhya = atr * 10 / close_at(&rec_close_0, &rec_close_1, 119);
+  dhoro qatr_last: songkhya = atr_scaled * 10 / close_at(&rec_close_0, &rec_close_1, 119);
   dhoro qa: songkhya = chhapao_line("RSI_REGIME_CANDLES=120");
   dhoro qb: songkhya = chhapao("RSI_LAST_X100=");
   dhoro qc: songkhya = songkhya_chhapao_line(rsi_cur);

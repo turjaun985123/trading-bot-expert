@@ -135,7 +135,10 @@ impl LimitItem {
 
     /// Mitigated and not-applicable items must explain themselves.
     pub fn requires_note(&self) -> bool {
-        matches!(self.status, LimitStatus::Mitigated | LimitStatus::NotApplicable)
+        matches!(
+            self.status,
+            LimitStatus::Mitigated | LimitStatus::NotApplicable
+        )
     }
 }
 
@@ -189,12 +192,18 @@ impl SurvivorshipChecklist {
 
     /// How many items are in the given disclosure state.
     pub fn count_by_status(&self, status: LimitStatus) -> usize {
-        self.items.iter().filter(|item| item.status == status).count()
+        self.items
+            .iter()
+            .filter(|item| item.status == status)
+            .count()
     }
 
     /// High-severity items that are still undisclosed.
     pub fn blocking_items(&self) -> Vec<&LimitItem> {
-        self.items.iter().filter(|item| item.is_blocking()).collect()
+        self.items
+            .iter()
+            .filter(|item| item.is_blocking())
+            .collect()
     }
 
     /// Fraction of items disclosed, in `[0.0, 1.0]`; empty returns `0.0`.
@@ -202,7 +211,11 @@ impl SurvivorshipChecklist {
         if self.items.is_empty() {
             return 0.0;
         }
-        let disclosed = self.items.iter().filter(|i| i.status.is_disclosed()).count();
+        let disclosed = self
+            .items
+            .iter()
+            .filter(|i| i.status.is_disclosed())
+            .count();
         disclosed as f64 / self.items.len() as f64
     }
 
@@ -374,7 +387,13 @@ mod tests {
     use super::*;
 
     fn item(id: &str, severity: Severity, status: LimitStatus) -> LimitItem {
-        LimitItem::new(id, LimitCategory::Survivorship, severity, status, "a stated limit")
+        LimitItem::new(
+            id,
+            LimitCategory::Survivorship,
+            severity,
+            status,
+            "a stated limit",
+        )
     }
 
     #[test]
@@ -391,7 +410,9 @@ mod tests {
     #[test]
     fn duplicate_id_is_rejected() {
         let mut checklist = SurvivorshipChecklist::new();
-        assert!(checklist.add(item("a", Severity::Low, LimitStatus::Acknowledged)).is_ok());
+        assert!(checklist
+            .add(item("a", Severity::Low, LimitStatus::Acknowledged))
+            .is_ok());
         let err = checklist.add(item("a", Severity::High, LimitStatus::Acknowledged));
         assert_eq!(err, Err(ChecklistIssue::DuplicateId("a".to_string())));
         assert_eq!(checklist.len(), 1);
@@ -400,8 +421,12 @@ mod tests {
     #[test]
     fn undisclosed_high_severity_blocks_reporting() {
         let mut checklist = SurvivorshipChecklist::new();
-        checklist.add(item("dead-pairs", Severity::High, LimitStatus::Unaddressed)).unwrap();
-        checklist.add(item("venue", Severity::Medium, LimitStatus::Unaddressed)).unwrap();
+        checklist
+            .add(item("dead-pairs", Severity::High, LimitStatus::Unaddressed))
+            .unwrap();
+        checklist
+            .add(item("venue", Severity::Medium, LimitStatus::Unaddressed))
+            .unwrap();
         assert!(!checklist.can_report());
         assert_eq!(checklist.blocking_items().len(), 1);
         assert_eq!(checklist.blocking_items()[0].id, "dead-pairs");
@@ -411,11 +436,17 @@ mod tests {
     #[test]
     fn disclosure_ratio_counts_only_disclosed_items() {
         let mut checklist = SurvivorshipChecklist::new();
-        checklist.add(item("a", Severity::Low, LimitStatus::Acknowledged)).unwrap();
-        checklist.add(item("b", Severity::Low, LimitStatus::Unaddressed)).unwrap();
+        checklist
+            .add(item("a", Severity::Low, LimitStatus::Acknowledged))
+            .unwrap();
+        checklist
+            .add(item("b", Severity::Low, LimitStatus::Unaddressed))
+            .unwrap();
         let na = item("c", Severity::Low, LimitStatus::NotApplicable).with_note("reason");
         checklist.add(na).unwrap();
-        checklist.add(item("d", Severity::Low, LimitStatus::Unaddressed)).unwrap();
+        checklist
+            .add(item("d", Severity::Low, LimitStatus::Unaddressed))
+            .unwrap();
         assert!((checklist.disclosure_ratio() - 0.5).abs() < f64::EPSILON);
         assert_eq!(checklist.count_by_status(LimitStatus::Unaddressed), 2);
         assert_eq!(checklist.count_by_status(LimitStatus::Acknowledged), 1);
@@ -434,7 +465,9 @@ mod tests {
     #[test]
     fn mitigated_without_note_and_blank_description_are_flagged() {
         let mut checklist = SurvivorshipChecklist::new();
-        checklist.add(item("prov", Severity::Medium, LimitStatus::Mitigated)).unwrap();
+        checklist
+            .add(item("prov", Severity::Medium, LimitStatus::Mitigated))
+            .unwrap();
         let mut blank = item("blank", Severity::Low, LimitStatus::Acknowledged);
         blank.description = "   ".to_string();
         checklist.add(blank).unwrap();

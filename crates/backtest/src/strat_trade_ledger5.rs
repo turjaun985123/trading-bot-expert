@@ -269,7 +269,11 @@ impl TradeLedger {
     pub fn summarize(&self) -> LedgerSummary {
         let n = self.trades.len();
         let mut nets: Vec<f64> = self.trades.iter().map(|t| t.net_return_bps()).collect();
-        let mut holds: Vec<f64> = self.trades.iter().map(|t| t.holding_bars() as f64).collect();
+        let mut holds: Vec<f64> = self
+            .trades
+            .iter()
+            .map(|t| t.holding_bars() as f64)
+            .collect();
         let win_bps: f64 = nets.iter().filter(|v| **v > 0.0).sum();
         let loss_bps: f64 = nets.iter().filter(|v| **v < 0.0).sum();
         let win_count = nets.iter().filter(|v| **v > 0.0).count();
@@ -384,13 +388,18 @@ mod tests {
             Err(LedgerError::NotOpen)
         );
         ledger.open_position(10, 100.0).unwrap();
-        assert_eq!(ledger.open_position(11, 100.0), Err(LedgerError::AlreadyOpen));
+        assert_eq!(
+            ledger.open_position(11, 100.0),
+            Err(LedgerError::AlreadyOpen)
+        );
         assert_eq!(
             ledger.close_position(9, 101.0, 15.0, ExitReason::Signal),
             Err(LedgerError::ExitBeforeEntry)
         );
         assert!(ledger.is_open()); // failed close leaves it open
-        let closed = ledger.close_position(20, 103.0, 15.0, ExitReason::MaxHold).unwrap();
+        let closed = ledger
+            .close_position(20, 103.0, 15.0, ExitReason::MaxHold)
+            .unwrap();
         assert_eq!(closed.holding_bars(), 10);
         assert!(!ledger.is_open() && ledger.len() == 1);
     }
@@ -412,7 +421,10 @@ mod tests {
         assert!(approx(s.compounded_net_return, 0.0659)); // 1.1*0.95*1.02-1
         assert_eq!(s.total_holding_bars, 24);
         assert!(approx(s.avg_holding_bars, 8.0) && approx(s.median_holding_bars, 10.0));
-        assert_eq!((s.min_holding_bars, s.max_holding_bars), (Some(4), Some(10)));
+        assert_eq!(
+            (s.min_holding_bars, s.max_holding_bars),
+            (Some(4), Some(10))
+        );
     }
 
     #[test]
@@ -428,7 +440,11 @@ mod tests {
     fn streaks_buckets_and_exit_reasons() {
         let mut ledger = TradeLedger::new();
         for (i, xp) in [99.0, 98.0, 97.0, 101.0, 102.0].iter().enumerate() {
-            let reason = if i < 3 { ExitReason::StopLoss } else { ExitReason::Signal };
+            let reason = if i < 3 {
+                ExitReason::StopLoss
+            } else {
+                ExitReason::Signal
+            };
             let hold = [2usize, 10, 30, 60, 120][i];
             let t = TradeRecord::new(i * 200, i * 200 + hold, 100.0, *xp, 0.0, reason).unwrap();
             ledger.record(t);

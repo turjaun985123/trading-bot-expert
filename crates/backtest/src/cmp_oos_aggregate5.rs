@@ -344,7 +344,11 @@ mod tests {
     fn negative_aggregate_fails_gate_and_stays_negative() {
         // More positive folds than negative, yet compounding loses:
         // fold-count majority must not override the gate.
-        let folds = [fold(0, 0.03, 3, 2), fold(1, 0.02, 2, 1), fold(2, -0.10, 4, 1)];
+        let folds = [
+            fold(0, 0.03, 3, 2),
+            fold(1, 0.02, 2, 1),
+            fold(2, -0.10, 4, 1),
+        ];
         let agg = aggregate_oos5(&folds).expect("valid folds");
         assert!(agg.compounded_return < 0.0);
         assert!(!agg.passes_gate());
@@ -369,7 +373,11 @@ mod tests {
 
     #[test]
     fn ruin_pins_multiplier_but_counts_every_fold() {
-        let folds = [fold(0, 0.50, 2, 2), fold(1, -1.0, 3, 0), fold(2, 0.25, 4, 3)];
+        let folds = [
+            fold(0, 0.50, 2, 2),
+            fold(1, -1.0, 3, 0),
+            fold(2, 0.25, 4, 3),
+        ];
         let agg = aggregate_oos5(&folds).expect("valid folds");
         assert!(agg.ruined);
         assert!(close(agg.equity_multiplier, 0.0));
@@ -400,7 +408,10 @@ mod tests {
     fn named_aggregation_and_passing_list_preserve_order() {
         let strategies = vec![
             ("ma".to_string(), vec![fold(0, -0.02, 3, 1)]),
-            ("rsi".to_string(), vec![fold(0, 0.04, 2, 1), fold(1, -0.01, 2, 1)]),
+            (
+                "rsi".to_string(),
+                vec![fold(0, 0.04, 2, 1), fold(1, -0.01, 2, 1)],
+            ),
             ("buy_and_hold".to_string(), vec![fold(0, 0.01, 1, 1)]),
         ];
         let named = aggregate_named_oos5(&strategies).expect("valid strategies");

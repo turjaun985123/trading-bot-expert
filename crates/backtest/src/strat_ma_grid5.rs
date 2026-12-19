@@ -312,10 +312,22 @@ mod tests {
 
     #[test]
     fn validate_pair_reports_the_right_error() {
-        assert_eq!(validate_pair(MaPair::new(0, 21)), Err(MaPairError::ZeroPeriod));
-        assert_eq!(validate_pair(MaPair::new(21, 21)), Err(MaPairError::FastNotBelowSlow));
-        assert_eq!(validate_pair(MaPair::new(50, 21)), Err(MaPairError::FastNotBelowSlow));
-        assert_eq!(validate_pair(MaPair::new(8, 30)), Err(MaPairError::NotInGrid));
+        assert_eq!(
+            validate_pair(MaPair::new(0, 21)),
+            Err(MaPairError::ZeroPeriod)
+        );
+        assert_eq!(
+            validate_pair(MaPair::new(21, 21)),
+            Err(MaPairError::FastNotBelowSlow)
+        );
+        assert_eq!(
+            validate_pair(MaPair::new(50, 21)),
+            Err(MaPairError::FastNotBelowSlow)
+        );
+        assert_eq!(
+            validate_pair(MaPair::new(8, 30)),
+            Err(MaPairError::NotInGrid)
+        );
         assert!(!MaPair::new(0, 0).is_valid());
     }
 

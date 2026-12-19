@@ -73,7 +73,10 @@ impl fmt::Display for PlanError {
         match self {
             Self::ZeroLength => write!(f, "train, test, and step lengths must be non-zero"),
             Self::SeriesTooShort { total, required } => {
-                write!(f, "series of {total} bars is shorter than one fold ({required} bars)")
+                write!(
+                    f,
+                    "series of {total} bars is shorter than one fold ({required} bars)"
+                )
             }
         }
     }
@@ -353,7 +356,12 @@ mod tests {
         let plan = build_plan();
         let first = plan.folds.first().expect("plan is non-empty");
         assert_eq!(
-            (first.index, first.train_start, first.train_end, first.test_end),
+            (
+                first.index,
+                first.train_start,
+                first.train_end,
+                first.test_end
+            ),
             (0, 0, 2_880, 3_552)
         );
         let last = plan.folds.last().expect("plan is non-empty");
@@ -391,13 +399,31 @@ mod tests {
     fn fold_date_stamps_match_calendar() {
         let plan = build_plan();
         let first = plan.folds.first().expect("plan is non-empty");
-        assert_eq!(first.train_start_stamp().unwrap().to_string(), "2025-12-01 00:00");
-        assert_eq!(first.test_start_stamp().unwrap().to_string(), "2025-12-31 00:00");
-        assert_eq!(first.test_end_stamp().unwrap().to_string(), "2026-01-07 00:00");
+        assert_eq!(
+            first.train_start_stamp().unwrap().to_string(),
+            "2025-12-01 00:00"
+        );
+        assert_eq!(
+            first.test_start_stamp().unwrap().to_string(),
+            "2025-12-31 00:00"
+        );
+        assert_eq!(
+            first.test_end_stamp().unwrap().to_string(),
+            "2026-01-07 00:00"
+        );
         let last = plan.folds.last().expect("plan is non-empty");
-        assert_eq!(last.train_start_stamp().unwrap().to_string(), "2026-10-19 00:00");
-        assert_eq!(last.test_start_stamp().unwrap().to_string(), "2026-11-18 00:00");
-        assert_eq!(last.test_end_stamp().unwrap().to_string(), "2026-11-25 00:00");
+        assert_eq!(
+            last.train_start_stamp().unwrap().to_string(),
+            "2026-10-19 00:00"
+        );
+        assert_eq!(
+            last.test_start_stamp().unwrap().to_string(),
+            "2026-11-18 00:00"
+        );
+        assert_eq!(
+            last.test_end_stamp().unwrap().to_string(),
+            "2026-11-25 00:00"
+        );
     }
 
     #[test]
@@ -428,7 +454,10 @@ mod tests {
 
     #[test]
     fn invalid_sizes_fail_loudly() {
-        assert_eq!(build_plan_for(TOTAL_BARS, 0, TEST_BARS, STEP_BARS), Err(PlanError::ZeroLength));
+        assert_eq!(
+            build_plan_for(TOTAL_BARS, 0, TEST_BARS, STEP_BARS),
+            Err(PlanError::ZeroLength)
+        );
         assert_eq!(
             build_plan_for(3_000, TRAIN_BARS, TEST_BARS, STEP_BARS),
             Err(PlanError::SeriesTooShort {

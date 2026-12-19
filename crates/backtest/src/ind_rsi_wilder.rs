@@ -295,7 +295,9 @@ mod tests {
         assert!(rsi7[..7].iter().all(Option::is_none));
         assert!(rsi7[7].is_some());
         // Exactly period closes is one short of a seed.
-        assert!(rsi_wilder_series(&closes[..14], 14).iter().all(Option::is_none));
+        assert!(rsi_wilder_series(&closes[..14], 14)
+            .iter()
+            .all(Option::is_none));
         assert!(rsi_wilder_series(&[], 14).is_empty());
     }
 

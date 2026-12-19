@@ -328,7 +328,10 @@ mod tests {
         let highs = [10.0, 11.0];
         let lows = [9.0, 10.0];
         let closes = [9.5, 10.5];
-        assert_eq!(atr_wilder_series(&highs, &lows, &closes, 0), vec![None, None]);
+        assert_eq!(
+            atr_wilder_series(&highs, &lows, &closes, 0),
+            vec![None, None]
+        );
         assert!(atr_wilder_series(&[], &[], &[], 14).is_empty());
         assert!(WilderAtr::new(0).is_none());
     }

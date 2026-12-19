@@ -188,7 +188,10 @@ impl CmpCsvReport {
                 || !row.cost_bps_per_side.is_finite()
                 || row.cost_bps_per_side < 0.0
             {
-                problems.push(format!("{}: non-finite return or bad cost", row.strategy_id));
+                problems.push(format!(
+                    "{}: non-finite return or bad cost",
+                    row.strategy_id
+                ));
             }
         }
         problems
@@ -334,8 +337,11 @@ mod tests {
     fn sample_report() -> CmpCsvReport {
         // Synthetic fixture values for formatting tests only; these
         // are not measured results.
-        let mut report =
-            CmpCsvReport::new(DEFAULT_SYMBOL, DEFAULT_TIMEFRAME, "data/btcusdt_15m_recorded.csv");
+        let mut report = CmpCsvReport::new(
+            DEFAULT_SYMBOL,
+            DEFAULT_TIMEFRAME,
+            "data/btcusdt_15m_recorded.csv",
+        );
         report.rows = vec![
             row("ma", CmpFamily::MaCrossover, -5.0),
             row("rsi", CmpFamily::RsiMeanReversion, 2.5),
@@ -386,15 +392,30 @@ mod tests {
 
     #[test]
     fn gate_passes_only_strictly_positive_oos() {
-        assert_eq!(CmpVerdict::from_oos(CmpFamily::MaCrossover, 0.0001), CmpVerdict::Pass);
-        assert_eq!(CmpVerdict::from_oos(CmpFamily::MaCrossover, 0.0), CmpVerdict::Fail);
-        assert_eq!(CmpVerdict::from_oos(CmpFamily::RsiRegime, -3.0), CmpVerdict::Fail);
-        assert_eq!(CmpVerdict::from_oos(CmpFamily::RsiRegime, f64::NAN), CmpVerdict::Fail);
+        assert_eq!(
+            CmpVerdict::from_oos(CmpFamily::MaCrossover, 0.0001),
+            CmpVerdict::Pass
+        );
+        assert_eq!(
+            CmpVerdict::from_oos(CmpFamily::MaCrossover, 0.0),
+            CmpVerdict::Fail
+        );
+        assert_eq!(
+            CmpVerdict::from_oos(CmpFamily::RsiRegime, -3.0),
+            CmpVerdict::Fail
+        );
+        assert_eq!(
+            CmpVerdict::from_oos(CmpFamily::RsiRegime, f64::NAN),
+            CmpVerdict::Fail
+        );
         assert_eq!(
             CmpVerdict::from_oos(CmpFamily::BuyAndHold, 50.0),
             CmpVerdict::NotApplicable
         );
-        assert_eq!(row("ma", CmpFamily::MaCrossover, -5.0).verdict(), CmpVerdict::Fail);
+        assert_eq!(
+            row("ma", CmpFamily::MaCrossover, -5.0).verdict(),
+            CmpVerdict::Fail
+        );
     }
 
     #[test]
@@ -415,8 +436,14 @@ mod tests {
         let lines: Vec<&str> = text.lines().collect();
         assert_eq!(lines.len(), 6);
         assert_eq!(lines[0], CMP_SENSITIVITY_HEADER);
-        assert_eq!(lines[1], "rsi,rsi_mean_reversion,0.0000,4.0000,-20.0000,PASS");
-        assert_eq!(lines[5], "rsi,rsi_mean_reversion,20.0000,2.0000,-20.0000,PASS");
+        assert_eq!(
+            lines[1],
+            "rsi,rsi_mean_reversion,0.0000,4.0000,-20.0000,PASS"
+        );
+        assert_eq!(
+            lines[5],
+            "rsi,rsi_mean_reversion,20.0000,2.0000,-20.0000,PASS"
+        );
     }
 
     #[test]

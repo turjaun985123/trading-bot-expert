@@ -295,7 +295,10 @@ mod tests {
         let equity = final_equity(1_000.0, &trades, 0.0).unwrap();
         // 1.10 * 0.90 * 1.20 = 1.188 gross.
         assert!(approx_eq(equity, 1_188.0));
-        assert!(approx_eq(total_return(1_000.0, &trades, 0.0).unwrap(), 0.188));
+        assert!(approx_eq(
+            total_return(1_000.0, &trades, 0.0).unwrap(),
+            0.188
+        ));
     }
 
     #[test]

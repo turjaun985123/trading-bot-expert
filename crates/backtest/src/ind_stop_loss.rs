@@ -213,7 +213,8 @@ impl StopLossTracker {
 
     /// Fixed stop price of the current position, `None` when idle.
     pub fn stop_price(&self) -> Option<f64> {
-        self.entry_price.and_then(|entry| self.config.stop_price(entry))
+        self.entry_price
+            .and_then(|entry| self.config.stop_price(entry))
     }
 
     /// Valid closes evaluated for the current position so far.

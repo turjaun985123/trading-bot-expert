@@ -78,7 +78,9 @@ impl StrategySensitivityRow5 {
 
     /// The cell at `cost_bps_per_side`, if the row has that level.
     pub fn cell_at(&self, cost_bps_per_side: u32) -> Option<&SensitivityCell5> {
-        self.cells.iter().find(|c| c.cost_bps_per_side == cost_bps_per_side)
+        self.cells
+            .iter()
+            .find(|c| c.cost_bps_per_side == cost_bps_per_side)
     }
 
     /// The default-cost (15 bps) cell, if present.
@@ -328,7 +330,10 @@ mod tests {
         assert_eq!(SENSITIVITY_LEVELS_BPS5, [0, 5, 10, 15, 20]);
         let table = table();
         let rsi = table.row("rsi").expect("row present");
-        assert!(close(rsi.default_cell().expect("cell").compounded_return, 0.02));
+        assert!(close(
+            rsi.default_cell().expect("cell").compounded_return,
+            0.02
+        ));
         assert!(rsi.default_cell().expect("cell").passes_gate());
         assert!(close(rsi.drag_vs_zero(15).expect("levels"), -0.08));
         assert_eq!(rsi.drag_vs_zero(7), None);
@@ -379,7 +384,9 @@ mod tests {
         assert!(flat.explanation.contains("zero trades"));
         let varying = row("idle", [0.05, 0.04, 0.03, 0.02, 0.01], 0).monotonicity();
         assert!(varying.is_monotonic);
-        assert!(varying.explanation.contains("cost cannot change the return"));
+        assert!(varying
+            .explanation
+            .contains("cost cannot change the return"));
         let mut cells: Vec<SensitivityCell5> = SENSITIVITY_LEVELS_BPS5
             .iter()
             .map(|bps| SensitivityCell5::new(*bps, 0.05, 10))

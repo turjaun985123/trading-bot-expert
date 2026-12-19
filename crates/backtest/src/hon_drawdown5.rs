@@ -350,7 +350,10 @@ mod tests {
     use super::*;
 
     fn close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-12, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-12,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -364,7 +367,10 @@ mod tests {
         assert_eq!((r.peak_bar, r.trough_bar, r.recovery_bar), (4, 5, Some(6)));
         assert!(r.recovered);
         assert_eq!((r.decline_bars, r.recovery_bars), (1, Some(1)));
-        assert_eq!((r.observed_underwater_bars, r.longest_underwater_bars), (2, 3));
+        assert_eq!(
+            (r.observed_underwater_bars, r.longest_underwater_bars),
+            (2, 3)
+        );
         assert_eq!(r.episode_count, 2);
         close(r.underwater_mark_fraction, 3.0 / 7.0); // 90, 110, 65 underwater
         close(r.current_drawdown_fraction, 0.0);
@@ -394,7 +400,10 @@ mod tests {
         assert!(!r.recovered);
         assert_eq!(r.recovery_bars, None);
         // Still underwater at the last mark: observed, not final.
-        assert_eq!((r.observed_underwater_bars, r.longest_underwater_bars), (2, 2));
+        assert_eq!(
+            (r.observed_underwater_bars, r.longest_underwater_bars),
+            (2, 2)
+        );
         close(r.current_drawdown_fraction, 0.1);
     }
 
@@ -404,9 +413,15 @@ mod tests {
         let series = [100.0, 99.0, 99.0, 99.0, 100.0, 50.0, 100.0];
         let r = analyze_equities(&series).expect("valid marks");
         close(r.max_drawdown_fraction, 0.5);
-        assert_eq!((r.peak_bar, r.longest_underwater_bars, r.episode_count), (4, 4, 2));
+        assert_eq!(
+            (r.peak_bar, r.longest_underwater_bars, r.episode_count),
+            (4, 4, 2)
+        );
         let tied = analyze_equities(&[100.0, 50.0, 100.0, 50.0, 100.0]).expect("valid");
-        assert_eq!((tied.peak_bar, tied.trough_bar, tied.recovery_bar), (0, 1, Some(2)));
+        assert_eq!(
+            (tied.peak_bar, tied.trough_bar, tied.recovery_bar),
+            (0, 1, Some(2))
+        );
     }
 
     #[test]
@@ -420,7 +435,10 @@ mod tests {
         let eps = drawdown_episodes(&marks).expect("valid marks");
         assert_eq!(eps.len(), 2);
         close(eps[0].depth_fraction, 0.25);
-        assert_eq!((eps[0].decline_bars(), eps[0].recovery_bars()), (2, Some(8)));
+        assert_eq!(
+            (eps[0].decline_bars(), eps[0].recovery_bars()),
+            (2, Some(8))
+        );
         assert_eq!(eps[0].total_underwater_bars(), Some(10));
         assert!(eps[0].recovered());
         close(eps[1].depth_fraction, 0.5);
@@ -474,7 +492,10 @@ mod tests {
             assert_eq!(bars_to_days(10, rate), None);
         }
         assert!(DrawdownError::Empty.to_string().contains("no equity marks"));
-        let err = DrawdownError::NonPositiveEquity { position: 2, equity: -1.0 };
+        let err = DrawdownError::NonPositiveEquity {
+            position: 2,
+            equity: -1.0,
+        };
         assert!(err.to_string().contains("position 2"));
         assert!(!honesty_notes().is_empty());
     }

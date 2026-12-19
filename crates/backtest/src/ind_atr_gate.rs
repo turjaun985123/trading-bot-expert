@@ -55,9 +55,11 @@ pub fn true_range(high: f64, low: f64, prev_close: Option<f64>) -> Option<f64> {
     }
     match prev_close {
         None => Some(high - low),
-        Some(prev) if prev.is_finite() && prev > 0.0 => {
-            Some((high - low).max((high - prev).abs()).max((low - prev).abs()))
-        }
+        Some(prev) if prev.is_finite() && prev > 0.0 => Some(
+            (high - low)
+                .max((high - prev).abs())
+                .max((low - prev).abs()),
+        ),
         Some(_) => None,
     }
 }
@@ -74,7 +76,11 @@ pub fn atr_series(bars: &[OhlcBar], period: usize) -> Vec<Option<f64>> {
     let mut seed_count = 0_usize;
     let mut current: Option<f64> = None;
     for (i, bar) in bars.iter().enumerate() {
-        let prev_close = if i == 0 { None } else { Some(bars[i - 1].close) };
+        let prev_close = if i == 0 {
+            None
+        } else {
+            Some(bars[i - 1].close)
+        };
         match true_range(bar.high, bar.low, prev_close) {
             None => {
                 seed_sum = 0.0;
@@ -181,7 +187,10 @@ impl AtrGateConfig {
         if period == 0 || !threshold_bps.is_finite() || threshold_bps < 0.0 {
             None
         } else {
-            Some(Self { period, threshold_bps })
+            Some(Self {
+                period,
+                threshold_bps,
+            })
         }
     }
 
@@ -209,7 +218,10 @@ impl AtrGateConfig {
 impl Default for AtrGateConfig {
     /// ATR14 with a 40 bps (0.004 ratio) threshold.
     fn default() -> Self {
-        Self { period: DEFAULT_ATR_PERIOD, threshold_bps: DEFAULT_THRESHOLD_BPS }
+        Self {
+            period: DEFAULT_ATR_PERIOD,
+            threshold_bps: DEFAULT_THRESHOLD_BPS,
+        }
     }
 }
 
@@ -310,7 +322,10 @@ mod tests {
 
     fn assert_some_close(actual: Option<f64>, expected: f64) {
         let value = actual.expect("expected a ready value");
-        assert!((value - expected).abs() < 1e-9, "expected {expected}, got {value}");
+        assert!(
+            (value - expected).abs() < 1e-9,
+            "expected {expected}, got {value}"
+        );
     }
 
     /// Bars centred on close 100 with the given full range each, so
@@ -382,8 +397,14 @@ mod tests {
     fn gate_is_inclusive_and_fail_closed() {
         assert_eq!(classify_gate(Some(0.4), 100.0, 40.0), GateState::Open);
         assert_eq!(classify_gate(Some(0.41), 100.0, 40.0), GateState::Closed);
-        assert_eq!(classify_gate(None, 100.0, 40.0), GateState::InsufficientData);
-        assert_eq!(classify_gate(Some(0.4), 100.0, -1.0), GateState::InvalidInput);
+        assert_eq!(
+            classify_gate(None, 100.0, 40.0),
+            GateState::InsufficientData
+        );
+        assert_eq!(
+            classify_gate(Some(0.4), 100.0, -1.0),
+            GateState::InvalidInput
+        );
         assert_eq!(classify_gate(Some(0.4), 0.0, 40.0), GateState::InvalidInput);
         assert!(gate_open(Some(0.4), 100.0, 40.0));
         assert!(!gate_open(None, 100.0, 40.0));
@@ -397,7 +418,12 @@ mod tests {
         let states = atr_gate_series(&bars, config);
         assert_eq!(
             states,
-            vec![GateState::Open, GateState::Open, GateState::Closed, GateState::Open]
+            vec![
+                GateState::Open,
+                GateState::Open,
+                GateState::Closed,
+                GateState::Open
+            ]
         );
         // Default ATR14 never readies on four bars.
         let warm = atr_gate_series(&bars, AtrGateConfig::default());

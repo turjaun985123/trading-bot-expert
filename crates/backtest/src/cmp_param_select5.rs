@@ -188,9 +188,14 @@ impl SelectionRecord {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SelectionError {
     EmptyCandidates,
-    NoEligibleCandidates { considered: usize },
+    NoEligibleCandidates {
+        considered: usize,
+    },
     InvalidWindow(&'static str),
-    InvalidScore { candidate_id: u32, field: &'static str },
+    InvalidScore {
+        candidate_id: u32,
+        field: &'static str,
+    },
     InvalidConfig(&'static str),
     DuplicateCandidateId(u32),
 }
@@ -245,10 +250,8 @@ pub fn select_best(
             return Err(SelectionError::DuplicateCandidateId(score.candidate_id));
         }
     }
-    let mut ranked: Vec<&CandidateScore> = scores
-        .iter()
-        .filter(|s| config.is_eligible(s))
-        .collect();
+    let mut ranked: Vec<&CandidateScore> =
+        scores.iter().filter(|s| config.is_eligible(s)).collect();
     if ranked.is_empty() {
         return Err(SelectionError::NoEligibleCandidates {
             considered: scores.len(),
@@ -292,7 +295,12 @@ mod tests {
     use super::*;
 
     fn window() -> FoldWindow {
-        FoldWindow { train_start: 0, train_end: 30, test_start: 30, test_end: 37 }
+        FoldWindow {
+            train_start: 0,
+            train_end: 30,
+            test_start: 30,
+            test_end: 37,
+        }
     }
 
     fn score(id: u32, label: &str, ret: f64, dd: f64, trades: usize) -> CandidateScore {
@@ -383,7 +391,10 @@ mod tests {
 
     #[test]
     fn risk_adjusted_metric_prefers_return_per_drawdown() {
-        let scores = vec![score(1, "bold", 0.12, 0.30, 10), score(2, "steady", 0.06, 0.05, 10)];
+        let scores = vec![
+            score(1, "bold", 0.12, 0.30, 10),
+            score(2, "steady", 0.06, 0.05, 10),
+        ];
         let cfg = SelectionConfig {
             metric: SelectionMetric::RiskAdjusted,
             ..SelectionConfig::default()
@@ -395,10 +406,26 @@ mod tests {
 
     #[test]
     fn overlapping_or_empty_windows_are_rejected() {
-        let overlap = FoldWindow { train_start: 0, train_end: 30, test_start: 29, test_end: 37 };
-        assert!(matches!(overlap.validate(), Err(SelectionError::InvalidWindow(_))));
-        let empty = FoldWindow { train_start: 0, train_end: 0, test_start: 0, test_end: 7 };
-        assert!(matches!(empty.validate(), Err(SelectionError::InvalidWindow(_))));
+        let overlap = FoldWindow {
+            train_start: 0,
+            train_end: 30,
+            test_start: 29,
+            test_end: 37,
+        };
+        assert!(matches!(
+            overlap.validate(),
+            Err(SelectionError::InvalidWindow(_))
+        ));
+        let empty = FoldWindow {
+            train_start: 0,
+            train_end: 0,
+            test_start: 0,
+            test_end: 7,
+        };
+        assert!(matches!(
+            empty.validate(),
+            Err(SelectionError::InvalidWindow(_))
+        ));
         let overlapping = FoldWindow {
             train_start: 0,
             train_end: 30,
@@ -415,7 +442,10 @@ mod tests {
     #[test]
     fn invalid_inputs_are_rejected() {
         let cfg = SelectionConfig::default();
-        assert_eq!(select_best(window(), &[], &cfg), Err(SelectionError::EmptyCandidates));
+        assert_eq!(
+            select_best(window(), &[], &cfg),
+            Err(SelectionError::EmptyCandidates)
+        );
         let dup = vec![score(1, "a", 0.01, 0.01, 5), score(1, "b", 0.02, 0.01, 5)];
         assert_eq!(
             select_best(window(), &dup, &cfg),

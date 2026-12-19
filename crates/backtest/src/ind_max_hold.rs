@@ -46,7 +46,6 @@ impl MaxHoldConfig {
     pub fn max_hold_bars(&self) -> usize {
         self.max_hold_bars
     }
-
 }
 
 /// Bars held at the close of `current_bar`: `current - entry + 1`.
@@ -100,11 +99,7 @@ pub fn should_exit_at_close(entry_bar: usize, current_bar: usize, max_hold_bars:
 
 /// Bars still allowed after the close of `current_bar`, saturating
 /// at zero. `None` for a zero cap or a pre-entry bar.
-pub fn bars_remaining(
-    entry_bar: usize,
-    current_bar: usize,
-    max_hold_bars: usize,
-) -> Option<usize> {
+pub fn bars_remaining(entry_bar: usize, current_bar: usize, max_hold_bars: usize) -> Option<usize> {
     if max_hold_bars == 0 {
         return None;
     }
@@ -236,7 +231,8 @@ impl MaxHoldTracker {
     /// Bars in position at the close of `bar`; `None` when flat or
     /// `bar` precedes the entry fill.
     pub fn bars_in_position_at(&self, bar: usize) -> Option<usize> {
-        self.entry_bar.and_then(|entry| bars_in_position(entry, bar))
+        self.entry_bar
+            .and_then(|entry| bars_in_position(entry, bar))
     }
 
     /// Bars still allowed after the close of `bar`, saturating at

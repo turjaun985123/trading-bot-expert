@@ -287,7 +287,10 @@ pub fn analyze(
     let max_gap = sorted.last().copied().unwrap_or(0.0);
 
     let oos_positive = gaps.iter().filter(|g| g.oos_return > 0.0).count();
-    let flagged = gaps.iter().filter(|g| g.flag >= OverfitFlag::Suspected).count();
+    let flagged = gaps
+        .iter()
+        .filter(|g| g.flag >= OverfitFlag::Suspected)
+        .count();
     let flagged_fraction = flagged as f64 / n;
 
     let mut overall_flag = flag_gap(mean_is, mean_oos, thresholds);
@@ -434,7 +437,10 @@ mod tests {
         let t = OverfitThresholds::default();
         assert_eq!(analyze(&[], &t), Err(GapError::Empty));
         let bad = [FoldReturns::new(7, f64::NAN, 0.0)];
-        assert_eq!(analyze(&bad, &t), Err(GapError::NonFinite { fold_index: 7 }));
+        assert_eq!(
+            analyze(&bad, &t),
+            Err(GapError::NonFinite { fold_index: 7 })
+        );
         let inverted = OverfitThresholds {
             watch_gap: 0.10,
             suspect_gap: 0.05,

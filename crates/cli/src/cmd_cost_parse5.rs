@@ -85,24 +85,13 @@ impl Default for CostParams {
 #[derive(Debug, Clone, PartialEq)]
 pub enum CostParseError {
     /// The value was empty or only whitespace.
-    Empty {
-        field: &'static str,
-    },
+    Empty { field: &'static str },
     /// The value was not a number.
-    InvalidNumber {
-        field: &'static str,
-        input: String,
-    },
+    InvalidNumber { field: &'static str, input: String },
     /// The value parsed but was NaN or infinite.
-    NonFinite {
-        field: &'static str,
-        input: String,
-    },
+    NonFinite { field: &'static str, input: String },
     /// The value was below the accepted minimum of 0 bps.
-    Negative {
-        field: &'static str,
-        value_bps: f64,
-    },
+    Negative { field: &'static str, value_bps: f64 },
     /// The value exceeded the accepted maximum for its field.
     TooLarge {
         field: &'static str,
@@ -110,21 +99,13 @@ pub enum CostParseError {
         max_bps: f64,
     },
     /// A flag that is not a recognised cost flag was supplied.
-    UnknownFlag {
-        flag: String,
-    },
+    UnknownFlag { flag: String },
     /// A cost flag was supplied without a following value.
-    MissingValue {
-        flag: String,
-    },
+    MissingValue { flag: String },
     /// The same cost flag was supplied more than once.
-    DuplicateFlag {
-        field: &'static str,
-    },
+    DuplicateFlag { field: &'static str },
     /// A sensitivity list contained the same level twice.
-    DuplicateSensitivity {
-        value_bps: f64,
-    },
+    DuplicateSensitivity { value_bps: f64 },
 }
 
 impl fmt::Display for CostParseError {

@@ -112,7 +112,11 @@ pub struct ExitConfig {
 impl Default for ExitConfig {
     /// Step 5 defaults: RSI exit 50, stop 300 bps, max-hold 96 bars.
     fn default() -> Self {
-        Self::new(DEFAULT_RSI_EXIT_THRESHOLD, DEFAULT_STOP_LOSS_BPS, DEFAULT_MAX_HOLD_BARS)
+        Self::new(
+            DEFAULT_RSI_EXIT_THRESHOLD,
+            DEFAULT_STOP_LOSS_BPS,
+            DEFAULT_MAX_HOLD_BARS,
+        )
     }
 }
 
@@ -425,7 +429,9 @@ mod tests {
         let config = ExitConfig::default();
         let mut latch = ExitLatch::new();
         assert_eq!(latch.observe(&config, &inputs(99.0, Some(30.0), 1)), None);
-        let first = latch.observe(&config, &inputs(101.0, Some(55.0), 2)).expect("exit");
+        let first = latch
+            .observe(&config, &inputs(101.0, Some(55.0), 2))
+            .expect("exit");
         assert_eq!(first.reason, ExitReason::RsiExit);
         // A later stop-out is not reported: the position already left.
         assert_eq!(latch.observe(&config, &inputs(90.0, Some(10.0), 3)), None);
@@ -435,7 +441,9 @@ mod tests {
         latch.reset();
         assert!(!latch.has_triggered());
         assert_eq!(latch.bars_evaluated(), 0);
-        let again = latch.observe(&config, &inputs(90.0, Some(10.0), 1)).expect("exit");
+        let again = latch
+            .observe(&config, &inputs(90.0, Some(10.0), 1))
+            .expect("exit");
         assert_eq!(again.reason, ExitReason::StopLoss);
     }
 }

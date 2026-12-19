@@ -81,7 +81,6 @@ impl CmpStrategy {
             Self::All => 63,
         }
     }
-
 }
 
 /// Validated options for `strategy-compare`. Costs are bps per side;
@@ -213,7 +212,6 @@ impl CmpArgs {
     pub fn cost_fraction_per_side(&self) -> f64 {
         self.cost_bps_per_side() / BPS_DENOMINATOR
     }
-
 }
 
 /// Validates a recorded-data path and returns it trimmed. Only local
@@ -267,23 +265,38 @@ fn validate_bps(flag: &'static str, value: f64) -> Result<f64, CmpArgsError> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CmpArgsError {
     HelpRequested,
-    UnknownFlag { flag: String },
-    DuplicateFlag { flag: &'static str },
-    MissingValue { flag: &'static str },
-    InvalidStrategy { value: String },
+    UnknownFlag {
+        flag: String,
+    },
+    DuplicateFlag {
+        flag: &'static str,
+    },
+    MissingValue {
+        flag: &'static str,
+    },
+    InvalidStrategy {
+        value: String,
+    },
     InvalidValue {
         flag: &'static str,
         value: String,
         requirement: &'static str,
     },
-    InvalidNumber { flag: &'static str, value: String },
+    InvalidNumber {
+        flag: &'static str,
+        value: String,
+    },
     OutOfRange {
         flag: &'static str,
         value: String,
         requirement: &'static str,
     },
-    InvalidDataPath { value: String },
-    UnexpectedPositional { value: String },
+    InvalidDataPath {
+        value: String,
+    },
+    UnexpectedPositional {
+        value: String,
+    },
 }
 
 impl fmt::Display for CmpArgsError {
@@ -346,7 +359,10 @@ mod tests {
             ("RSI-REGIME", CmpStrategy::RsiRegime),
             ("benchmark", CmpStrategy::BuyHold),
         ] {
-            assert_eq!(parse(&["--strategy", raw]).expect("parses").strategy, expected);
+            assert_eq!(
+                parse(&["--strategy", raw]).expect("parses").strategy,
+                expected
+            );
             assert_eq!(CmpStrategy::parse(expected.label()), Ok(expected));
         }
         assert!(matches!(
@@ -373,12 +389,19 @@ mod tests {
         assert!((args.cost_bps_per_side() - 9.75).abs() < f64::EPSILON);
         assert!(args.csv && args.folds);
         assert!(!parse(&["--csv=false"]).expect("false parses").csv);
-        assert!(matches!(parse(&["--csv=yes"]), Err(CmpArgsError::InvalidValue { .. })));
+        assert!(matches!(
+            parse(&["--csv=yes"]),
+            Err(CmpArgsError::InvalidValue { .. })
+        ));
     }
 
     #[test]
     fn selection_expansion_and_combo_counts() {
-        let labels: Vec<&str> = CmpStrategy::All.selected().iter().map(|s| s.label()).collect();
+        let labels: Vec<&str> = CmpStrategy::All
+            .selected()
+            .iter()
+            .map(|s| s.label())
+            .collect();
         assert_eq!(labels, ["ma", "rsi", "rsi-regime", "buy-hold"]);
         assert_eq!(CmpStrategy::Rsi.selected(), vec![CmpStrategy::Rsi]);
         assert_eq!(CmpStrategy::Ma.combo_count(), 15);
@@ -390,32 +413,54 @@ mod tests {
 
     #[test]
     fn rejects_unknown_duplicate_and_positional() {
-        assert!(matches!(parse(&["--live"]), Err(CmpArgsError::UnknownFlag { .. })));
-        assert!(matches!(parse(&["--csv", "--csv"]), Err(CmpArgsError::DuplicateFlag { .. })));
+        assert!(matches!(
+            parse(&["--live"]),
+            Err(CmpArgsError::UnknownFlag { .. })
+        ));
+        assert!(matches!(
+            parse(&["--csv", "--csv"]),
+            Err(CmpArgsError::DuplicateFlag { .. })
+        ));
         assert!(matches!(
             parse(&["--fee-bps", "1", "--fee-bps=2"]),
             Err(CmpArgsError::DuplicateFlag { .. })
         ));
-        assert!(matches!(parse(&["btcusdt"]), Err(CmpArgsError::UnexpectedPositional { .. })));
+        assert!(matches!(
+            parse(&["btcusdt"]),
+            Err(CmpArgsError::UnexpectedPositional { .. })
+        ));
         assert!(parse(&["--"]).is_ok());
-        assert!(matches!(parse(&["--", "extra"]), Err(CmpArgsError::UnexpectedPositional { .. })));
+        assert!(matches!(
+            parse(&["--", "extra"]),
+            Err(CmpArgsError::UnexpectedPositional { .. })
+        ));
     }
 
     #[test]
     fn rejects_missing_and_invalid_values() {
-        for bad in [vec!["--strategy"], vec!["--data="], vec!["--fee-bps", "--csv"]] {
+        for bad in [
+            vec!["--strategy"],
+            vec!["--data="],
+            vec!["--fee-bps", "--csv"],
+        ] {
             assert!(
                 matches!(parse(&bad), Err(CmpArgsError::MissingValue { .. })),
                 "expected missing value for {bad:?}"
             );
         }
-        assert!(matches!(parse(&["--fee-bps", "ten"]), Err(CmpArgsError::InvalidNumber { .. })));
+        assert!(matches!(
+            parse(&["--fee-bps", "ten"]),
+            Err(CmpArgsError::InvalidNumber { .. })
+        ));
         assert!(matches!(
             parse(&["--data", "https://example.invalid/x.csv"]),
             Err(CmpArgsError::InvalidDataPath { .. })
         ));
         assert!(validate_data_path("  ").is_err());
-        assert_eq!(validate_data_path(" data/x.csv ").expect("trimmed"), "data/x.csv");
+        assert_eq!(
+            validate_data_path(" data/x.csv ").expect("trimmed"),
+            "data/x.csv"
+        );
     }
 
     #[test]

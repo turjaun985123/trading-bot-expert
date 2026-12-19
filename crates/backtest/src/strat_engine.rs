@@ -77,10 +77,7 @@ impl StratParams {
                 regime,
                 ..
             } => match regime {
-                Some(kind) => format!(
-                    "RSI p{period} buy{buy:.0} sell{sell:.0} {}",
-                    kind.label()
-                ),
+                Some(kind) => format!("RSI p{period} buy{buy:.0} sell{sell:.0} {}", kind.label()),
                 None => format!("RSI p{period} buy{buy:.0} sell{sell:.0}"),
             },
             StratParams::BuyHold => "buy-and-hold".to_string(),
@@ -211,9 +208,7 @@ impl Indicators {
 
     fn regime_ok(&self, kind: RegimeKind, candles: &[RecCandle], i: usize) -> bool {
         match kind {
-            RegimeKind::EmaSlope => {
-                i >= 199 + 96 && self.ema200[i] > self.ema200[i - 96]
-            }
+            RegimeKind::EmaSlope => i >= 199 + 96 && self.ema200[i] > self.ema200[i - 96],
             RegimeKind::AdxRange => matches!(self.adx14.get(i), Some(Some(adx)) if *adx < 25.0),
             RegimeKind::AtrGate => {
                 matches!(self.atr14.get(i), Some(Some(atr)) if *atr / candles[i].close <= 0.004)
@@ -290,10 +285,7 @@ fn ema_series(closes: &[f64], period: usize) -> Vec<f64> {
 /// Wilder ATR and ADX. Seeded at index `period` with sums over bars
 /// `1..=period`, then Wilder smoothing; ADX is the Wilder-smoothed DX,
 /// seeded as the simple average of the first `period` DX values.
-fn atr_adx_series(
-    candles: &[RecCandle],
-    period: usize,
-) -> (Vec<Option<f64>>, Vec<Option<f64>>) {
+fn atr_adx_series(candles: &[RecCandle], period: usize) -> (Vec<Option<f64>>, Vec<Option<f64>>) {
     let n = candles.len();
     let mut atr = vec![None; n];
     let mut adx = vec![None; n];
@@ -618,14 +610,8 @@ pub fn walk_forward_family(
         let test_start = start + train_bars;
         let mut best: Option<(f64, StratParams)> = None;
         for params in &grid {
-            let train = run_strategy_range(
-                candles,
-                ind,
-                start,
-                test_start,
-                *params,
-                cost_bps_per_side,
-            );
+            let train =
+                run_strategy_range(candles, ind, start, test_start, *params, cost_bps_per_side);
             let better = match best {
                 None => true,
                 Some((best_ret, _)) => train.ret > best_ret,
@@ -717,8 +703,9 @@ pub fn family_sensitivity(
     costs_bps
         .iter()
         .map(|cost| {
-            let summary =
-                walk_forward_family(candles, ind, family, train_bars, test_bars, step_bars, *cost);
+            let summary = walk_forward_family(
+                candles, ind, family, train_bars, test_bars, step_bars, *cost,
+            );
             (*cost, summary.oos_compounded)
         })
         .collect()
@@ -808,10 +795,18 @@ mod tests {
             )
         };
         let ma = run(Family::Ma);
-        assert!(ma.oos_compounded > -0.58 && ma.oos_compounded < -0.50, "ma={}", ma.oos_compounded);
+        assert!(
+            ma.oos_compounded > -0.58 && ma.oos_compounded < -0.50,
+            "ma={}",
+            ma.oos_compounded
+        );
         assert!(!ma.passed);
         let rsi = run(Family::Rsi);
-        assert!(rsi.oos_compounded > -0.58 && rsi.oos_compounded < -0.49, "rsi={}", rsi.oos_compounded);
+        assert!(
+            rsi.oos_compounded > -0.58 && rsi.oos_compounded < -0.49,
+            "rsi={}",
+            rsi.oos_compounded
+        );
         assert!(!rsi.passed);
         let regime = run(Family::RsiRegime);
         assert!(

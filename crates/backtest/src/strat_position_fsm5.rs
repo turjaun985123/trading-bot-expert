@@ -215,14 +215,16 @@ impl PositionFsm {
     /// Whether the open position has been held at least `max_bars` bars
     /// as of `current_bar`. Always `false` while flat.
     pub fn max_hold_reached(&self, current_bar: usize, max_bars: usize) -> bool {
-        self.bars_held(current_bar).is_some_and(|held| held >= max_bars)
+        self.bars_held(current_bar)
+            .is_some_and(|held| held >= max_bars)
     }
 
     /// Whether the unrealized gross return at `current_price` is at or
     /// below `-stop_bps` basis points. Always `false` while flat or on
     /// an invalid price.
     pub fn stop_loss_hit(&self, current_price: f64, stop_bps: f64) -> bool {
-        self.unrealized_return(current_price).is_some_and(|ret| ret <= -stop_bps / 10_000.0)
+        self.unrealized_return(current_price)
+            .is_some_and(|ret| ret <= -stop_bps / 10_000.0)
     }
 
     /// Opens a long filled at `price` on `bar`. Fails if already long,
@@ -366,7 +368,10 @@ mod tests {
     #[test]
     fn exit_and_mark_while_flat_are_rejected() {
         let mut fsm = PositionFsm::new();
-        assert_eq!(fsm.exit(0, 100.0, ExitReason::Signal), Err(FsmError::NotLong));
+        assert_eq!(
+            fsm.exit(0, 100.0, ExitReason::Signal),
+            Err(FsmError::NotLong)
+        );
         assert_eq!(fsm.mark(0, 100.0), Err(FsmError::NotLong));
         assert!(fsm.is_flat());
         assert_eq!(fsm.trades_completed(), 0);
@@ -380,7 +385,10 @@ mod tests {
         }
         assert!(fsm.is_flat());
         fsm.enter(0, 100.0).expect("entry accepted");
-        assert_eq!(fsm.exit(1, f64::NAN, ExitReason::Signal), Err(FsmError::InvalidPrice));
+        assert_eq!(
+            fsm.exit(1, f64::NAN, ExitReason::Signal),
+            Err(FsmError::InvalidPrice)
+        );
         assert!(fsm.is_long(), "failed exit must keep the position open");
     }
 
@@ -389,7 +397,10 @@ mod tests {
         let mut fsm = PositionFsm::new();
         fsm.enter(10, 100.0).expect("entry accepted");
         assert_eq!(fsm.mark(9, 101.0), Err(FsmError::BarBeforeEntry));
-        assert_eq!(fsm.exit(9, 101.0, ExitReason::Signal), Err(FsmError::BarBeforeEntry));
+        assert_eq!(
+            fsm.exit(9, 101.0, ExitReason::Signal),
+            Err(FsmError::BarBeforeEntry)
+        );
         fsm.exit(12, 101.0, ExitReason::Signal).expect("exit ok");
         assert_eq!(fsm.enter(11, 102.0), Err(FsmError::NonMonotonicBar));
         fsm.enter(12, 102.0).expect("same-bar re-entry accepted");

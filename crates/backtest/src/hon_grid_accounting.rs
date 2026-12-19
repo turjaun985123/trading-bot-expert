@@ -220,7 +220,8 @@ impl GridAccounting {
     /// the parameters are already frozen — so they are not counted
     /// as combinations tried.
     pub fn sensitivity_evaluations(&self) -> usize {
-        self.selection_events().saturating_mul(self.sensitivity_levels)
+        self.selection_events()
+            .saturating_mul(self.sensitivity_levels)
     }
 
     /// Combinations competing in an average selection event. For
@@ -272,7 +273,10 @@ impl GridAccounting {
                 family.train_evaluations(self.folds),
             ));
         }
-        lines.push(format!("total selectable combos tried: {}", self.total_combos()));
+        lines.push(format!(
+            "total selectable combos tried: {}",
+            self.total_combos()
+        ));
         lines.push(format!(
             "selection events: {} ({} families x {} folds)",
             self.selection_events(),
@@ -298,7 +302,10 @@ mod tests {
     use super::*;
 
     fn approx(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -323,8 +330,14 @@ mod tests {
         let grid = GridAccounting::step5();
         assert_eq!(grid.train_evaluations(), 63 * 47);
         assert_eq!(grid.family_train_evaluations("ma_crossover"), Some(705));
-        assert_eq!(grid.family_train_evaluations("rsi_mean_reversion"), Some(564));
-        assert_eq!(grid.family_train_evaluations("rsi_regime_filter"), Some(1692));
+        assert_eq!(
+            grid.family_train_evaluations("rsi_mean_reversion"),
+            Some(564)
+        );
+        assert_eq!(
+            grid.family_train_evaluations("rsi_regime_filter"),
+            Some(1692)
+        );
         assert_eq!(705 + 564 + 1692, grid.train_evaluations());
         assert_eq!(grid.family_train_evaluations("unknown"), None);
     }
@@ -349,7 +362,11 @@ mod tests {
     #[test]
     fn grid_shares_sum_to_one() {
         let grid = GridAccounting::step5();
-        let total: f64 = grid.families().iter().map(|f| f.grid_share(grid.total_combos())).sum();
+        let total: f64 = grid
+            .families()
+            .iter()
+            .map(|f| f.grid_share(grid.total_combos()))
+            .sum();
         approx(total, 1.0);
         approx(grid.families()[2].grid_share(63), 36.0 / 63.0);
         approx(grid.families()[0].grid_share(0), 0.0);
@@ -396,7 +413,9 @@ mod tests {
     fn report_lines_state_counts_without_claims() {
         let lines = GridAccounting::step5().report_lines();
         assert_eq!(lines.len(), 7);
-        assert!(lines.iter().any(|l| l.contains("total selectable combos tried: 63")));
+        assert!(lines
+            .iter()
+            .any(|l| l.contains("total selectable combos tried: 63")));
         assert!(lines.iter().any(|l| l.contains("selection events: 141")));
         assert!(lines.iter().any(|l| l.contains("train evaluations: 2961")));
         assert!(lines.iter().all(|l| !l.contains("profit")));

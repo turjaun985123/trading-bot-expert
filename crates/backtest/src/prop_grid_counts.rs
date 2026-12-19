@@ -109,7 +109,11 @@ pub enum RegimeKind {
 
 impl RegimeKind {
     /// All regime filters, in grid generation order.
-    pub const ALL: [Self; 3] = [Self::Ema200SlopeUp, Self::Adx14Ranging, Self::AtrVolatilityGate];
+    pub const ALL: [Self; 3] = [
+        Self::Ema200SlopeUp,
+        Self::Adx14Ranging,
+        Self::AtrVolatilityGate,
+    ];
 
     /// Short stable label for reports and fold tables.
     #[must_use]
@@ -180,7 +184,10 @@ pub fn rsi_regime_grid() -> Vec<RsiRegimeParams> {
     let mut grid = Vec::with_capacity(EXPECTED_RSI_REGIME_GRID_SIZE);
     for &params in &rsi {
         for &regime in &RegimeKind::ALL {
-            grid.push(RsiRegimeParams { rsi: params, regime });
+            grid.push(RsiRegimeParams {
+                rsi: params,
+                regime,
+            });
         }
     }
     grid
@@ -290,7 +297,10 @@ mod tests {
         assert!(grid.contains(&MaPair { fast: 21, slow: 30 }));
         assert!(grid.contains(&MaPair { fast: 5, slow: 21 }));
         // 4 fast x 4 slow minus the single fast == slow pair.
-        assert_eq!(grid.len(), MA_FAST_PERIODS.len() * MA_SLOW_PERIODS.len() - 1);
+        assert_eq!(
+            grid.len(),
+            MA_FAST_PERIODS.len() * MA_SLOW_PERIODS.len() - 1
+        );
     }
 
     #[test]
@@ -330,7 +340,9 @@ mod tests {
             }
         }
         assert!(grid.iter().all(RsiParams::is_valid));
-        assert!(grid.iter().all(|params| params.entry_threshold < params.exit_threshold));
+        assert!(grid
+            .iter()
+            .all(|params| params.entry_threshold < params.exit_threshold));
     }
 
     #[test]
@@ -339,7 +351,10 @@ mod tests {
         let combined = rsi_regime_grid();
         assert_eq!(combined.len(), rsi.len() * RegimeKind::ALL.len());
         for &params in &rsi {
-            let matches: Vec<_> = combined.iter().filter(|entry| entry.rsi == params).collect();
+            let matches: Vec<_> = combined
+                .iter()
+                .filter(|entry| entry.rsi == params)
+                .collect();
             assert_eq!(matches.len(), 3, "RSI combo {params:?}");
             let regimes: Vec<_> = matches.iter().map(|entry| entry.regime).collect();
             assert!(all_unique(&regimes));
@@ -348,7 +363,10 @@ mod tests {
             }
         }
         for &regime in &RegimeKind::ALL {
-            let count = combined.iter().filter(|entry| entry.regime == regime).count();
+            let count = combined
+                .iter()
+                .filter(|entry| entry.regime == regime)
+                .count();
             assert_eq!(count, rsi.len(), "regime {}", regime.label());
         }
     }
@@ -395,7 +413,10 @@ mod tests {
         assert!(report.is_valid());
         assert!(grids_are_well_formed());
 
-        let tampered = GridCountReport { ma_unique: 14, ..report };
+        let tampered = GridCountReport {
+            ma_unique: 14,
+            ..report
+        };
         assert!(!tampered.is_valid());
     }
 

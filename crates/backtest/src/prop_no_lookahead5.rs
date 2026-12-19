@@ -131,7 +131,10 @@ pub fn ma_crossover_signals(bars: &[Candle], fast: usize, slow: usize) -> Vec<Ti
             None
         };
         if let Some(action) = action {
-            signals.push(TimedSignal { bar_index: i, action });
+            signals.push(TimedSignal {
+                bar_index: i,
+                action,
+            });
         }
     }
     signals
@@ -204,7 +207,10 @@ pub fn check_no_lookahead(bars: &[Candle], fills: &[TimedFill]) -> PropReport {
             violations.push(PropViolation::FillPriceNotNextOpen);
         }
     }
-    PropReport { checked_fills: fills.len(), violations }
+    PropReport {
+        checked_fills: fills.len(),
+        violations,
+    }
 }
 
 /// Deterministic synthetic bars from a seed (small LCG, positive prices).
@@ -351,9 +357,18 @@ mod tests {
     fn signal_on_final_bar_and_hold_never_fill() {
         let bars = synthetic_bars(42, 10);
         let signals = [
-            TimedSignal { bar_index: 9, action: Action::Buy },
-            TimedSignal { bar_index: 3, action: Action::Hold },
-            TimedSignal { bar_index: 8, action: Action::Sell },
+            TimedSignal {
+                bar_index: 9,
+                action: Action::Buy,
+            },
+            TimedSignal {
+                bar_index: 3,
+                action: Action::Hold,
+            },
+            TimedSignal {
+                bar_index: 8,
+                action: Action::Sell,
+            },
         ];
         let fills = fills_next_open(&bars, &signals);
         assert_eq!(fills.len(), 1);
@@ -425,7 +440,10 @@ mod tests {
             assert_close(x.close, y.close);
         }
         let other = synthetic_bars(100, 200);
-        let differs = a.iter().zip(other.iter()).any(|(x, y)| (x.close - y.close).abs() > 1e-9);
+        let differs = a
+            .iter()
+            .zip(other.iter())
+            .any(|(x, y)| (x.close - y.close).abs() > 1e-9);
         assert!(differs);
         for pair in a.windows(2) {
             assert!(pair[0].close > 0.0);

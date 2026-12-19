@@ -272,7 +272,10 @@ mod tests {
     use super::*;
 
     fn approx(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -299,8 +302,14 @@ mod tests {
     fn signal_on_last_bar_has_no_next_open() {
         let model = FillModel::with_default_costs();
         let opens = [10.0, 20.0];
-        assert_eq!(model.next_open_fill(FillSide::Buy, 1, &opens), Err(FillError::NoNextBar));
-        assert_eq!(model.next_open_fill(FillSide::Buy, 0, &[]), Err(FillError::EmptySeries));
+        assert_eq!(
+            model.next_open_fill(FillSide::Buy, 1, &opens),
+            Err(FillError::NoNextBar)
+        );
+        assert_eq!(
+            model.next_open_fill(FillSide::Buy, 0, &[]),
+            Err(FillError::EmptySeries)
+        );
     }
 
     #[test]
@@ -358,7 +367,10 @@ mod tests {
         assert_eq!(CostBps::new(-1.0, 5.0), Err(FillError::InvalidCostBps));
         assert_eq!(CostBps::new(10.0, f64::NAN), Err(FillError::InvalidCostBps));
         let model = FillModel::with_default_costs();
-        assert_eq!(model.adverse_price(FillSide::Buy, 0.0), Err(FillError::InvalidPrice));
+        assert_eq!(
+            model.adverse_price(FillSide::Buy, 0.0),
+            Err(FillError::InvalidPrice)
+        );
         assert_eq!(
             model.next_open_fill(FillSide::Buy, 0, &[10.0, -5.0]),
             Err(FillError::InvalidPrice)

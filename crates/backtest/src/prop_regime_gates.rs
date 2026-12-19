@@ -354,10 +354,7 @@ mod tests {
                 atr14: -1.0,
                 ..good
             },
-            RegimeInputs {
-                close: 0.0,
-                ..good
-            },
+            RegimeInputs { close: 0.0, ..good },
             RegimeInputs {
                 close: -100_000.0,
                 ..good

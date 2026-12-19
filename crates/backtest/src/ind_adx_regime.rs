@@ -173,7 +173,9 @@ impl WilderAdx {
         // Both bars were validated, so this cannot be `None`.
         let (plus_dm, minus_dm) =
             directional_movement(high, low, prev_high, prev_low).unwrap_or((0.0, 0.0));
-        let true_range = (high - low).max((high - prev_close).abs()).max((low - prev_close).abs());
+        let true_range = (high - low)
+            .max((high - prev_close).abs())
+            .max((low - prev_close).abs());
         let period = self.period as f64;
         let (smooth_tr, smooth_plus, smooth_minus) = match self.smoothed {
             Some((tr, plus, minus)) => {
@@ -201,7 +203,11 @@ impl WilderAdx {
             let plus_di = 100.0 * smooth_plus / smooth_tr;
             let minus_di = 100.0 * smooth_minus / smooth_tr;
             let total = plus_di + minus_di;
-            if total > 0.0 { 100.0 * (plus_di - minus_di).abs() / total } else { 0.0 }
+            if total > 0.0 {
+                100.0 * (plus_di - minus_di).abs() / total
+            } else {
+                0.0
+            }
         } else {
             0.0
         };
@@ -248,7 +254,10 @@ pub fn adx_regime_series(
     closes: &[f64],
     period: usize,
 ) -> Vec<Option<AdxRegime>> {
-    adx_series(highs, lows, closes, period).into_iter().map(classify_adx_option).collect()
+    adx_series(highs, lows, closes, period)
+        .into_iter()
+        .map(classify_adx_option)
+        .collect()
 }
 
 /// Tallies of regime labels; `unknown` is warm-up/invalid bars.
@@ -284,13 +293,23 @@ mod tests {
     use AdxRegime::{Ranging, StrongTrend, Trending};
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
     fn classify_boundaries_and_invalid_values() {
         let values = [0.0, 24.999, 25.0, 39.999, 40.0, 100.0];
-        let expected = [Ranging, Ranging, Trending, Trending, StrongTrend, StrongTrend];
+        let expected = [
+            Ranging,
+            Ranging,
+            Trending,
+            Trending,
+            StrongTrend,
+            StrongTrend,
+        ];
         for (adx, expected) in values.into_iter().zip(expected) {
             assert_eq!(classify_adx(adx), Some(expected), "adx {adx}");
         }
@@ -331,7 +350,10 @@ mod tests {
         assert_eq!(&adx[..3], &[None, None, None]);
         assert_close(adx[3].unwrap(), 60.0);
         assert_close(adx[4].unwrap(), 140.0 / 3.0);
-        assert_eq!(adx_regime_series(&highs, &lows, &closes, 2)[3], Some(StrongTrend));
+        assert_eq!(
+            adx_regime_series(&highs, &lows, &closes, 2)[3],
+            Some(StrongTrend)
+        );
     }
 
     #[test]
@@ -341,7 +363,11 @@ mod tests {
             let (mut highs, mut lows, mut closes) = (Vec::new(), Vec::new(), Vec::new());
             for i in 0..60 {
                 let base = 100.0 + step * i as f64;
-                let (low, high) = if step >= 0.0 { (base, base + 1.0) } else { (base - 1.0, base) };
+                let (low, high) = if step >= 0.0 {
+                    (base, base + 1.0)
+                } else {
+                    (base - 1.0, base)
+                };
                 lows.push(low);
                 highs.push(high);
                 closes.push(if step >= 0.0 { high } else { low });
@@ -389,7 +415,12 @@ mod tests {
 
     #[test]
     fn invalid_bar_resets_and_requires_fresh_warm_up() {
-        let bars = [(10.0, 8.0, 9.0), (12.0, 9.0, 11.0), (13.0, 10.0, 12.0), (12.0, 9.0, 10.0)];
+        let bars = [
+            (10.0, 8.0, 9.0),
+            (12.0, 9.0, 11.0),
+            (13.0, 10.0, 12.0),
+            (12.0, 9.0, 10.0),
+        ];
         let mut adx = WilderAdx::new(2).unwrap();
         assert_eq!(adx.period(), 2);
         for &(h, l, c) in &bars[..3] {
@@ -440,9 +471,21 @@ mod tests {
 
     #[test]
     fn regime_counts_tally_labels_and_unknowns() {
-        let regimes = [None, Some(Ranging), Some(Ranging), Some(Trending), Some(StrongTrend), None];
+        let regimes = [
+            None,
+            Some(Ranging),
+            Some(Ranging),
+            Some(Trending),
+            Some(StrongTrend),
+            None,
+        ];
         let counts = adx_regime_counts(&regimes);
-        let expected = AdxRegimeCounts { ranging: 2, trending: 1, strong_trend: 1, unknown: 2 };
+        let expected = AdxRegimeCounts {
+            ranging: 2,
+            trending: 1,
+            strong_trend: 1,
+            unknown: 2,
+        };
         assert_eq!(counts, expected);
         assert_eq!(adx_regime_counts(&[]), AdxRegimeCounts::default());
         assert_eq!(adx_regime_counts(&[None]).unknown, 1);

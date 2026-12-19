@@ -28,7 +28,10 @@ pub struct CostModel {
 impl CostModel {
     /// Creates a cost model from per-side fee and slippage in basis points.
     pub const fn new(fee_bps: f64, slippage_bps: f64) -> Self {
-        Self { fee_bps, slippage_bps }
+        Self {
+            fee_bps,
+            slippage_bps,
+        }
     }
 
     /// A frictionless cost model: no fee, no slippage.
@@ -225,7 +228,11 @@ mod tests {
             let ratio = price_ratio(entry, exit).unwrap();
             assert_close(net, ratio - 1.0, 1e-12 * (1.0 + ratio));
             assert_close(net, gross, 1e-12 * (1.0 + gross.abs()));
-            assert_close(cost_drag(entry, exit, CostModel::zero()).unwrap(), 0.0, 1e-12);
+            assert_close(
+                cost_drag(entry, exit, CostModel::zero()).unwrap(),
+                0.0,
+                1e-12,
+            );
         }
     }
 
@@ -321,8 +328,16 @@ mod tests {
         assert!(!buy_hold_identity_holds(entry, exit, costs, gross, 1e-12));
         // One-sided cost accounting must not pass either.
         let one_sided = (exit / entry) * (1.0 - costs.rate().unwrap()) - 1.0;
-        assert!(!buy_hold_identity_holds(entry, exit, costs, one_sided, 1e-12));
-        assert!(!buy_hold_identity_holds(entry, exit, costs, f64::NAN, 1e-12));
+        assert!(!buy_hold_identity_holds(
+            entry, exit, costs, one_sided, 1e-12
+        ));
+        assert!(!buy_hold_identity_holds(
+            entry,
+            exit,
+            costs,
+            f64::NAN,
+            1e-12
+        ));
     }
 
     #[test]

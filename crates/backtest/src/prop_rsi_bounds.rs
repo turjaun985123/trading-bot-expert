@@ -158,7 +158,10 @@ mod tests {
     use super::*;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     fn assert_all_defined_equal(series: &[Option<f64>], expected: f64) {
@@ -217,7 +220,10 @@ mod tests {
             let closes = deterministic_walk(seed, 400, 67_000.0, 0.02);
             for period in [1_usize, 7, 14, 50] {
                 let rsi = wilder_rsi(&closes, period);
-                assert!(rsi_in_bounds(&rsi), "seed {seed} period {period} out of bounds");
+                assert!(
+                    rsi_in_bounds(&rsi),
+                    "seed {seed} period {period} out of bounds"
+                );
                 assert_eq!(count_defined(&rsi), 400 - period);
             }
         }
@@ -238,7 +244,9 @@ mod tests {
     fn tiny_moves_around_flat_stay_in_bounds() {
         // Moves at the edge of f64 resolution relative to the price level:
         // the ratio must still not produce NaN or escape [0, 100].
-        let closes: Vec<f64> = (0..200).map(|i| 100_000.0 + (i % 3) as f64 * 1e-9).collect();
+        let closes: Vec<f64> = (0..200)
+            .map(|i| 100_000.0 + (i % 3) as f64 * 1e-9)
+            .collect();
         let rsi = wilder_rsi(&closes, 14);
         assert!(rsi_in_bounds(&rsi));
     }
