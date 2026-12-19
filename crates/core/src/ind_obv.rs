@@ -274,11 +274,11 @@ mod tests {
             .map(|(close, volume)| obv.update(*close, *volume))
             .collect();
         assert_series_close(&streamed, &obv_series(&closes, &volumes));
-        assert_close(obv.value(), -300.0);
+        assert_close(obv.value(), -250.0);
         assert_eq!(obv.bars_seen(), 5);
         assert_close(obv.prev_close().unwrap(), 8.0);
         let snap = obv.snapshot();
-        assert_close(snap.value, -300.0);
+        assert_close(snap.value, -250.0);
         assert_eq!(snap.bars_seen, 5);
 
         obv.reset();

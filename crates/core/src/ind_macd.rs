@@ -303,8 +303,14 @@ impl MacdState {
         }
         let index = self.count;
         self.count = self.count.saturating_add(1);
-        let fast = self.fast.update(price)?;
-        let slow = self.slow.update(price)?;
+        // Update both EMAs unconditionally: short-circuiting on the fast
+        // EMA would starve the slow EMA of its first seed input.
+        let fast = self.fast.update(price);
+        let slow = self.slow.update(price);
+        let (fast, slow) = match (fast, slow) {
+            (Some(fast), Some(slow)) => (fast, slow),
+            _ => return None,
+        };
         let macd = fast - slow;
         let signal = self.signal.update(macd);
         let histogram = signal.map(|signal_value| macd - signal_value);

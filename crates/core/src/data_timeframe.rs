@@ -581,8 +581,8 @@ mod tests {
         assert!(Timeframe::W1.is_aligned(1_704_067_200));
         assert!(!Timeframe::W1.is_aligned(0));
         // The epoch itself (Thursday) belongs to the week starting
-        // Monday 1969-12-29, four days before the epoch.
-        assert_eq!(Timeframe::W1.align_down(0), -4 * 86_400);
+        // Monday 1969-12-29, three days before the epoch.
+        assert_eq!(Timeframe::W1.align_down(0), -3 * 86_400);
         assert_eq!(Timeframe::W1.alignment_offset_secs(), 345_600);
         assert_eq!(Timeframe::D1.alignment_offset_secs(), 0);
     }
