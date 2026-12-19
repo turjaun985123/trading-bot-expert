@@ -84,7 +84,7 @@ impl RangeBounds {
 
     /// Clamps both ends to at most `len`, for use on shorter slices.
     #[must_use]
-    pub const fn clamp_to(&self, len: usize) -> Self {
+    pub const fn clamp_to_len(&self, len: usize) -> Self {
         let start = if self.start > len { len } else { self.start };
         let end = if self.end > len { len } else { self.end };
         Self::new(start, end)
@@ -467,7 +467,7 @@ pub fn validate_sorted(open_times: &[i64]) -> Result<(), OpenTimeIndexError> {
 pub fn slice_by_open_time<'a, T>(open_times: &[i64], items: &'a [T], range: TimeRange) -> &'a [T] {
     let usable = open_times.len().min(items.len());
     let times = open_times.get(..usable).unwrap_or(&[]);
-    let bounds = bounds_for(times, range).clamp_to(items.len());
+    let bounds = bounds_for(times, range).clamp_to_len(items.len());
     items.get(bounds.as_range()).unwrap_or(&[])
 }
 
@@ -937,7 +937,7 @@ mod tests {
         assert!(bounds.contains_index(2));
         assert!(!bounds.contains_index(9));
         assert_eq!(bounds.as_range(), 2..9);
-        assert_eq!(bounds.clamp_to(5), RangeBounds::new(2, 5));
+        assert_eq!(bounds.clamp_to_len(5), RangeBounds::new(2, 5));
         assert_eq!(
             bounds.intersect(RangeBounds::new(5, 20)),
             RangeBounds::new(5, 9)

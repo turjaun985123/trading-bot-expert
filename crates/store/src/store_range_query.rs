@@ -185,7 +185,7 @@ impl RangeQueryResult {
 
 /// Returns references to the rows inside the inclusive window, in input
 /// order. Works for rows in any order; runs in linear time.
-pub fn query_range_refs<'a>(rows: &'a [CandleRow], query: RangeQuery) -> Vec<&'a CandleRow> {
+pub fn query_range_refs(rows: &[CandleRow], query: RangeQuery) -> Vec<&CandleRow> {
     if query.is_reversed() {
         return Vec::new();
     }
@@ -272,7 +272,7 @@ pub fn sorted_index_range(rows: &[CandleRow], query: RangeQuery) -> (usize, usiz
 /// Zero-copy: the returned slice borrows directly from `rows`. Only
 /// meaningful for sorted input; see [`query_range_sorted`] for a checked
 /// variant.
-pub fn query_range_sorted_slice<'a>(rows: &'a [CandleRow], query: RangeQuery) -> &'a [CandleRow] {
+pub fn query_range_sorted_slice(rows: &[CandleRow], query: RangeQuery) -> &[CandleRow] {
     let (lo, hi) = sorted_index_range(rows, query);
     &rows[lo..hi]
 }

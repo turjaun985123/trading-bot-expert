@@ -1343,7 +1343,7 @@ pub fn summarize_records(records: &[AuditRecord]) -> AuditSummary {
 }
 
 /// Records of one kind, in original order.
-pub fn filter_by_kind<'a>(records: &'a [AuditRecord], kind: AuditKind) -> Vec<&'a AuditRecord> {
+pub fn filter_by_kind(records: &[AuditRecord], kind: AuditKind) -> Vec<&AuditRecord> {
     records
         .iter()
         .filter(|record| record.kind == kind)

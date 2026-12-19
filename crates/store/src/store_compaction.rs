@@ -458,7 +458,7 @@ pub fn compact_with_options(rows: &[CandleRow], options: &CompactionOptions) -> 
         }
     }
     duplicate_indices.sort_unstable();
-    survivors.sort_by(|a, b| a.key().cmp(&b.key()));
+    survivors.sort_by_key(|row| row.key());
 
     let mut truncated_count = 0_usize;
     if let Some(max_rows) = options.max_rows {

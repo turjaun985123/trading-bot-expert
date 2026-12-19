@@ -343,6 +343,7 @@ pub struct RiskAuditDecision {
 impl RiskAuditDecision {
     /// Builds a decision, normalising the symbol and substituting the
     /// reason description when `detail` is empty or all whitespace.
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         seq: u64,
         timestamp_ms: i64,
@@ -570,6 +571,7 @@ impl RiskAuditLog {
     /// Records a new decision, assigning the next sequence number
     /// (saturating at `u64::MAX` rather than overflowing), and returns
     /// that sequence number.
+    #[allow(clippy::too_many_arguments)]
     pub fn record(
         &mut self,
         timestamp_ms: i64,

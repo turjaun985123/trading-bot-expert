@@ -292,7 +292,7 @@ pub const fn approx_eq_scaled(left: u64, right: u64, tolerance: u64) -> bool {
 
 /// Returns true when `open_time_ms` falls on a 15-minute boundary.
 pub const fn is_aligned_15m(open_time_ms: u64) -> bool {
-    open_time_ms % INTERVAL_15M_MS == 0
+    open_time_ms.is_multiple_of(INTERVAL_15M_MS)
 }
 
 /// Returns the greatest 15-minute boundary at or before `open_time_ms`.

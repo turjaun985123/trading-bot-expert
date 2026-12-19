@@ -274,7 +274,7 @@ pub fn peek_checksum(bytes: &[u8]) -> Option<u16> {
 /// Number of whole records in `byte_len`, or `None` if it is not a
 /// multiple of [`RECORD_LEN`].
 pub fn record_count(byte_len: usize) -> Option<usize> {
-    if byte_len % RECORD_LEN == 0 {
+    if byte_len.is_multiple_of(RECORD_LEN) {
         Some(byte_len / RECORD_LEN)
     } else {
         None
@@ -537,7 +537,7 @@ pub fn decode_many(bytes: &[u8]) -> Result<Vec<CandleRow>, BinaryError> {
         });
     }
     let mut rows = Vec::new();
-    for chunk in bytes.chunks_exact(RECORD_LEN) {
+    for chunk in bytes.as_chunks::<RECORD_LEN>().0 {
         rows.push(decode(chunk)?);
     }
     Ok(rows)

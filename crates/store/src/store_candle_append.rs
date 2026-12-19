@@ -278,7 +278,7 @@ pub fn merge_batches(
     let mut outcome = merge_candles(existing, &[], policy);
     let mut report = outcome.report;
     for batch in batches {
-        let step = merge_candles(&outcome.rows, *batch, policy);
+        let step = merge_candles(&outcome.rows, batch, policy);
         report.incoming_count = report.incoming_count.saturating_add(batch.len());
         report.appended = report.appended.saturating_add(step.report.appended);
         report.replaced = report.replaced.saturating_add(step.report.replaced);
