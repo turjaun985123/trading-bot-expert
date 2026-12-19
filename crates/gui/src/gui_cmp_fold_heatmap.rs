@@ -329,10 +329,10 @@ mod tests {
                 FoldCell::new(0, RsiMeanReversion, Some(-0.01), 2),
                 FoldCell::new(0, BuyAndHold, Some(0.02), 0),
                 FoldCell::new(1, MaCrossover, Some(-0.025), 5),
-                FoldCell::new(1, RsiMeanReversion, Some(0.0002), 1),
+                FoldCell::new(1, RsiMeanReversion, Some(0.0), 1),
                 FoldCell::new(1, BuyAndHold, Some(-0.04), 0),
                 FoldCell::new(2, MaCrossover, Some(0.005), 3),
-                FoldCell::new(2, RsiMeanReversion, Some(0.01), 2),
+                FoldCell::new(2, RsiMeanReversion, Some(0.005), 2),
                 FoldCell::new(2, BuyAndHold, Some(0.01), 0),
             ],
         )
