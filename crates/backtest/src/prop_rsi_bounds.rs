@@ -289,7 +289,7 @@ mod tests {
         let high = rsi_from_averages(1e12, 1e-12);
         assert!((99.0..=RSI_MAX).contains(&high));
         let low = rsi_from_averages(1e-12, 1e12);
-        assert!(low >= RSI_MIN && low < 1.0);
+        assert!((RSI_MIN..1.0).contains(&low));
     }
 
     #[test]
