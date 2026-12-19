@@ -457,7 +457,6 @@ pub fn parse_bn_error_body(input: &str) -> Result<BnErrorBody, BnErrorParseError
         } else {
             scanner.skip_value_at_depth(0)?;
         }
-        after_comma = false;
         scanner.skip_ws();
         match scanner.peek() {
             Some(',') => {
