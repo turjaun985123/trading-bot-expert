@@ -228,9 +228,8 @@ impl WfDatasetBanner {
             warnings.push("No candle rows loaded - walk-forward cannot run.".to_string());
         }
         if self.source == "unknown" || self.period == "unknown" {
-            warnings.push(
-                "Dataset provenance incomplete - treat results as unverified.".to_string(),
-            );
+            warnings
+                .push("Dataset provenance incomplete - treat results as unverified.".to_string());
         }
         warnings
     }
@@ -275,7 +274,10 @@ mod tests {
         assert_eq!(banner.file, "data/btcusdt_15m_recorded.csv");
         assert_eq!(banner.period, "Sep-Nov 2026");
         assert_eq!(banner.row_count, 8_736);
-        assert_eq!(banner.headline(), "RECORDED DATASET - BTCUSDT 15m walk-forward");
+        assert_eq!(
+            banner.headline(),
+            "RECORDED DATASET - BTCUSDT 15m walk-forward"
+        );
         assert!(banner.is_complete());
         assert!(banner.warnings().is_empty());
     }
@@ -285,7 +287,10 @@ mod tests {
         let rows = WfDatasetBanner::recorded_step4().rows();
         let labels: Vec<&str> = rows.iter().map(|row| row.label).collect();
         assert_eq!(labels, ["Source", "File", "Period", "Rows", "Coverage"]);
-        assert_eq!(rows[0].line(), "Source: data.binance.vision (public archive)");
+        assert_eq!(
+            rows[0].line(),
+            "Source: data.binance.vision (public archive)"
+        );
         assert_eq!(rows[2].value, "Sep-Nov 2026");
         assert_eq!(rows[3].value, "8,736 candles");
         assert_eq!(rows[4].value, "~91 days of 15m candles");

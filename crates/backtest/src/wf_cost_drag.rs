@@ -131,11 +131,7 @@ impl CostDragReport {
     /// valid returns. This is the correct way to get total out-of-sample
     /// drag across walk-forward folds: compound each leg first, then
     /// subtract, rather than summing per-fold drags.
-    pub fn from_folds(
-        gross_folds: &[f64],
-        net_folds: &[f64],
-        trades: usize,
-    ) -> Option<Self> {
+    pub fn from_folds(gross_folds: &[f64], net_folds: &[f64], trades: usize) -> Option<Self> {
         if gross_folds.len() != net_folds.len() {
             return None;
         }

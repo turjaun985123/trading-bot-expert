@@ -168,8 +168,7 @@ pub fn calmar_from_equity(equity: &[f64]) -> Option<WfCalmar> {
 pub fn calmar_from_equity_annualized(equity: &[f64], bars_per_year: f64) -> Option<WfCalmar> {
     let mut measured = calmar_from_equity(equity)?;
     let intervals = equity.len().saturating_sub(1);
-    measured.annualized_return =
-        annualized_return(measured.total_return, intervals, bars_per_year);
+    measured.annualized_return = annualized_return(measured.total_return, intervals, bars_per_year);
     measured.annualized_ratio = measured
         .annualized_return
         .and_then(|cagr| calmar_ratio(cagr, measured.max_drawdown));
@@ -179,7 +178,10 @@ pub fn calmar_from_equity_annualized(equity: &[f64], bars_per_year: f64) -> Opti
 /// Calmar measurement of every fold's OOS equity curve, in fold
 /// order. Invalid folds stay `None` in place so indices never shift.
 pub fn per_fold_calmar(folds: &[&[f64]]) -> Vec<Option<WfCalmar>> {
-    folds.iter().map(|curve| calmar_from_equity(curve)).collect()
+    folds
+        .iter()
+        .map(|curve| calmar_from_equity(curve))
+        .collect()
 }
 
 /// Formats a Calmar ratio for reports, e.g. `-0.72`, or `n/a` when

@@ -98,11 +98,7 @@ impl SensitivityRow {
         let marker = if self.is_default { " (default)" } else { "" };
         format!(
             "{}{marker}: OOS {} · delta {} · max DD {} · {} trades",
-            self.cost_label,
-            self.return_label,
-            self.delta_label,
-            self.drawdown_label,
-            self.trades,
+            self.cost_label, self.return_label, self.delta_label, self.drawdown_label, self.trades,
         )
     }
 }
@@ -251,14 +247,19 @@ mod tests {
     /// Sweep shaped like the measured Step 4 result: about -18% OOS at
     /// the 15 bps/side default, worse as cost rises.
     fn sample_points() -> Vec<SensitivityPoint> {
-        [(0.0, -11.5, 14.0), (5.0, -13.8, 15.1), (10.0, -16.0, 16.2),
-         (15.0, -18.0, 17.3), (20.0, -20.1, 18.4)]
-            .into_iter()
-            .map(|(cost, ret, dd)| SensitivityPoint {
-                max_drawdown_pct: Some(dd),
-                ..SensitivityPoint::new(cost, ret, 120)
-            })
-            .collect()
+        [
+            (0.0, -11.5, 14.0),
+            (5.0, -13.8, 15.1),
+            (10.0, -16.0, 16.2),
+            (15.0, -18.0, 17.3),
+            (20.0, -20.1, 18.4),
+        ]
+        .into_iter()
+        .map(|(cost, ret, dd)| SensitivityPoint {
+            max_drawdown_pct: Some(dd),
+            ..SensitivityPoint::new(cost, ret, 120)
+        })
+        .collect()
     }
 
     #[test]

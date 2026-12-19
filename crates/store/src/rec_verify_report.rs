@@ -18,8 +18,8 @@ use std::fmt::Write as _;
 /// One break in an otherwise regular timestamp series.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Gap {
-    pub after_ms: i64, // last bar before break
-    pub before_ms: i64, // first bar after break
+    pub after_ms: i64,     // last bar before break
+    pub before_ms: i64,    // first bar after break
     pub missing_bars: u64, // empty interval slots between
 }
 
@@ -45,17 +45,17 @@ impl Verdict {
 /// Facts gathered while verifying one recorded dataset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VerifyReport {
-    pub dataset_label: String, // e.g. file name
-    pub rows: u64, // data rows, header excluded
-    pub expected_rows: Option<u64>, // caller's expectation
-    pub first_ms: Option<i64>, // first bar open time
-    pub last_ms: Option<i64>, // last bar open time
-    pub interval_ms: i64, // expected bar spacing
-    pub gaps: Vec<Gap>, // breaks, in file order
-    pub duplicate_rows: u64, // repeated timestamps
-    pub out_of_order_rows: u64, // decreasing timestamps
+    pub dataset_label: String,         // e.g. file name
+    pub rows: u64,                     // data rows, header excluded
+    pub expected_rows: Option<u64>,    // caller's expectation
+    pub first_ms: Option<i64>,         // first bar open time
+    pub last_ms: Option<i64>,          // last bar open time
+    pub interval_ms: i64,              // expected bar spacing
+    pub gaps: Vec<Gap>,                // breaks, in file order
+    pub duplicate_rows: u64,           // repeated timestamps
+    pub out_of_order_rows: u64,        // decreasing timestamps
     pub hash_expected: Option<String>, // recorded digest
-    pub hash_actual: Option<String>, // digest of file read
+    pub hash_actual: Option<String>,   // digest of file read
 }
 
 impl VerifyReport {
@@ -271,19 +271,12 @@ mod tests {
         assert_eq!(report.verdict(), Verdict::Warn);
         let text = report.render();
         assert!(text.contains("gaps: 1 (missing_bars: 2)"));
-        assert!(text.contains(&format!(
-            "  gap after={} before={} missing=2",
-            M15,
-            4 * M15
-        )));
+        assert!(text.contains(&format!("  gap after={} before={} missing=2", M15, 4 * M15)));
     }
 
     #[test]
     fn hash_mismatch_fails_and_shows_both_sides() {
-        let report = clean().with_hashes(
-            Some("aaaa".to_string()),
-            Some("bbbb".to_string()),
-        );
+        let report = clean().with_hashes(Some("aaaa".to_string()), Some("bbbb".to_string()));
         assert_eq!(report.hash_ok(), Some(false));
         assert_eq!(report.verdict(), Verdict::Fail);
         assert!(report

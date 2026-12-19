@@ -76,8 +76,8 @@ impl WfCostModel {
     /// on the total.
     pub fn from_total_bps_per_side(total_bps_per_side: f64) -> Self {
         let total = sanitise_bps(total_bps_per_side);
-        let fee_share = DEFAULT_FEE_BPS_PER_SIDE
-            / (DEFAULT_FEE_BPS_PER_SIDE + DEFAULT_SLIPPAGE_BPS_PER_SIDE);
+        let fee_share =
+            DEFAULT_FEE_BPS_PER_SIDE / (DEFAULT_FEE_BPS_PER_SIDE + DEFAULT_SLIPPAGE_BPS_PER_SIDE);
         Self {
             fee_bps_per_side: total * fee_share,
             slippage_bps_per_side: total * (1.0 - fee_share),

@@ -232,10 +232,19 @@ mod tests {
 
     fn month(year: i32, month: u8, bytes: u64) -> RecordedMonth {
         let dataset = "btcusdt_15m".to_string();
-        RecordedMonth { dataset, month: ym(year, month), bytes, pinned: false }
+        RecordedMonth {
+            dataset,
+            month: ym(year, month),
+            bytes,
+            pinned: false,
+        }
     }
     fn policy(keep_months: u32, min_keep_months: u32) -> RecordedRetentionPolicy {
-        RecordedRetentionPolicy { keep_months, min_keep_months, ..Default::default() }
+        RecordedRetentionPolicy {
+            keep_months,
+            min_keep_months,
+            ..Default::default()
+        }
     }
     #[test]
     fn year_month_arithmetic() {
@@ -249,7 +258,11 @@ mod tests {
 
     #[test]
     fn default_policy_keeps_recorded_sep_to_nov_2026() {
-        let months = vec![month(2026, 9, 100), month(2026, 10, 100), month(2026, 11, 100)];
+        let months = vec![
+            month(2026, 9, 100),
+            month(2026, 10, 100),
+            month(2026, 11, 100),
+        ];
         let plan = plan_retention(&months, ym(2026, 12), &RecordedRetentionPolicy::default());
         assert_eq!((plan.kept_count(), plan.pruned_count()), (3, 0));
         assert_eq!((plan.kept_bytes, plan.cap_overage_bytes), (300, 0));
@@ -257,8 +270,12 @@ mod tests {
 
     #[test]
     fn keep_three_months_expires_the_fourth_oldest() {
-        let months = vec![month(2026, 9, 10), month(2026, 10, 10),
-            month(2026, 11, 10), month(2026, 12, 10)];
+        let months = vec![
+            month(2026, 9, 10),
+            month(2026, 10, 10),
+            month(2026, 11, 10),
+            month(2026, 12, 10),
+        ];
         let pol = policy(3, 0);
         assert!(pol.is_expired(ym(2026, 9), ym(2026, 12)));
         assert!(!pol.is_expired(ym(2026, 10), ym(2026, 12)));
@@ -298,8 +315,12 @@ mod tests {
 
     #[test]
     fn byte_cap_prunes_oldest_unprotected_first() {
-        let months = vec![month(2026, 9, 100), month(2026, 10, 100),
-            month(2026, 11, 100), month(2026, 12, 100)];
+        let months = vec![
+            month(2026, 9, 100),
+            month(2026, 10, 100),
+            month(2026, 11, 100),
+            month(2026, 12, 100),
+        ];
         let mut pol = policy(12, 1);
         pol.max_total_bytes = Some(250);
         let plan = plan_retention(&months, ym(2026, 12), &pol);
@@ -334,8 +355,14 @@ mod tests {
             .iter()
             .map(|d| (d.dataset.as_str(), d.month))
             .collect();
-        assert_eq!(order, vec![("btcusdt_15m", ym(2026, 9)),
-            ("btcusdt_15m", ym(2026, 11)), ("ethusdt_15m", ym(2026, 11))]);
+        assert_eq!(
+            order,
+            vec![
+                ("btcusdt_15m", ym(2026, 9)),
+                ("btcusdt_15m", ym(2026, 11)),
+                ("ethusdt_15m", ym(2026, 11))
+            ]
+        );
         let empty = plan_retention(&[], ym(2026, 12), &RecordedRetentionPolicy::default());
         assert!(empty.decisions.is_empty());
         assert_eq!((empty.kept_bytes, empty.pruned_bytes), (0, 0));

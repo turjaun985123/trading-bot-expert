@@ -72,7 +72,12 @@ impl WfArgs {
                 requirement: "a finite number between 0 and 1000",
             });
         }
-        Ok(Self { train_days, test_days, step_days, cost_bps })
+        Ok(Self {
+            train_days,
+            test_days,
+            step_days,
+            cost_bps,
+        })
     }
 
     /// Parses options after `walk-forward`; missing options use
@@ -101,9 +106,13 @@ impl WfArgs {
                 "--train-days" | "--test-days" | "--step-days" | "--cost-bps"
             ) {
                 return Err(if flag.starts_with('-') {
-                    WfArgsError::UnknownFlag { flag: flag.to_string() }
+                    WfArgsError::UnknownFlag {
+                        flag: flag.to_string(),
+                    }
                 } else {
-                    WfArgsError::UnexpectedPositional { value: arg.to_string() }
+                    WfArgsError::UnexpectedPositional {
+                        value: arg.to_string(),
+                    }
                 });
             }
             let value = match inline {
@@ -119,12 +128,12 @@ impl WfArgs {
                 "--test-days" => set_once(&mut test, flag, parse_days(flag, &value)?)?,
                 "--step-days" => set_once(&mut step, flag, parse_days(flag, &value)?)?,
                 _ => {
-                    let parsed = value.parse::<f64>().map_err(|_| {
-                        WfArgsError::InvalidNumber {
+                    let parsed = value
+                        .parse::<f64>()
+                        .map_err(|_| WfArgsError::InvalidNumber {
                             flag: "--cost-bps",
                             value: value.clone(),
-                        }
-                    })?;
+                        })?;
                     set_once(&mut cost, flag, parsed)?;
                 }
             }
@@ -175,19 +184,25 @@ fn flag_name(flag: &str) -> &'static str {
 }
 
 fn missing(flag: &str) -> WfArgsError {
-    WfArgsError::MissingValue { flag: flag_name(flag) }
+    WfArgsError::MissingValue {
+        flag: flag_name(flag),
+    }
 }
 
 fn parse_days(flag: &str, value: &str) -> Result<u32, WfArgsError> {
-    value.parse::<u32>().map_err(|_| WfArgsError::InvalidNumber {
-        flag: flag_name(flag),
-        value: value.to_string(),
-    })
+    value
+        .parse::<u32>()
+        .map_err(|_| WfArgsError::InvalidNumber {
+            flag: flag_name(flag),
+            value: value.to_string(),
+        })
 }
 
 fn set_once<T>(slot: &mut Option<T>, flag: &str, value: T) -> Result<(), WfArgsError> {
     if slot.is_some() {
-        return Err(WfArgsError::DuplicateFlag { flag: flag_name(flag) });
+        return Err(WfArgsError::DuplicateFlag {
+            flag: flag_name(flag),
+        });
     }
     *slot = Some(value);
     Ok(())
@@ -242,7 +257,11 @@ impl fmt::Display for WfArgsError {
             Self::InvalidNumber { flag, value } => {
                 write!(f, "flag '{flag}': '{value}' is not a valid number")
             }
-            Self::OutOfRange { flag, value, requirement } => {
+            Self::OutOfRange {
+                flag,
+                value,
+                requirement,
+            } => {
                 write!(f, "flag '{flag}': '{value}' must be {requirement}")
             }
             Self::UnexpectedPositional { value } => {
@@ -265,7 +284,10 @@ mod tests {
     #[test]
     fn defaults_match_step4_spec() {
         let args = parse(&[]).expect("empty args parse");
-        assert_eq!((args.train_days, args.test_days, args.step_days), (30, 7, 7));
+        assert_eq!(
+            (args.train_days, args.test_days, args.step_days),
+            (30, 7, 7)
+        );
         assert!((args.cost_bps - 15.0).abs() < f64::EPSILON);
         assert!((args.cost_fraction_per_side() - 0.0015).abs() < 1e-12);
         let zero = parse(&["--cost-bps", "0"]).expect("zero cost allowed");
@@ -276,16 +298,27 @@ mod tests {
     #[test]
     fn parses_space_and_equals_forms() {
         let args = parse(&[
-            "--train-days", "45", "--test-days=14", "--step-days", "7", "--cost-bps=10.5",
+            "--train-days",
+            "45",
+            "--test-days=14",
+            "--step-days",
+            "7",
+            "--cost-bps=10.5",
         ])
         .expect("valid args parse");
-        assert_eq!((args.train_days, args.test_days, args.step_days), (45, 14, 7));
+        assert_eq!(
+            (args.train_days, args.test_days, args.step_days),
+            (45, 14, 7)
+        );
         assert!((args.cost_bps - 10.5).abs() < f64::EPSILON);
     }
 
     #[test]
     fn rejects_unknown_duplicate_and_positional() {
-        assert!(matches!(parse(&["--fee-bps", "10"]), Err(WfArgsError::UnknownFlag { .. })));
+        assert!(matches!(
+            parse(&["--fee-bps", "10"]),
+            Err(WfArgsError::UnknownFlag { .. })
+        ));
         assert!(matches!(
             parse(&["--test-days", "7", "--test-days=7"]),
             Err(WfArgsError::DuplicateFlag { .. })
@@ -298,14 +331,26 @@ mod tests {
 
     #[test]
     fn rejects_missing_and_invalid_values() {
-        assert!(matches!(parse(&["--train-days"]), Err(WfArgsError::MissingValue { .. })));
-        assert!(matches!(parse(&["--train-days="]), Err(WfArgsError::MissingValue { .. })));
+        assert!(matches!(
+            parse(&["--train-days"]),
+            Err(WfArgsError::MissingValue { .. })
+        ));
+        assert!(matches!(
+            parse(&["--train-days="]),
+            Err(WfArgsError::MissingValue { .. })
+        ));
         assert!(matches!(
             parse(&["--train-days", "thirty"]),
             Err(WfArgsError::InvalidNumber { .. })
         ));
-        assert!(matches!(parse(&["--test-days", "7.5"]), Err(WfArgsError::InvalidNumber { .. })));
-        assert!(matches!(parse(&["--step-days", "-7"]), Err(WfArgsError::InvalidNumber { .. })));
+        assert!(matches!(
+            parse(&["--test-days", "7.5"]),
+            Err(WfArgsError::InvalidNumber { .. })
+        ));
+        assert!(matches!(
+            parse(&["--step-days", "-7"]),
+            Err(WfArgsError::InvalidNumber { .. })
+        ));
     }
 
     #[test]

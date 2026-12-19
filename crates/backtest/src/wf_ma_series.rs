@@ -222,7 +222,10 @@ mod tests {
 
     fn assert_close(actual: Option<f64>, expected: f64) {
         let value = actual.expect("expected a ready SMA value");
-        assert!((value - expected).abs() < 1e-9, "expected {expected}, got {value}");
+        assert!(
+            (value - expected).abs() < 1e-9,
+            "expected {expected}, got {value}"
+        );
     }
 
     #[test]
@@ -343,7 +346,10 @@ mod tests {
         assert_eq!(relations[3], MaRelation::FastBelow);
         assert_eq!(relations[7], MaRelation::FastAbove);
         assert_eq!(ma_relation(Some(1.0), Some(1.0)), MaRelation::Equal);
-        assert_eq!(ma_relation(Some(f64::NAN), Some(1.0)), MaRelation::InsufficientData);
+        assert_eq!(
+            ma_relation(Some(f64::NAN), Some(1.0)),
+            MaRelation::InsufficientData
+        );
         assert_eq!(ma_relation(None, Some(1.0)), MaRelation::InsufficientData);
     }
 }

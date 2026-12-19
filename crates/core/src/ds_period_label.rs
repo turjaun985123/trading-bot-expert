@@ -80,12 +80,23 @@ impl UtcDateTime {
 
     /// `YYYY-MM-DD HH:MM UTC` label.
     pub fn datetime_label(&self) -> String {
-        format!("{} {:02}:{:02} UTC", self.date_label(), self.hour, self.minute)
+        format!(
+            "{} {:02}:{:02} UTC",
+            self.date_label(),
+            self.hour,
+            self.minute
+        )
     }
 
     /// `YYYY-MM-DD HH:MM:SS UTC` label.
     pub fn datetime_seconds_label(&self) -> String {
-        format!("{} {:02}:{:02}:{:02} UTC", self.date_label(), self.hour, self.minute, self.second)
+        format!(
+            "{} {:02}:{:02}:{:02} UTC",
+            self.date_label(),
+            self.hour,
+            self.minute,
+            self.second
+        )
     }
 
     /// `Mon YYYY` label, e.g. `Sep 2026`.
@@ -261,7 +272,12 @@ mod tests {
         assert_eq!(weekday_name_short(0), "Thu");
         let before = UtcDateTime::from_ms(-1);
         assert_eq!((before.year, before.month, before.day), (1969, 12, 31));
-        let tod = (before.hour, before.minute, before.second, before.millisecond);
+        let tod = (
+            before.hour,
+            before.minute,
+            before.second,
+            before.millisecond,
+        );
         assert_eq!(tod, (23, 59, 59, 999));
         assert_eq!(weekday_name_short(-1), "Wed");
     }
@@ -275,7 +291,10 @@ mod tests {
         let last = 1_796_082_300_000;
         assert_eq!(datetime_label(last), "2026-11-30 23:45 UTC");
         assert_eq!(month_label(last), "Nov 2026");
-        assert_eq!(period_label(SEP_1_2026_MS, last), "2026-09-01 to 2026-11-30");
+        assert_eq!(
+            period_label(SEP_1_2026_MS, last),
+            "2026-09-01 to 2026-11-30"
+        );
     }
 
     #[test]
@@ -300,7 +319,10 @@ mod tests {
     fn time_of_day_components() {
         let ts = SEP_1_2026_MS + 15 * MS_PER_MINUTE + 1_234;
         let dt = UtcDateTime::from_ms(ts);
-        assert_eq!((dt.hour, dt.minute, dt.second, dt.millisecond), (0, 15, 1, 234));
+        assert_eq!(
+            (dt.hour, dt.minute, dt.second, dt.millisecond),
+            (0, 15, 1, 234)
+        );
         assert_eq!(dt.to_string(), "2026-09-01 00:15:01 UTC");
         assert_eq!(month_name_short(0), "???");
         assert_eq!(month_name_short(12), "Dec");
@@ -322,17 +344,32 @@ mod tests {
             named_period_label("test", train_end, test_end),
             "test 2026-10-01 to 2026-10-07"
         );
-        assert_eq!(named_period_label("  ", SEP_1_2026_MS, train_end), "2026-09-01 to 2026-09-30");
+        assert_eq!(
+            named_period_label("  ", SEP_1_2026_MS, train_end),
+            "2026-09-01 to 2026-09-30"
+        );
         // Empty/reversed windows and same-day periods stay single-date.
-        assert_eq!(period_label_exclusive_end(SEP_1_2026_MS, SEP_1_2026_MS), "2026-09-01");
-        assert_eq!(period_label(SEP_1_2026_MS + MS_PER_HOUR, SEP_1_2026_MS), "2026-09-01");
+        assert_eq!(
+            period_label_exclusive_end(SEP_1_2026_MS, SEP_1_2026_MS),
+            "2026-09-01"
+        );
+        assert_eq!(
+            period_label(SEP_1_2026_MS + MS_PER_HOUR, SEP_1_2026_MS),
+            "2026-09-01"
+        );
     }
 
     #[test]
     fn span_and_duration_labels() {
-        assert_eq!(span_days(SEP_1_2026_MS, SEP_1_2026_MS + 30 * MS_PER_DAY), 30);
+        assert_eq!(
+            span_days(SEP_1_2026_MS, SEP_1_2026_MS + 30 * MS_PER_DAY),
+            30
+        );
         assert_eq!(span_days(SEP_1_2026_MS, SEP_1_2026_MS), 0);
-        assert_eq!(duration_label(SEP_1_2026_MS, SEP_1_2026_MS + 30 * MS_PER_DAY), "30d");
+        assert_eq!(
+            duration_label(SEP_1_2026_MS, SEP_1_2026_MS + 30 * MS_PER_DAY),
+            "30d"
+        );
         assert_eq!(duration_label(0, 15 * MS_PER_MINUTE), "15m");
         assert_eq!(duration_label(0, MS_PER_DAY + 12 * MS_PER_HOUR), "1d 12h");
         assert_eq!(duration_label(0, 90 * MS_PER_MINUTE), "1h 30m");

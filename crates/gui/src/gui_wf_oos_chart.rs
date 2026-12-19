@@ -18,15 +18,27 @@ pub struct OosChartConfig {
 }
 impl Default for OosChartConfig {
     fn default() -> Self {
-        Self { padding_fraction: 0.08, include_baseline: true, target_ticks: 5 }
+        Self {
+            padding_fraction: 0.08,
+            include_baseline: true,
+            target_ticks: 5,
+        }
     }
 }
 impl OosChartConfig {
     /// Returns a copy with every field clamped to a safe range.
     pub fn sanitized(self) -> Self {
         let raw = self.padding_fraction;
-        let padding_fraction = if raw.is_finite() { raw.clamp(0.0, 0.5) } else { 0.08 };
-        Self { padding_fraction, target_ticks: self.target_ticks.clamp(2, 12), ..self }
+        let padding_fraction = if raw.is_finite() {
+            raw.clamp(0.0, 0.5)
+        } else {
+            0.08
+        };
+        Self {
+            padding_fraction,
+            target_ticks: self.target_ticks.clamp(2, 12),
+            ..self
+        }
     }
 }
 
@@ -43,9 +55,13 @@ impl ChartRect {
     pub fn new(x: f64, y: f64, width: f64, height: f64) -> Self {
         let origin = |v: f64| if v.is_finite() { v } else { 0.0 };
         let size = |v: f64| if v.is_finite() && v > 0.0 { v } else { 1.0 };
-        Self { x: origin(x), y: origin(y), width: size(width), height: size(height) }
+        Self {
+            x: origin(x),
+            y: origin(y),
+            width: size(width),
+            height: size(height),
+        }
     }
-
 }
 
 /// One scaled chart point, ready to draw in a polyline.
@@ -134,7 +150,10 @@ impl OosChartModel {
         if !x.is_finite() {
             return None;
         }
-        self.points.iter().min_by(|a, b| (a.x - x).abs().total_cmp(&(b.x - x).abs())).copied()
+        self.points
+            .iter()
+            .min_by(|a, b| (a.x - x).abs().total_cmp(&(b.x - x).abs()))
+            .copied()
     }
 
     /// Equity at pixel `y` (inverse y scaling), clamped to range.
@@ -241,7 +260,11 @@ pub fn nice_step(raw_step: f64) -> f64 {
         .find(|candidate| normalized <= *candidate)
         .unwrap_or(10.0);
     let step = mantissa * magnitude;
-    if step.is_finite() && step > 0.0 { step } else { 0.1 }
+    if step.is_finite() && step > 0.0 {
+        step
+    } else {
+        0.1
+    }
 }
 
 #[cfg(test)]
@@ -265,7 +288,10 @@ mod tests {
         assert_eq!(model.points.len(), 5);
         assert!(approx(model.points[0].x, 10.0) && approx(model.points[4].x, 410.0));
         assert!(model.points[4].y > model.points[0].y); // loss moves down-screen
-        assert!(model.points.iter().all(|p| (10.0..=410.0).contains(&p.x) && p.y <= 220.0));
+        assert!(model
+            .points
+            .iter()
+            .all(|p| (10.0..=410.0).contains(&p.x) && p.y <= 220.0));
         assert!(approx(model.points[4].equity, 0.82));
         let model = build(&[0.90, 0.85, 0.82], &[], &[]);
         assert!(model.min_equity < 0.82 && model.max_equity > 1.0);
@@ -288,9 +314,18 @@ mod tests {
     fn fold_separators_sorted_deduped_in_range() {
         let model = build(&[1.0; 100], &[], &[70, 0, 30, 30, 100, 55]);
         assert_eq!(model.fold_separator_xs.len(), 3);
-        assert!(model.fold_separator_xs.windows(2).all(|pair| pair[0] < pair[1]));
-        assert!(approx(model.fold_separator_xs[0], x_for_index(30, 100, rect())));
-        assert!(model.fold_separator_xs.iter().all(|x| (10.0..=410.0).contains(x)));
+        assert!(model
+            .fold_separator_xs
+            .windows(2)
+            .all(|pair| pair[0] < pair[1]));
+        assert!(approx(
+            model.fold_separator_xs[0],
+            x_for_index(30, 100, rect())
+        ));
+        assert!(model
+            .fold_separator_xs
+            .iter()
+            .all(|x| (10.0..=410.0).contains(x)));
     }
 
     #[test]
@@ -307,8 +342,14 @@ mod tests {
         assert!(approx(junk.points[1].x, 410.0));
         let bad = ChartRect::new(f64::NAN, f64::INFINITY, 0.0, -5.0);
         assert!(approx(bad.x, 0.0) && approx(bad.width, 1.0) && approx(bad.height, 1.0));
-        let raw = OosChartConfig { padding_fraction: f64::NAN, ..OosChartConfig::default() };
-        let raw = OosChartConfig { target_ticks: 999, ..raw };
+        let raw = OosChartConfig {
+            padding_fraction: f64::NAN,
+            ..OosChartConfig::default()
+        };
+        let raw = OosChartConfig {
+            target_ticks: 999,
+            ..raw
+        };
         let config = raw.sanitized();
         assert!(approx(config.padding_fraction, 0.08));
         assert_eq!(config.target_ticks, 12);
@@ -337,7 +378,10 @@ mod tests {
         assert!(approx(nice_step(0.03), 0.05) && approx(nice_step(0.0), 0.1));
         let model = build(&[1.0, 0.82], &[], &[]);
         assert!(!model.ticks.is_empty());
-        assert!(model.ticks.windows(2).all(|pair| pair[0].value < pair[1].value));
+        assert!(model
+            .ticks
+            .windows(2)
+            .all(|pair| pair[0].value < pair[1].value));
         assert!(model.ticks.iter().any(|tick| tick.label == "0%"));
         for tick in &model.ticks {
             assert!(tick.value >= model.min_equity && tick.value <= model.max_equity);

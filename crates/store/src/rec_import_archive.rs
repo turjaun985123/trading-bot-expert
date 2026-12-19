@@ -114,7 +114,11 @@ pub fn timestamp_to_ms(value: i64, unit: TimestampUnit) -> Result<MsConversion, 
         TimestampUnit::Micros => (value / 1_000, value % 1_000),
         TimestampUnit::Nanos => (value / 1_000_000, value % 1_000_000),
     };
-    Ok(MsConversion { ms, remainder, unit })
+    Ok(MsConversion {
+        ms,
+        remainder,
+        unit,
+    })
 }
 
 /// Convert a microsecond timestamp to ms, requiring exactness.
@@ -123,7 +127,10 @@ pub fn micros_to_ms_exact(value: i64) -> Result<i64, ArchiveError> {
     if converted.is_exact() {
         Ok(converted.ms)
     } else {
-        Err(ArchiveError::NonExactTimestamp(converted.remainder, TimestampUnit::Micros))
+        Err(ArchiveError::NonExactTimestamp(
+            converted.remainder,
+            TimestampUnit::Micros,
+        ))
     }
 }
 
@@ -189,7 +196,10 @@ pub fn parse_archive_row(line: &str) -> Result<ArchiveCandle, ArchiveError> {
     }
     let open_conv = parse_timestamp("open_time", fields[0])?;
     if !open_conv.is_exact() {
-        return Err(ArchiveError::NonExactTimestamp(open_conv.remainder, open_conv.unit));
+        return Err(ArchiveError::NonExactTimestamp(
+            open_conv.remainder,
+            open_conv.unit,
+        ));
     }
     let open = parse_number("open", fields[1])?;
     let high = parse_number("high", fields[2])?;
@@ -200,7 +210,9 @@ pub fn parse_archive_row(line: &str) -> Result<ArchiveCandle, ArchiveError> {
         return Err(ArchiveError::InvalidCandle("prices must be positive"));
     }
     if high < open.max(close) || low > open.min(close) {
-        return Err(ArchiveError::InvalidCandle("high/low do not bracket open and close"));
+        return Err(ArchiveError::InvalidCandle(
+            "high/low do not bracket open and close",
+        ));
     }
     if volume < 0.0 {
         return Err(ArchiveError::InvalidCandle("volume must not be negative"));
@@ -274,16 +286,31 @@ mod tests {
     #[test]
     fn detects_units_and_normalizes_each() {
         assert_eq!(detect_timestamp_unit(1_788_220_800), TimestampUnit::Seconds);
-        assert_eq!(detect_timestamp_unit(1_788_220_800_000), TimestampUnit::Millis);
-        assert_eq!(detect_timestamp_unit(1_788_220_800_000_000), TimestampUnit::Micros);
-        assert_eq!(detect_timestamp_unit(1_788_220_800_000_000_000), TimestampUnit::Nanos);
+        assert_eq!(
+            detect_timestamp_unit(1_788_220_800_000),
+            TimestampUnit::Millis
+        );
+        assert_eq!(
+            detect_timestamp_unit(1_788_220_800_000_000),
+            TimestampUnit::Micros
+        );
+        assert_eq!(
+            detect_timestamp_unit(1_788_220_800_000_000_000),
+            TimestampUnit::Nanos
+        );
         for value in [1_788_220_800, 1_788_220_800_000, 1_788_220_800_000_000] {
-            assert_eq!(normalize_timestamp_ms(value).expect("norm").ms, 1_788_220_800_000);
+            assert_eq!(
+                normalize_timestamp_ms(value).expect("norm").ms,
+                1_788_220_800_000
+            );
         }
         let nanos = normalize_timestamp_ms(1_788_220_800_000_000_000).expect("ns");
         assert_eq!(nanos.ms, 1_788_220_800_000);
         assert!(timestamp_to_ms(i64::MAX, TimestampUnit::Seconds).is_err());
-        assert_eq!(micros_to_ms_exact(1_788_220_800_000_000), Ok(1_788_220_800_000));
+        assert_eq!(
+            micros_to_ms_exact(1_788_220_800_000_000),
+            Ok(1_788_220_800_000)
+        );
         assert!(is_15m_aligned(1_788_220_800_000) && !is_15m_aligned(1_788_220_800_001));
     }
 
@@ -295,7 +322,10 @@ mod tests {
         ));
         let converted =
             timestamp_to_ms(1_788_220_800_000_500, TimestampUnit::Micros).expect("truncates");
-        assert_eq!((converted.ms, converted.remainder), (1_788_220_800_000, 500));
+        assert_eq!(
+            (converted.ms, converted.remainder),
+            (1_788_220_800_000, 500)
+        );
     }
 
     #[test]
@@ -307,7 +337,10 @@ mod tests {
         assert_eq!(candle.trades, Some(12_345));
         assert_eq!(candle.to_recorded_line(), RECORDED_ROW);
         // Already-recorded rows pass through unchanged, with no extras.
-        assert_eq!(convert_archive_row(RECORDED_ROW).expect("recorded"), RECORDED_ROW);
+        assert_eq!(
+            convert_archive_row(RECORDED_ROW).expect("recorded"),
+            RECORDED_ROW
+        );
         let plain = parse_archive_row(RECORDED_ROW).expect("parses");
         assert_eq!((plain.close_time_ms, plain.trades), (None, None));
     }
@@ -335,9 +368,15 @@ mod tests {
         let text = format!("open_time,open,high,low,close,volume\n{ARCHIVE_ROW}\n\n");
         let expected = format!("{RECORDED_HEADER}\n{RECORDED_ROW}\n");
         assert_eq!(convert_archive_csv(&text).expect("converts"), expected);
-        assert_eq!(convert_archive_csv("open_time,open\n"), Err(ArchiveError::Empty));
+        assert_eq!(
+            convert_archive_csv("open_time,open\n"),
+            Err(ArchiveError::Empty)
+        );
         let bad = format!("{ARCHIVE_ROW}\n1,2,3\n");
-        assert!(matches!(convert_archive_csv(&bad), Err(ArchiveError::Line(2, _))));
+        assert!(matches!(
+            convert_archive_csv(&bad),
+            Err(ArchiveError::Line(2, _))
+        ));
     }
 
     #[test]

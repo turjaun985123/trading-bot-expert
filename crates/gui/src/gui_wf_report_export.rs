@@ -281,11 +281,20 @@ mod tests {
         assert_eq!(ExportFormat::parse(" .CSV "), Some(ExportFormat::Csv));
         assert_eq!(ExportFormat::parse("txt"), Some(ExportFormat::Text));
         assert_eq!(ExportFormat::parse("Plain"), Some(ExportFormat::Text));
-        assert_eq!(ExportFormat::parse("comma-separated"), Some(ExportFormat::Csv));
+        assert_eq!(
+            ExportFormat::parse("comma-separated"),
+            Some(ExportFormat::Csv)
+        );
         assert_eq!(ExportFormat::parse("pdf"), None);
         assert_eq!(ExportFormat::parse(""), None);
-        assert_eq!(ExportFormat::from_file_name("report.csv"), Some(ExportFormat::Csv));
-        assert_eq!(ExportFormat::from_file_name("report.TXT"), Some(ExportFormat::Text));
+        assert_eq!(
+            ExportFormat::from_file_name("report.csv"),
+            Some(ExportFormat::Csv)
+        );
+        assert_eq!(
+            ExportFormat::from_file_name("report.TXT"),
+            Some(ExportFormat::Text)
+        );
         assert_eq!(ExportFormat::from_file_name("report"), None);
         assert_eq!(ExportFormat::from_file_name("report.json"), None);
     }
@@ -318,8 +327,14 @@ mod tests {
         assert_eq!(ExportFormat::ALL.len(), 2);
         assert_eq!(ExportFormat::Text.as_str(), "text");
         assert_eq!(ExportFormat::Csv.as_str(), "csv");
-        assert_ne!(ExportFormat::Text.extension(), ExportFormat::Csv.extension());
-        assert_ne!(ExportFormat::Text.content_type(), ExportFormat::Csv.content_type());
+        assert_ne!(
+            ExportFormat::Text.extension(),
+            ExportFormat::Csv.extension()
+        );
+        assert_ne!(
+            ExportFormat::Text.content_type(),
+            ExportFormat::Csv.content_type()
+        );
         for format in ExportFormat::ALL {
             assert_eq!(ExportFormat::parse(format.as_str()), Some(format));
             assert_eq!(ExportFormat::parse(format.extension()), Some(format));

@@ -180,7 +180,10 @@ pub fn summarize_folds(fold_count: usize, spans: &[TradeSpan]) -> TradeCountSumm
     let per_fold: Vec<FoldTradeStats> = (0..fold_count)
         .map(|fold_index| summarize_fold(fold_index, spans))
         .collect();
-    let out_of_plan = spans.iter().filter(|span| span.fold_index >= fold_count).count();
+    let out_of_plan = spans
+        .iter()
+        .filter(|span| span.fold_index >= fold_count)
+        .count();
     let invalid_spans = out_of_plan + per_fold.iter().map(|f| f.invalid_spans).sum::<usize>();
     let total_trades: usize = per_fold.iter().map(|f| f.trades).sum();
     let total_holding: usize = per_fold.iter().map(|f| f.total_holding_bars).sum();
@@ -235,7 +238,10 @@ mod tests {
 
     fn assert_close(actual: Option<f64>, expected: f64) {
         let value = actual.expect("expected a value");
-        assert!((value - expected).abs() < 1e-9, "expected {expected}, got {value}");
+        assert!(
+            (value - expected).abs() < 1e-9,
+            "expected {expected}, got {value}"
+        );
     }
 
     #[test]
@@ -262,7 +268,12 @@ mod tests {
 
     #[test]
     fn summarize_fold_counts_only_its_own_fold() {
-        let spans = [span(0, 0, 10), span(0, 20, 60), span(0, 70, 60), span(1, 0, 5)];
+        let spans = [
+            span(0, 0, 10),
+            span(0, 20, 60),
+            span(0, 70, 60),
+            span(1, 0, 5),
+        ];
         let fold = summarize_fold(0, &spans);
         assert_eq!(fold.trades, 2);
         assert_eq!(fold.invalid_spans, 1);
@@ -294,7 +305,12 @@ mod tests {
 
     #[test]
     fn trades_per_fold_keeps_empty_folds_as_zero() {
-        let spans = [span(0, 0, 10), span(0, 20, 30), span(2, 0, 5), span(2, 9, 1)];
+        let spans = [
+            span(0, 0, 10),
+            span(0, 20, 30),
+            span(2, 0, 5),
+            span(2, 9, 1),
+        ];
         assert_eq!(trades_per_fold(4, &spans), vec![2, 0, 1, 0]);
         assert_eq!(trades_per_fold(0, &spans), Vec::<usize>::new());
     }
@@ -303,7 +319,12 @@ mod tests {
     fn summarize_folds_pools_trades_and_averages_folds() {
         // Fold 0: three 10-bar trades; fold 1 empty; fold 2: one 40-bar
         // trade. Pooled avg = 70/4 = 17.5; mean fold avg = (10+40)/2.
-        let spans = [span(0, 0, 10), span(0, 20, 30), span(0, 40, 50), span(2, 0, 40)];
+        let spans = [
+            span(0, 0, 10),
+            span(0, 20, 30),
+            span(0, 40, 50),
+            span(2, 0, 40),
+        ];
         let summary = summarize_folds(3, &spans);
         assert_eq!(summary.folds, 3);
         assert_eq!(summary.total_trades, 4);

@@ -326,7 +326,9 @@ mod tests {
         let equity = closer
             .equity_after_close(500.0, OpenLong::new(1.0, 90.0), 100.0)
             .expect("equity computes");
-        let result = closer.close(OpenLong::new(1.0, 90.0), 100.0).expect("closes");
+        let result = closer
+            .close(OpenLong::new(1.0, 90.0), 100.0)
+            .expect("closes");
         assert_close(equity, 500.0 + result.net_proceeds);
         assert!(equity < 600.0);
     }

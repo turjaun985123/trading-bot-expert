@@ -32,12 +32,7 @@ pub struct CostSensitivityRow {
 
 impl CostSensitivityRow {
     /// Creates a row from its measured parts.
-    pub fn new(
-        cost_bps_per_side: f64,
-        oos_return: f64,
-        max_drawdown: f64,
-        trades: usize,
-    ) -> Self {
+    pub fn new(cost_bps_per_side: f64, oos_return: f64, max_drawdown: f64, trades: usize) -> Self {
         Self {
             cost_bps_per_side,
             oos_return,
@@ -108,9 +103,7 @@ pub fn baseline_return(rows: &[CostSensitivityRow]) -> Option<f64> {
 pub fn cost_drag(rows: &[CostSensitivityRow]) -> Option<f64> {
     let sorted = sorted_valid_rows(rows);
     match (sorted.first(), sorted.last()) {
-        (Some(first), Some(last)) if sorted.len() >= 2 => {
-            Some(last.oos_return - first.oos_return)
-        }
+        (Some(first), Some(last)) if sorted.len() >= 2 => Some(last.oos_return - first.oos_return),
         _ => None,
     }
 }

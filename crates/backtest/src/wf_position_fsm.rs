@@ -23,8 +23,13 @@ pub enum Signal {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PositionState {
     Flat,
-    PendingEntry { signal_index: usize },
-    Long { entry_price: f64, entry_index: usize },
+    PendingEntry {
+        signal_index: usize,
+    },
+    Long {
+        entry_price: f64,
+        entry_index: usize,
+    },
     PendingExit {
         entry_price: f64,
         entry_index: usize,
@@ -36,10 +41,19 @@ pub enum PositionState {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum FsmEvent {
     None,
-    Ignored { signal: Signal },
-    EntryRequested { signal_index: usize },
-    Entered { price: f64, index: usize },
-    ExitRequested { signal_index: usize },
+    Ignored {
+        signal: Signal,
+    },
+    EntryRequested {
+        signal_index: usize,
+    },
+    Entered {
+        price: f64,
+        index: usize,
+    },
+    ExitRequested {
+        signal_index: usize,
+    },
     Exited {
         entry_price: f64,
         exit_price: f64,
@@ -48,14 +62,20 @@ pub enum FsmEvent {
         forced: bool,
         gross_return: f64,
     },
-    EntryCancelled { signal_index: usize, index: usize },
+    EntryCancelled {
+        signal_index: usize,
+        index: usize,
+    },
 }
 
 /// Errors returned by invalid FSM inputs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FsmError {
     InvalidPrice,
-    LookAheadFill { signal_index: usize, fill_index: usize },
+    LookAheadFill {
+        signal_index: usize,
+        fill_index: usize,
+    },
 }
 
 fn validate_price(price: f64) -> Result<(), FsmError> {
@@ -135,8 +155,12 @@ impl PositionFsm {
     pub fn on_signal(&mut self, signal: Signal, bar_index: usize) -> FsmEvent {
         match (self.state, signal) {
             (PositionState::Flat, Signal::EnterLong) => {
-                self.state = PositionState::PendingEntry { signal_index: bar_index };
-                FsmEvent::EntryRequested { signal_index: bar_index }
+                self.state = PositionState::PendingEntry {
+                    signal_index: bar_index,
+                };
+                FsmEvent::EntryRequested {
+                    signal_index: bar_index,
+                }
             }
             (
                 PositionState::Long {
@@ -150,7 +174,9 @@ impl PositionFsm {
                     entry_index,
                     signal_index: bar_index,
                 };
-                FsmEvent::ExitRequested { signal_index: bar_index }
+                FsmEvent::ExitRequested {
+                    signal_index: bar_index,
+                }
             }
             (_, Signal::Hold) => FsmEvent::None,
             _ => FsmEvent::Ignored { signal },
@@ -165,7 +191,10 @@ impl PositionFsm {
         };
         validate_price(price)?;
         if bar_index <= signal_index {
-            return Err(FsmError::LookAheadFill { signal_index, fill_index: bar_index });
+            return Err(FsmError::LookAheadFill {
+                signal_index,
+                fill_index: bar_index,
+            });
         }
         match self.state {
             PositionState::PendingEntry { .. } => {
@@ -173,7 +202,10 @@ impl PositionFsm {
                     entry_price: price,
                     entry_index: bar_index,
                 };
-                Ok(FsmEvent::Entered { price, index: bar_index })
+                Ok(FsmEvent::Entered {
+                    price,
+                    index: bar_index,
+                })
             }
             PositionState::PendingExit {
                 entry_price,
@@ -189,7 +221,10 @@ impl PositionFsm {
             PositionState::Flat => Ok(FsmEvent::None),
             PositionState::PendingEntry { signal_index } => {
                 self.state = PositionState::Flat;
-                Ok(FsmEvent::EntryCancelled { signal_index, index: bar_index })
+                Ok(FsmEvent::EntryCancelled {
+                    signal_index,
+                    index: bar_index,
+                })
             }
             PositionState::Long {
                 entry_price,
@@ -251,9 +286,13 @@ mod tests {
 
     fn exited(event: FsmEvent) -> (bool, f64, usize, usize) {
         match event {
-            FsmEvent::Exited { forced, gross_return, entry_index, exit_index, .. } => {
-                (forced, gross_return, entry_index, exit_index)
-            }
+            FsmEvent::Exited {
+                forced,
+                gross_return,
+                entry_index,
+                exit_index,
+                ..
+            } => (forced, gross_return, entry_index, exit_index),
             other => panic!("expected Exited, got {other:?}"),
         }
     }
@@ -264,11 +303,20 @@ mod tests {
         let req = fsm.on_signal(Signal::EnterLong, 10);
         assert_eq!(req, FsmEvent::EntryRequested { signal_index: 10 });
         assert!(fsm.is_pending() && !fsm.is_long());
-        let err = FsmError::LookAheadFill { signal_index: 10, fill_index: 10 };
+        let err = FsmError::LookAheadFill {
+            signal_index: 10,
+            fill_index: 10,
+        };
         assert_eq!(fsm.on_bar_open(100.0, 10), Err(err));
         assert!(fsm.is_pending(), "rejected fill leaves state unchanged");
         let fill = fsm.on_bar_open(101.0, 11).expect("next open fills");
-        assert_eq!(fill, FsmEvent::Entered { price: 101.0, index: 11 });
+        assert_eq!(
+            fill,
+            FsmEvent::Entered {
+                price: 101.0,
+                index: 11
+            }
+        );
         assert!(fsm.is_long());
         assert_eq!(fsm.entry_price(), Some(101.0));
     }
@@ -289,17 +337,25 @@ mod tests {
     #[test]
     fn redundant_signals_ignored_no_pyramiding_no_short() {
         let mut fsm = PositionFsm::new();
-        let exit = FsmEvent::Ignored { signal: Signal::ExitLong };
+        let exit = FsmEvent::Ignored {
+            signal: Signal::ExitLong,
+        };
         assert_eq!(fsm.on_signal(Signal::ExitLong, 0), exit);
         assert!(fsm.is_flat(), "exit while flat opens no short");
         fsm.on_signal(Signal::EnterLong, 1);
-        let enter = FsmEvent::Ignored { signal: Signal::EnterLong };
+        let enter = FsmEvent::Ignored {
+            signal: Signal::EnterLong,
+        };
         assert_eq!(fsm.on_signal(Signal::EnterLong, 2), enter);
         fsm.on_bar_open(50.0, 2).expect("fills after first signal");
         fsm.on_signal(Signal::EnterLong, 3);
         assert_eq!(fsm.entry_price(), Some(50.0), "no pyramiding");
         assert_eq!(fsm.on_signal(Signal::Hold, 4), FsmEvent::None);
-        assert_eq!(fsm.on_bar_open(51.0, 5), Ok(FsmEvent::None), "no pending, no-op");
+        assert_eq!(
+            fsm.on_bar_open(51.0, 5),
+            Ok(FsmEvent::None),
+            "no pending, no-op"
+        );
     }
 
     #[test]
@@ -318,7 +374,10 @@ mod tests {
     fn force_close_cancels_pending_entry_and_forces_pending_exit() {
         let mut fsm = PositionFsm::new();
         fsm.on_signal(Signal::EnterLong, 42);
-        let cancelled = FsmEvent::EntryCancelled { signal_index: 42, index: 42 };
+        let cancelled = FsmEvent::EntryCancelled {
+            signal_index: 42,
+            index: 42,
+        };
         assert_eq!(fsm.force_close(123.0, 42), Ok(cancelled));
         assert!(fsm.is_flat());
         assert_eq!((fsm.completed_trades(), fsm.forced_closes()), (0, 0));

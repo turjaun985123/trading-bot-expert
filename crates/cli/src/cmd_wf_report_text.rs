@@ -192,7 +192,9 @@ pub fn render_wf_report(rows: &[WfFoldRow], config: &WfReportConfig) -> String {
     let summary = summarize(rows);
 
     let mut out = String::new();
-    out.push_str(&format!("{symbol} {timeframe} walk-forward report (recorded data)\n"));
+    out.push_str(&format!(
+        "{symbol} {timeframe} walk-forward report (recorded data)\n"
+    ));
     out.push_str(&format!(
         "Method: train {}d / test {}d / step {}d; MA pair selected on train only; \
          closed-bar signal, next-open fill; long-only.\n",
@@ -245,8 +247,10 @@ pub fn render_wf_report(rows: &[WfFoldRow], config: &WfReportConfig) -> String {
         format_optional_pct(summary.worst_fold_pct),
         format_optional_pct(summary.worst_drawdown_pct),
     ));
-    out.push_str("Limits: recorded history only; no orders placed; \
-                  out-of-sample results do not predict future returns.\n");
+    out.push_str(
+        "Limits: recorded history only; no orders placed; \
+                  out-of-sample results do not predict future returns.\n",
+    );
     out
 }
 
@@ -272,8 +276,14 @@ mod tests {
     #[test]
     fn default_config_matches_step4_gate() {
         let config = WfReportConfig::default();
-        assert_eq!((config.symbol.as_str(), config.timeframe.as_str()), ("BTCUSDT", "15m"));
-        assert_eq!((config.train_days, config.test_days, config.step_days), (30, 7, 7));
+        assert_eq!(
+            (config.symbol.as_str(), config.timeframe.as_str()),
+            ("BTCUSDT", "15m")
+        );
+        assert_eq!(
+            (config.train_days, config.test_days, config.step_days),
+            (30, 7, 7)
+        );
         assert!((config.cost_per_side_bps() - 15.0).abs() < 1e-9);
     }
 
@@ -311,7 +321,10 @@ mod tests {
     fn summary_counts_and_worst_values() {
         let rows = vec![row(0, 9, 21, -2.5, -4.0), row(1, 12, 50, 1.0, -1.0)];
         let summary = summarize(&rows);
-        assert_eq!((summary.folds, summary.positive_folds, summary.total_trades), (2, 1, 8));
+        assert_eq!(
+            (summary.folds, summary.positive_folds, summary.total_trades),
+            (2, 1, 8)
+        );
         let oos = summary.compounded_oos_pct.expect("oos present");
         assert!((oos - (-1.525)).abs() < 1e-9);
         assert!((summary.worst_fold_pct.expect("worst") + 2.5).abs() < 1e-9);

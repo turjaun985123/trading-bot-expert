@@ -94,7 +94,10 @@ impl WfAuditLine {
     /// Checks the invariants every written line must satisfy.
     pub fn validate(&self) -> Result<(), WfAuditError> {
         let bad_id = self.run_id.is_empty()
-            || self.run_id.chars().any(|c| c.is_whitespace() || c.is_control() || "|=".contains(c));
+            || self
+                .run_id
+                .chars()
+                .any(|c| c.is_whitespace() || c.is_control() || "|=".contains(c));
         if bad_id {
             return Err(WfAuditError::BadRunId);
         }
@@ -120,7 +123,9 @@ impl WfAuditLine {
     pub fn format_line(&self) -> Result<String, WfAuditError> {
         self.validate()?;
         let opt_u32 = |v: Option<u32>| v.map_or_else(|| "-".to_string(), |n| n.to_string());
-        let oos = self.oos_return_pct.map_or_else(|| "-".into(), |p| format!("{p:.4}"));
+        let oos = self
+            .oos_return_pct
+            .map_or_else(|| "-".into(), |p| format!("{p:.4}"));
         Ok(format!(
             "v={}|ts={}|run={}|kind={}|fold={}|fast={}|slow={}|fee_bps={:.4}|slip_bps={:.4}|oos_pct={}|trades={}|note={}",
             AUDIT_FORMAT_VERSION,
@@ -146,7 +151,9 @@ impl WfAuditLine {
         }
         let value = |idx: usize, key: &str| -> Result<String, WfAuditError> {
             let field = &fields[idx];
-            let (k, v) = field.split_once('=').ok_or(WfAuditError::Malformed("field without ="))?;
+            let (k, v) = field
+                .split_once('=')
+                .ok_or(WfAuditError::Malformed("field without ="))?;
             if k != key {
                 return Err(WfAuditError::Malformed("unexpected field order"));
             }
@@ -156,29 +163,38 @@ impl WfAuditLine {
             return Err(WfAuditError::Malformed("unsupported version"));
         }
         let parse_i64 = |s: String| {
-            s.parse::<i64>().map_err(|_| WfAuditError::Malformed("bad integer"))
+            s.parse::<i64>()
+                .map_err(|_| WfAuditError::Malformed("bad integer"))
         };
         let parse_opt_u32 = |s: String| -> Result<Option<u32>, WfAuditError> {
             if s == "-" {
                 Ok(None)
             } else {
-                s.parse::<u32>().map(Some).map_err(|_| WfAuditError::Malformed("bad uint"))
+                s.parse::<u32>()
+                    .map(Some)
+                    .map_err(|_| WfAuditError::Malformed("bad uint"))
             }
         };
         let parse_f64 = |s: String| {
-            s.parse::<f64>().map_err(|_| WfAuditError::Malformed("bad float"))
+            s.parse::<f64>()
+                .map_err(|_| WfAuditError::Malformed("bad float"))
         };
         let oos_raw = value(9, "oos_pct")?;
         let line_out = WfAuditLine {
             timestamp_ms: parse_i64(value(1, "ts")?)?,
             run_id: value(2, "run")?,
-            kind: WfAuditKind::parse(&value(3, "kind")?).ok_or(WfAuditError::Malformed("unknown kind"))?,
+            kind: WfAuditKind::parse(&value(3, "kind")?)
+                .ok_or(WfAuditError::Malformed("unknown kind"))?,
             fold: parse_opt_u32(value(4, "fold")?)?,
             fast: parse_opt_u32(value(5, "fast")?)?,
             slow: parse_opt_u32(value(6, "slow")?)?,
             fee_bps: parse_f64(value(7, "fee_bps")?)?,
             slippage_bps: parse_f64(value(8, "slip_bps")?)?,
-            oos_return_pct: if oos_raw == "-" { None } else { Some(parse_f64(oos_raw)?) },
+            oos_return_pct: if oos_raw == "-" {
+                None
+            } else {
+                Some(parse_f64(oos_raw)?)
+            },
             trades: parse_opt_u32(value(10, "trades")?)?,
             note: value(11, "note")?,
         };
@@ -192,7 +208,10 @@ pub fn escape_field(raw: &str) -> String {
     let mut out = String::with_capacity(raw.len());
     for c in raw.chars() {
         match c {
-            '\\' | '|' | '=' => { out.push('\\'); out.push(c); }
+            '\\' | '|' | '=' => {
+                out.push('\\');
+                out.push(c);
+            }
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             _ => out.push(c),

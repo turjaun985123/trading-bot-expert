@@ -114,10 +114,7 @@ fn validate_return(value: f64) -> Result<(), GapError> {
 /// A sign flip (positive in-sample, negative OOS) is always severe,
 /// even if the numeric gap is small, because the selected parameters
 /// changed direction on unseen data.
-pub fn assess_fold(
-    fold: FoldReturns,
-    thresholds: GapThresholds,
-) -> Result<FoldGap, GapError> {
+pub fn assess_fold(fold: FoldReturns, thresholds: GapThresholds) -> Result<FoldGap, GapError> {
     validate_thresholds(thresholds)?;
     validate_return(fold.in_sample_return)?;
     validate_return(fold.oos_return)?;
@@ -176,10 +173,12 @@ pub fn assess_all(
     };
     let max_gap = gaps[gaps.len() - 1];
 
-    let compounded_in_sample =
-        assessed.iter().map(|f| 1.0 + f.in_sample_return).product::<f64>() - 1.0;
-    let compounded_oos =
-        assessed.iter().map(|f| 1.0 + f.oos_return).product::<f64>() - 1.0;
+    let compounded_in_sample = assessed
+        .iter()
+        .map(|f| 1.0 + f.in_sample_return)
+        .product::<f64>()
+        - 1.0;
+    let compounded_oos = assessed.iter().map(|f| 1.0 + f.oos_return).product::<f64>() - 1.0;
 
     let warning_folds = assessed
         .iter()
@@ -255,8 +254,7 @@ mod tests {
 
     #[test]
     fn small_gap_is_no_warning() {
-        let gap = assess_fold(fold(0, 0.04, 0.03), GapThresholds::default())
-            .expect("valid fold");
+        let gap = assess_fold(fold(0, 0.04, 0.03), GapThresholds::default()).expect("valid fold");
         assert!(close(gap.gap, 0.01));
         assert_eq!(gap.warning, GapWarning::None);
         assert!(!gap.sign_flip);
@@ -265,26 +263,23 @@ mod tests {
 
     #[test]
     fn moderate_gap_warns_and_large_gap_is_severe() {
-        let warn = assess_fold(fold(0, 0.20, 0.05), GapThresholds::default())
-            .expect("valid fold");
+        let warn = assess_fold(fold(0, 0.20, 0.05), GapThresholds::default()).expect("valid fold");
         assert_eq!(warn.warning, GapWarning::Warning);
-        let severe = assess_fold(fold(1, 0.40, 0.05), GapThresholds::default())
-            .expect("valid fold");
+        let severe =
+            assess_fold(fold(1, 0.40, 0.05), GapThresholds::default()).expect("valid fold");
         assert_eq!(severe.warning, GapWarning::Severe);
     }
 
     #[test]
     fn sign_flip_is_severe_even_with_small_gap() {
-        let gap = assess_fold(fold(0, 0.01, -0.01), GapThresholds::default())
-            .expect("valid fold");
+        let gap = assess_fold(fold(0, 0.01, -0.01), GapThresholds::default()).expect("valid fold");
         assert!(gap.sign_flip);
         assert_eq!(gap.warning, GapWarning::Severe);
     }
 
     #[test]
     fn negative_in_sample_has_no_retention() {
-        let gap = assess_fold(fold(0, -0.05, -0.02), GapThresholds::default())
-            .expect("valid fold");
+        let gap = assess_fold(fold(0, -0.05, -0.02), GapThresholds::default()).expect("valid fold");
         assert_eq!(gap.retention, None);
         assert!(close(gap.gap, -0.03));
         assert_eq!(gap.warning, GapWarning::None);
@@ -334,7 +329,10 @@ mod tests {
             warn_gap: 0.30,
             severe_gap: 0.10,
         };
-        assert_eq!(assess_fold(fold(0, 0.0, 0.0), bad), Err(GapError::InvalidThresholds));
+        assert_eq!(
+            assess_fold(fold(0, 0.0, 0.0), bad),
+            Err(GapError::InvalidThresholds)
+        );
     }
 
     #[test]

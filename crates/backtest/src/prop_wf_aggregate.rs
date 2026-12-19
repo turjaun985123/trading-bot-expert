@@ -136,7 +136,11 @@ impl XorShift64 {
     /// Creates a generator from `seed` (zero is remapped to a fixed value).
     pub fn new(seed: u64) -> Self {
         Self {
-            state: if seed == 0 { 0x9E37_79B9_7F4A_7C15 } else { seed },
+            state: if seed == 0 {
+                0x9E37_79B9_7F4A_7C15
+            } else {
+                seed
+            },
         }
     }
 
@@ -262,8 +266,7 @@ mod tests {
             let stats = aggregate(&folds).expect("generated folds are valid");
             assert_eq!(stats.folds, folds.len(), "case {case}");
             assert!(
-                stats.min_return <= stats.median_return
-                    && stats.median_return <= stats.max_return,
+                stats.min_return <= stats.median_return && stats.median_return <= stats.max_return,
                 "case {case}: {folds:?} -> {stats:?}"
             );
             assert!(stats.is_consistent(), "case {case}: {stats:?}");

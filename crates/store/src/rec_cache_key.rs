@@ -143,7 +143,6 @@ impl CacheKey {
     }
 }
 
-
 fn is_safe_token(value: &str) -> bool {
     !value.is_empty()
         && value
@@ -278,7 +277,10 @@ mod tests {
         p.dataset_hash = HASH.to_ascii_uppercase();
         p.symbol = "btcusdt".to_string();
         p.interval = "15M".to_string();
-        assert_eq!(p.cache_key().expect("valid"), params().cache_key().expect("valid"));
+        assert_eq!(
+            p.cache_key().expect("valid"),
+            params().cache_key().expect("valid")
+        );
     }
 
     #[test]

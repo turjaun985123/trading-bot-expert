@@ -49,13 +49,21 @@ pub enum RecordedCsvError {
     /// A data row did not have exactly [`RECORDED_CSV_FIELD_COUNT`] fields.
     WrongFieldCount { line: usize, found: usize },
     /// A field could not be parsed as its numeric type.
-    InvalidNumber { line: usize, field: &'static str, value: String },
+    InvalidNumber {
+        line: usize,
+        field: &'static str,
+        value: String,
+    },
     /// A price or volume field parsed but was NaN or infinite.
     NonFinite { line: usize, field: &'static str },
     /// A candle failed OHLC/volume sanity validation.
     InvalidCandle { line: usize, reason: &'static str },
     /// Timestamps must strictly increase; this row did not.
-    NonMonotonicTime { line: usize, previous_ms: i64, current_ms: i64 },
+    NonMonotonicTime {
+        line: usize,
+        previous_ms: i64,
+        current_ms: i64,
+    },
 }
 
 impl fmt::Display for RecordedCsvError {
@@ -79,7 +87,11 @@ impl fmt::Display for RecordedCsvError {
             RecordedCsvError::InvalidCandle { line, reason } => {
                 write!(f, "line {line}: invalid candle: {reason}")
             }
-            RecordedCsvError::NonMonotonicTime { line, previous_ms, current_ms } => write!(
+            RecordedCsvError::NonMonotonicTime {
+                line,
+                previous_ms,
+                current_ms,
+            } => write!(
                 f,
                 "line {line}: open_time_ms {current_ms} does not increase \
                  after previous {previous_ms}"
@@ -160,7 +172,9 @@ pub fn parse_recorded_row(line_no: usize, line: &str) -> Result<RecordedCandle, 
     let open_time_ms = fields[0].parse::<i64>().map_err(|_| invalid_number(0))?;
     let mut numbers = [0.0_f64; 5];
     for (slot, index) in (1..RECORDED_CSV_FIELD_COUNT).enumerate() {
-        let value = fields[index].parse::<f64>().map_err(|_| invalid_number(index))?;
+        let value = fields[index]
+            .parse::<f64>()
+            .map_err(|_| invalid_number(index))?;
         if !value.is_finite() {
             return Err(RecordedCsvError::NonFinite {
                 line: line_no,
@@ -199,14 +213,20 @@ pub fn validate_candle(line_no: usize, candle: &RecordedCandle) -> Result<(), Re
         ("close", candle.close),
     ] {
         if !price.is_finite() {
-            return Err(RecordedCsvError::NonFinite { line: line_no, field: name });
+            return Err(RecordedCsvError::NonFinite {
+                line: line_no,
+                field: name,
+            });
         }
         if price <= 0.0 {
             return Err(invalid("price is not positive"));
         }
     }
     if !candle.volume.is_finite() {
-        return Err(RecordedCsvError::NonFinite { line: line_no, field: "volume" });
+        return Err(RecordedCsvError::NonFinite {
+            line: line_no,
+            field: "volume",
+        });
     }
     if candle.volume < 0.0 {
         return Err(invalid("volume is negative"));
@@ -230,7 +250,10 @@ pub fn close_series(candles: &[RecordedCandle]) -> Vec<f64> {
 
 /// Trims header field whitespace for comparison with the canonical.
 fn normalize_header(line: &str) -> String {
-    line.split(',').map(str::trim).collect::<Vec<&str>>().join(",")
+    line.split(',')
+        .map(str::trim)
+        .collect::<Vec<&str>>()
+        .join(",")
 }
 
 #[cfg(test)]
@@ -243,7 +266,10 @@ mod tests {
         1756686600000,108750.5,108800.0,108000.0,108100.25,0.0\n";
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -291,24 +317,34 @@ mod tests {
     fn rejects_non_numeric_and_non_finite_fields() {
         assert!(matches!(
             parse_recorded_row(7, "1000,ten,11,9,10,1"),
-            Err(RecordedCsvError::InvalidNumber { line: 7, field: "open", .. })
+            Err(RecordedCsvError::InvalidNumber {
+                line: 7,
+                field: "open",
+                ..
+            })
         ));
         assert_eq!(
             parse_recorded_row(1, "1000,10,inf,9,10,1"),
-            Err(RecordedCsvError::NonFinite { line: 1, field: "high" })
+            Err(RecordedCsvError::NonFinite {
+                line: 1,
+                field: "high"
+            })
         );
     }
 
     #[test]
     fn rejects_impossible_ohlc_and_negative_volume() {
         for row in [
-            "1000,10,10.5,9,11,1", // high below close
+            "1000,10,10.5,9,11,1",    // high below close
             "1000,10,11,10.5,10.8,1", // low above open
-            "1000,10,11,9,10,-1",  // negative volume
-            "1000,0,11,9,10,1",    // non-positive price
+            "1000,10,11,9,10,-1",     // negative volume
+            "1000,0,11,9,10,1",       // non-positive price
         ] {
             assert!(
-                matches!(parse_recorded_row(1, row), Err(RecordedCsvError::InvalidCandle { .. })),
+                matches!(
+                    parse_recorded_row(1, row),
+                    Err(RecordedCsvError::InvalidCandle { .. })
+                ),
                 "row should be rejected: {row}"
             );
         }

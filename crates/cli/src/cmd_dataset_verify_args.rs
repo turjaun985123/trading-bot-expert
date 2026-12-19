@@ -132,7 +132,11 @@ impl fmt::Display for DatasetVerifyArgs {
         let sha256 = self.sha256.as_deref().unwrap_or("none");
         write!(f, "path={} manifest={manifest} ", self.path)?;
         write!(f, "expected_candles={} ", self.expected_candles)?;
-        write!(f, "spacing_ms={} sha256={sha256} strict={}", self.spacing_ms, self.strict)
+        write!(
+            f,
+            "spacing_ms={} sha256={sha256} strict={}",
+            self.spacing_ms, self.strict
+        )
     }
 }
 /// Errors from parsing dataset verify arguments.
@@ -145,8 +149,15 @@ pub enum DatasetVerifyArgsError {
     ConflictingFlags(String),
     UnexpectedPositional(String),
     InvalidPath(String),
-    InvalidNumber { name: &'static str, value: String },
-    OutOfRange { name: &'static str, value: u64, max: u64 },
+    InvalidNumber {
+        name: &'static str,
+        value: String,
+    },
+    OutOfRange {
+        name: &'static str,
+        value: u64,
+        max: u64,
+    },
     InvalidSha256(String),
 }
 impl fmt::Display for DatasetVerifyArgsError {
@@ -189,10 +200,18 @@ pub fn split_flag_token(token: String) -> (String, Option<String>) {
             Some((name, value)) => (name.to_owned(), Some(value.to_owned())),
             None => (token, None),
         }
-    } else if token.len() > 2 && token.as_bytes().get(1).is_some_and(|b| b.is_ascii_alphabetic()) {
+    } else if token.len() > 2
+        && token
+            .as_bytes()
+            .get(1)
+            .is_some_and(|b| b.is_ascii_alphabetic())
+    {
         // '-' plus an ASCII letter means byte index 2 is a char boundary.
         let (name, value) = token.split_at(2);
-        (name.to_owned(), Some(value.strip_prefix('=').unwrap_or(value).to_owned()))
+        (
+            name.to_owned(),
+            Some(value.strip_prefix('=').unwrap_or(value).to_owned()),
+        )
     } else {
         (token, None)
     }
@@ -217,7 +236,10 @@ pub fn parse_bounded(
     max: u64,
 ) -> Result<u64, DatasetVerifyArgsError> {
     let trimmed = raw.trim();
-    let invalid = || DatasetVerifyArgsError::InvalidNumber { name, value: trimmed.to_owned() };
+    let invalid = || DatasetVerifyArgsError::InvalidNumber {
+        name,
+        value: trimmed.to_owned(),
+    };
     if trimmed.is_empty() || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
         return Err(invalid());
     }
@@ -247,7 +269,10 @@ mod tests {
         assert_eq!((args.expected_candles, args.spacing_ms), (8736, 900_000));
         assert_eq!(args.sha256, None);
         assert!(!args.strict && !args.help);
-        assert_eq!((args.expected_candles - 1) * args.spacing_ms, 8735 * 900_000);
+        assert_eq!(
+            (args.expected_candles - 1) * args.spacing_ms,
+            8735 * 900_000
+        );
         let help = DatasetVerifyArgs::parse_slice(&["--help"]).expect("help parses");
         assert!(help.help && USAGE.contains("--expected-candles"));
         assert_eq!(
@@ -259,9 +284,17 @@ mod tests {
     fn full_long_flags_parse_and_lowercase_sha256() {
         let digest = "D0DD4A9C2D6AEA780F46FA0901F757AEB9678FAA7C20485BA0C973D5C339A6FF";
         let args = DatasetVerifyArgs::parse_slice(&[
-            "--path", "data/custom.csv", "--manifest", "data/custom.md",
-            "--expected-candles", "100", "--spacing-ms", "60000",
-            "--sha256", digest, "--strict",
+            "--path",
+            "data/custom.csv",
+            "--manifest",
+            "data/custom.md",
+            "--expected-candles",
+            "100",
+            "--spacing-ms",
+            "60000",
+            "--sha256",
+            digest,
+            "--strict",
         ])
         .expect("long flags parse");
         assert_eq!(args.path, "data/custom.csv");
@@ -275,14 +308,23 @@ mod tests {
     #[test]
     fn equals_short_alias_positional_and_terminator_forms_parse() {
         let args = DatasetVerifyArgs::parse_slice(&[
-            "data/other.csv", "--rows=42", "--spacing=300000", "--no-manifest",
+            "data/other.csv",
+            "--rows=42",
+            "--spacing=300000",
+            "--no-manifest",
         ])
         .expect("positional and alias forms parse");
-        assert_eq!((args.path.as_str(), args.expected_candles), ("data/other.csv", 42));
+        assert_eq!(
+            (args.path.as_str(), args.expected_candles),
+            ("data/other.csv", 42)
+        );
         assert_eq!(args.manifest, None);
         let short = DatasetVerifyArgs::parse_slice(&["-pdata/x.csv", "-n=7", "-m", "M.md"])
             .expect("short forms parse");
-        assert_eq!((short.path.as_str(), short.expected_candles), ("data/x.csv", 7));
+        assert_eq!(
+            (short.path.as_str(), short.expected_candles),
+            ("data/x.csv", 7)
+        );
         assert_eq!(short.manifest.as_deref(), Some("M.md"));
         let after = DatasetVerifyArgs::parse_slice(&["--", "-odd.csv"]).expect("terminator");
         assert_eq!(after.path, "-odd.csv");

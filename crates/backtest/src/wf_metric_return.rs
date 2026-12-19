@@ -28,7 +28,10 @@ impl EquityPoint {
     /// Creates a point as recorded; validity is checked by the metric
     /// functions, not here.
     pub fn new(timestamp_ms: i64, equity: f64) -> Self {
-        Self { timestamp_ms, equity }
+        Self {
+            timestamp_ms,
+            equity,
+        }
     }
 }
 
@@ -73,7 +76,10 @@ pub fn total_return(equity: &[f64]) -> Option<f64> {
 /// strictly increasing; a duplicate or out-of-order timestamp means
 /// the curve was assembled incorrectly and yields `None`.
 pub fn total_return_points(points: &[EquityPoint]) -> Option<f64> {
-    if points.windows(2).any(|pair| pair[1].timestamp_ms <= pair[0].timestamp_ms) {
+    if points
+        .windows(2)
+        .any(|pair| pair[1].timestamp_ms <= pair[0].timestamp_ms)
+    {
         return None;
     }
     match (points.first(), points.last()) {
@@ -121,7 +127,10 @@ pub fn bar_returns(equity: &[f64]) -> Option<Vec<f64>> {
     if equity.len() < 2 {
         return None;
     }
-    equity.windows(2).map(|pair| simple_return(pair[0], pair[1])).collect()
+    equity
+        .windows(2)
+        .map(|pair| simple_return(pair[0], pair[1]))
+        .collect()
 }
 
 /// Geometric excess over a benchmark: `(1+strategy)/(1+benchmark) - 1`.
@@ -174,7 +183,10 @@ pub struct FoldReturnSummary {
 /// folds or any fold is invalid, so the summary always covers the
 /// complete fold set it claims to.
 pub fn summarize_folds(folds: &[&[f64]]) -> Option<FoldReturnSummary> {
-    let per_fold: Vec<f64> = folds.iter().map(|curve| fold_return(curve)).collect::<Option<_>>()?;
+    let per_fold: Vec<f64> = folds
+        .iter()
+        .map(|curve| fold_return(curve))
+        .collect::<Option<_>>()?;
     let compounded = compounded_return(&per_fold)?;
     let fold_count = per_fold.len();
     let mean_fold_return = per_fold.iter().sum::<f64>() / fold_count as f64;
@@ -238,9 +250,15 @@ mod tests {
             EquityPoint::new(3_000, 99.75),
         ];
         close(total_return_points(&good).unwrap(), -0.0025);
-        let dup = [EquityPoint::new(1_000, 100.0), EquityPoint::new(1_000, 101.0)];
+        let dup = [
+            EquityPoint::new(1_000, 100.0),
+            EquityPoint::new(1_000, 101.0),
+        ];
         assert_eq!(total_return_points(&dup), None);
-        let rev = [EquityPoint::new(2_000, 100.0), EquityPoint::new(1_000, 101.0)];
+        let rev = [
+            EquityPoint::new(2_000, 100.0),
+            EquityPoint::new(1_000, 101.0),
+        ];
         assert_eq!(total_return_points(&rev), None);
         assert_eq!(total_return_points(&[]), None);
     }
@@ -304,7 +322,12 @@ mod tests {
 
     #[test]
     fn summarize_folds_reports_full_picture() {
-        let folds: [&[f64]; 4] = [&[100.0, 110.0], &[110.0, 99.0], &[99.0, 99.0], &[99.0, 118.8]];
+        let folds: [&[f64]; 4] = [
+            &[100.0, 110.0],
+            &[110.0, 99.0],
+            &[99.0, 99.0],
+            &[99.0, 118.8],
+        ];
         let s = summarize_folds(&folds).unwrap();
         assert_eq!(s.fold_count, 4);
         close(s.per_fold[3], 0.20);
@@ -314,7 +337,10 @@ mod tests {
         assert_eq!(s.best_fold_index, 3);
         assert_eq!(s.worst_fold_index, 1);
         close(s.worst_fold_return, -0.10);
-        assert_eq!((s.positive_folds, s.negative_folds, s.flat_folds), (2, 1, 1));
+        assert_eq!(
+            (s.positive_folds, s.negative_folds, s.flat_folds),
+            (2, 1, 1)
+        );
         assert_eq!(summarize_folds(&[]), None);
         let bad: [&[f64]; 1] = [&[0.0, 100.0]];
         assert_eq!(summarize_folds(&bad), None);

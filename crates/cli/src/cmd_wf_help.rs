@@ -101,9 +101,9 @@ impl WfCommand {
         if needle.is_empty() {
             return None;
         }
-        Self::ALL.into_iter().find(|cmd| {
-            cmd.name() == needle || cmd.aliases().iter().any(|a| *a == needle)
-        })
+        Self::ALL
+            .into_iter()
+            .find(|cmd| cmd.name() == needle || cmd.aliases().iter().any(|a| *a == needle))
     }
 }
 
@@ -246,10 +246,16 @@ mod tests {
 
     #[test]
     fn lookup_accepts_names_aliases_and_case() {
-        assert_eq!(WfCommand::from_name("walk-forward"), Some(WfCommand::WalkForward));
+        assert_eq!(
+            WfCommand::from_name("walk-forward"),
+            Some(WfCommand::WalkForward)
+        );
         assert_eq!(WfCommand::from_name(" WF "), Some(WfCommand::WalkForward));
         assert_eq!(WfCommand::from_name("Data"), Some(WfCommand::Dataset));
-        assert_eq!(WfCommand::from_name("cost-sensitivity"), Some(WfCommand::Sensitivity));
+        assert_eq!(
+            WfCommand::from_name("cost-sensitivity"),
+            Some(WfCommand::Sensitivity)
+        );
     }
 
     #[test]

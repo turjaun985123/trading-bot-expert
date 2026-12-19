@@ -68,7 +68,11 @@ pub struct WfSharpe {
 /// or negative equity makes the ratio meaningless), or when a
 /// computed return is non-finite.
 pub fn equity_to_per_bar_returns(equity: &[f64]) -> Vec<f64> {
-    if equity.len() < 2 || equity.iter().any(|value| !value.is_finite() || *value <= 0.0) {
+    if equity.len() < 2
+        || equity
+            .iter()
+            .any(|value| !value.is_finite() || *value <= 0.0)
+    {
         return Vec::new();
     }
     let returns: Vec<f64> = equity

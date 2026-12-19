@@ -211,10 +211,8 @@ pub fn fraction_at_or_above(values: &[f64], threshold_bps: f64) -> Option<f64> {
 /// finite, `assumed_bps >= 0`, and `proxy_bps > 0`.
 #[must_use]
 pub fn coverage_ratio(assumed_bps: f64, proxy_bps: f64) -> Option<f64> {
-    let invalid = !assumed_bps.is_finite()
-        || !proxy_bps.is_finite()
-        || assumed_bps < 0.0
-        || proxy_bps <= 0.0;
+    let invalid =
+        !assumed_bps.is_finite() || !proxy_bps.is_finite() || assumed_bps < 0.0 || proxy_bps <= 0.0;
     if invalid {
         return None;
     }
@@ -324,8 +322,16 @@ mod tests {
         // 5% of the 300 bps median range.
         assert_close(stats.default_slippage_proxy_bps(), 15.0);
         // Clamped at both ends.
-        assert_close(stats.suggested_slippage_bps(0.5, 1.0, 20.0).expect("valid"), 20.0);
-        assert_close(stats.suggested_slippage_bps(0.001, 1.0, 20.0).expect("valid"), 1.0);
+        assert_close(
+            stats.suggested_slippage_bps(0.5, 1.0, 20.0).expect("valid"),
+            20.0,
+        );
+        assert_close(
+            stats
+                .suggested_slippage_bps(0.001, 1.0, 20.0)
+                .expect("valid"),
+            1.0,
+        );
         // Invalid parameters are refused, not silently repaired.
         assert_eq!(stats.suggested_slippage_bps(0.0, 1.0, 20.0), None);
         assert_eq!(stats.suggested_slippage_bps(1.5, 1.0, 20.0), None);

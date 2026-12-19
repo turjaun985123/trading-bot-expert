@@ -70,7 +70,11 @@ impl MarkedPosition {
         if quantity > 0.0 && (!entry_price.is_finite() || entry_price <= 0.0) {
             return Err(EquityMarkError::InvalidEntryPrice);
         }
-        Ok(Self { cash, quantity, entry_price })
+        Ok(Self {
+            cash,
+            quantity,
+            entry_price,
+        })
     }
 
     /// A flat position holding only cash.
@@ -248,7 +252,10 @@ mod tests {
         let position = MarkedPosition::flat(1_000.0).expect("valid flat position");
         assert!(position.is_flat());
         assert_close(position.equity(50_000.0).expect("valid mark"), 1_000.0);
-        assert_close(position.liquidation_value(50_000.0, 15.0).expect("valid"), 1_000.0);
+        assert_close(
+            position.liquidation_value(50_000.0, 15.0).expect("valid"),
+            1_000.0,
+        );
         assert_close(position.unrealized_pnl(50_000.0).expect("valid"), 0.0);
         assert_close(position.exposure_fraction(50_000.0).expect("valid"), 0.0);
     }
@@ -273,21 +280,45 @@ mod tests {
     fn liquidation_value_deducts_exit_cost_from_proceeds_only() {
         let position = MarkedPosition::new(400.0, 0.01, 60_000.0).expect("valid position");
         // 15 bps on 600 of proceeds is 0.9; cash is untouched.
-        assert_close(position.liquidation_value(60_000.0, 15.0).expect("valid"), 999.1);
-        assert_close(position.liquidation_value(60_000.0, 0.0).expect("valid"), 1_000.0);
+        assert_close(
+            position.liquidation_value(60_000.0, 15.0).expect("valid"),
+            999.1,
+        );
+        assert_close(
+            position.liquidation_value(60_000.0, 0.0).expect("valid"),
+            1_000.0,
+        );
         // Sensitivity endpoint: 20 bps costs 1.2 on the same proceeds.
-        assert_close(position.liquidation_value(60_000.0, 20.0).expect("valid"), 998.8);
+        assert_close(
+            position.liquidation_value(60_000.0, 20.0).expect("valid"),
+            998.8,
+        );
     }
 
     #[test]
     fn invalid_inputs_are_rejected_not_panicked() {
-        assert_eq!(MarkedPosition::new(-1.0, 0.0, 0.0), Err(EquityMarkError::InvalidCash));
-        assert_eq!(MarkedPosition::new(0.0, -0.5, 100.0), Err(EquityMarkError::InvalidQuantity));
-        assert_eq!(MarkedPosition::new(0.0, 1.0, 0.0), Err(EquityMarkError::InvalidEntryPrice));
-        assert_eq!(MarkedPosition::new(f64::NAN, 0.0, 0.0), Err(EquityMarkError::InvalidCash));
+        assert_eq!(
+            MarkedPosition::new(-1.0, 0.0, 0.0),
+            Err(EquityMarkError::InvalidCash)
+        );
+        assert_eq!(
+            MarkedPosition::new(0.0, -0.5, 100.0),
+            Err(EquityMarkError::InvalidQuantity)
+        );
+        assert_eq!(
+            MarkedPosition::new(0.0, 1.0, 0.0),
+            Err(EquityMarkError::InvalidEntryPrice)
+        );
+        assert_eq!(
+            MarkedPosition::new(f64::NAN, 0.0, 0.0),
+            Err(EquityMarkError::InvalidCash)
+        );
         let position = MarkedPosition::new(400.0, 0.01, 60_000.0).expect("valid position");
         assert_eq!(position.equity(0.0), Err(EquityMarkError::InvalidMarkPrice));
-        assert_eq!(position.equity(f64::INFINITY), Err(EquityMarkError::InvalidMarkPrice));
+        assert_eq!(
+            position.equity(f64::INFINITY),
+            Err(EquityMarkError::InvalidMarkPrice)
+        );
         assert_eq!(
             position.liquidation_value(60_000.0, 10_000.0),
             Err(EquityMarkError::InvalidExitCostBps)
@@ -312,12 +343,23 @@ mod tests {
         assert_eq!(points[2].timestamp_ms, 1_800_000);
         let flat = MarkedPosition::flat(1_000.0).expect("valid flat position");
         let dup = [(1_000, 100.0), (1_000, 101.0)];
-        assert_eq!(mark_series(&flat, &dup, 15.0), Err(EquityMarkError::MarksOutOfOrder));
+        assert_eq!(
+            mark_series(&flat, &dup, 15.0),
+            Err(EquityMarkError::MarksOutOfOrder)
+        );
         let backwards = [(2_000, 100.0), (1_000, 101.0)];
-        assert_eq!(mark_series(&flat, &backwards, 15.0), Err(EquityMarkError::MarksOutOfOrder));
+        assert_eq!(
+            mark_series(&flat, &backwards, 15.0),
+            Err(EquityMarkError::MarksOutOfOrder)
+        );
         let bad = [(0, -100.0)];
-        assert_eq!(mark_series(&flat, &bad, 15.0), Err(EquityMarkError::InvalidMarkPrice));
-        assert!(mark_series(&flat, &[], 15.0).expect("empty is valid").is_empty());
+        assert_eq!(
+            mark_series(&flat, &bad, 15.0),
+            Err(EquityMarkError::InvalidMarkPrice)
+        );
+        assert!(mark_series(&flat, &[], 15.0)
+            .expect("empty is valid")
+            .is_empty());
     }
 
     #[test]

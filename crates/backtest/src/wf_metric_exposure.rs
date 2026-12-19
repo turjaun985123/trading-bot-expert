@@ -227,10 +227,16 @@ pub fn summarize_folds(folds: &[&[bool]]) -> FoldExposureSummary {
         if let Some(fraction) = summary.exposure_fraction() {
             result.folds_with_bars += 1;
             fraction_sum += fraction;
-            result.min_fold_fraction =
-                Some(result.min_fold_fraction.map_or(fraction, |m| m.min(fraction)));
-            result.max_fold_fraction =
-                Some(result.max_fold_fraction.map_or(fraction, |m| m.max(fraction)));
+            result.min_fold_fraction = Some(
+                result
+                    .min_fold_fraction
+                    .map_or(fraction, |m| m.min(fraction)),
+            );
+            result.max_fold_fraction = Some(
+                result
+                    .max_fold_fraction
+                    .map_or(fraction, |m| m.max(fraction)),
+            );
         }
     }
     if result.total_bars > 0 {

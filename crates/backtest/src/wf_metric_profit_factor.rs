@@ -170,8 +170,7 @@ pub fn pool_reports(reports: &[ProfitFactorReport]) -> ProfitFactorReport {
         pooled.invalid_count += report.invalid_count;
     }
     pooled.net_pnl = pooled.gross_profit - pooled.gross_loss;
-    pooled.profit_factor =
-        profit_factor_from_totals(pooled.gross_profit, pooled.gross_loss);
+    pooled.profit_factor = profit_factor_from_totals(pooled.gross_profit, pooled.gross_loss);
     pooled
 }
 

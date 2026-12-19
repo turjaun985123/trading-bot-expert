@@ -149,8 +149,7 @@ pub fn merge_with_report(
 ) -> (Vec<Candle>, MergeReport) {
     let left_times: BTreeSet<i64> = left.iter().map(|candle| candle.open_time).collect();
     let right_times: BTreeSet<i64> = right.iter().map(|candle| candle.open_time).collect();
-    let overlapping_open_times: Vec<i64> =
-        left_times.intersection(&right_times).copied().collect();
+    let overlapping_open_times: Vec<i64> = left_times.intersection(&right_times).copied().collect();
 
     let mut by_open_time: BTreeMap<i64, Candle> = BTreeMap::new();
     for candle in left.iter().chain(right.iter()) {
@@ -168,7 +167,9 @@ pub fn merge_with_report(
         right_len: right.len(),
         output_len: output.len(),
         duplicates_removed: (left.len() + right.len()).saturating_sub(output.len()),
-        left_only: left_times.len().saturating_sub(overlapping_open_times.len()),
+        left_only: left_times
+            .len()
+            .saturating_sub(overlapping_open_times.len()),
         right_only: right_times
             .len()
             .saturating_sub(overlapping_open_times.len()),
@@ -280,8 +281,16 @@ mod tests {
 
     #[test]
     fn report_counts_overlap_and_removed_duplicates() {
-        let left = [candle(1_000, 10.0), candle(2_000, 20.0), candle(3_000, 30.0)];
-        let right = [candle(2_000, 25.0), candle(3_000, 35.0), candle(4_000, 40.0)];
+        let left = [
+            candle(1_000, 10.0),
+            candle(2_000, 20.0),
+            candle(3_000, 30.0),
+        ];
+        let right = [
+            candle(2_000, 25.0),
+            candle(3_000, 35.0),
+            candle(4_000, 40.0),
+        ];
         let (merged, report) = merge_with_report(&left, &right, MergePolicy::PreferRight);
         assert_eq!(merged.len(), 4);
         assert_eq!(report.policy, MergePolicy::PreferRight);

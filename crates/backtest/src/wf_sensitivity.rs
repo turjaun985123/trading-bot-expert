@@ -77,12 +77,18 @@ pub struct SensitivityRow {
 pub enum SensitivityError {
     EmptyFolds,
     EmptyLevels,
-    OutOfOrderFold { fold_index: usize },
-    InvalidFoldReturn { fold_index: usize },
+    OutOfOrderFold {
+        fold_index: usize,
+    },
+    InvalidFoldReturn {
+        fold_index: usize,
+    },
     /// Cost not finite, negative, or `>= 10_000` bps (100%/side).
     InvalidCostBps,
     DuplicateLevel,
-    Overflow { fold_index: usize },
+    Overflow {
+        fold_index: usize,
+    },
 }
 
 fn charged_sides_as_i32(sides: u32) -> i32 {
@@ -165,7 +171,10 @@ pub fn row_for_cost(
         total_cost_bps_per_side,
         positive_folds: fold_returns.iter().filter(|r| **r > 0.0).count(),
         worst_fold_return: fold_returns.iter().copied().fold(f64::INFINITY, f64::min),
-        best_fold_return: fold_returns.iter().copied().fold(f64::NEG_INFINITY, f64::max),
+        best_fold_return: fold_returns
+            .iter()
+            .copied()
+            .fold(f64::NEG_INFINITY, f64::max),
         total_charged_sides: folds.iter().map(|f| u64::from(f.charged_sides)).sum(),
         compounded_return: final_equity_factor - 1.0,
         final_equity_factor,
@@ -189,7 +198,10 @@ pub fn sensitivity_rows_for_levels(
             return Err(SensitivityError::DuplicateLevel);
         }
     }
-    levels_bps.iter().map(|level| row_for_cost(folds, *level)).collect()
+    levels_bps
+        .iter()
+        .map(|level| row_for_cost(folds, *level))
+        .collect()
 }
 
 /// Sensitivity rows at the default 0/5/10/15/20 bps per side.
@@ -246,7 +258,10 @@ mod tests {
     #[test]
     fn default_levels_are_zero_to_twenty_in_fives() {
         let expected = [0.0, 5.0, 10.0, 15.0, 20.0];
-        assert!(DEFAULT_COST_LEVELS_BPS.iter().zip(expected).all(|(a, b)| close(*a, b)));
+        assert!(DEFAULT_COST_LEVELS_BPS
+            .iter()
+            .zip(expected)
+            .all(|(a, b)| close(*a, b)));
         let rows = sensitivity_rows(&folds()).expect("valid folds");
         assert_eq!(rows.len(), 5);
         for (row, level) in rows.iter().zip(DEFAULT_COST_LEVELS_BPS) {
@@ -287,7 +302,10 @@ mod tests {
         let net = recompute_fold_return(&fold, 15.0).expect("valid");
         assert!(close(net, 1.10 * (1.0_f64 - 0.0015).powi(4) - 1.0));
         let flat = FoldCostInput::new(1, -0.03, 0);
-        assert!(close(recompute_fold_return(&flat, 20.0).expect("valid"), -0.03));
+        assert!(close(
+            recompute_fold_return(&flat, 20.0).expect("valid"),
+            -0.03
+        ));
     }
 
     #[test]
@@ -310,23 +328,35 @@ mod tests {
         assert!(rows.iter().all(|row| row.positive_folds == 0));
         let drag = cost_drag_vs_zero(&rows, &rows[3]).expect("zero row present");
         assert!(drag < 0.0);
-        assert!(close(cost_drag_vs_zero(&rows, &rows[0]).expect("zero"), 0.0));
+        assert!(close(
+            cost_drag_vs_zero(&rows, &rows[0]).expect("zero"),
+            0.0
+        ));
         assert_eq!(cost_drag_vs_zero(&rows[1..], &rows[1]), None);
     }
 
     #[test]
     fn invalid_inputs_are_rejected() {
         assert_eq!(sensitivity_rows(&[]), Err(SensitivityError::EmptyFolds));
-        assert_eq!(sensitivity_rows_for_levels(&folds(), &[]), Err(SensitivityError::EmptyLevels));
+        assert_eq!(
+            sensitivity_rows_for_levels(&folds(), &[]),
+            Err(SensitivityError::EmptyLevels)
+        );
         assert_eq!(
             sensitivity_rows_for_levels(&folds(), &[5.0, 5.0]),
             Err(SensitivityError::DuplicateLevel)
         );
         for bad_bps in [-1.0, 10_000.0, f64::NAN, f64::INFINITY] {
-            assert_eq!(row_for_cost(&folds(), bad_bps), Err(SensitivityError::InvalidCostBps));
+            assert_eq!(
+                row_for_cost(&folds(), bad_bps),
+                Err(SensitivityError::InvalidCostBps)
+            );
         }
         let dup = [FoldCostInput::new(1, 0.0, 0), FoldCostInput::new(1, 0.0, 0)];
-        assert_eq!(sensitivity_rows(&dup), Err(SensitivityError::OutOfOrderFold { fold_index: 1 }));
+        assert_eq!(
+            sensitivity_rows(&dup),
+            Err(SensitivityError::OutOfOrderFold { fold_index: 1 })
+        );
         let bad = [FoldCostInput::new(0, -1.5, 2)];
         let err = Err(SensitivityError::InvalidFoldReturn { fold_index: 0 });
         assert_eq!(sensitivity_rows(&bad), err);

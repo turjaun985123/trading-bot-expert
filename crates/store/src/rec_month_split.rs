@@ -245,14 +245,27 @@ mod tests {
     const DEC_1_2026_MS: i64 = 1_796_083_200_000;
 
     fn row(open_time_ms: i64) -> RecordedRow {
-        RecordedRow { open_time_ms, open: 1.0, high: 1.0, low: 1.0, close: 1.0, volume: 1.0 }
+        RecordedRow {
+            open_time_ms,
+            open: 1.0,
+            high: 1.0,
+            low: 1.0,
+            close: 1.0,
+            volume: 1.0,
+        }
     }
 
     #[test]
     fn epoch_and_recorded_month_starts_map_to_their_months() {
         assert_eq!(month_key_from_ms(0), MonthKey::new(1970, 1).unwrap());
-        assert_eq!(month_key_from_ms(SEP_1_2026_MS), MonthKey::new(2026, 9).unwrap());
-        assert_eq!(month_key_from_ms(OCT_1_2026_MS), MonthKey::new(2026, 10).unwrap());
+        assert_eq!(
+            month_key_from_ms(SEP_1_2026_MS),
+            MonthKey::new(2026, 9).unwrap()
+        );
+        assert_eq!(
+            month_key_from_ms(OCT_1_2026_MS),
+            MonthKey::new(2026, 10).unwrap()
+        );
         assert_eq!(MonthKey::new(2026, 9).unwrap().label(), "2026-09");
         assert_eq!(MonthKey::new(2026, 9).unwrap().start_ms(), SEP_1_2026_MS);
     }
@@ -264,7 +277,10 @@ mod tests {
         assert!(september.contains_ms(SEP_1_2026_MS));
         assert!(september.contains_ms(OCT_1_2026_MS - 1));
         assert!(!september.contains_ms(OCT_1_2026_MS));
-        assert_eq!(month_key_from_ms(OCT_1_2026_MS - 1), MonthKey::new(2026, 9).unwrap());
+        assert_eq!(
+            month_key_from_ms(OCT_1_2026_MS - 1),
+            MonthKey::new(2026, 9).unwrap()
+        );
     }
 
     #[test]
@@ -275,8 +291,8 @@ mod tests {
         assert_eq!(sep.expected_15m_candles(), 2880);
         assert_eq!(oct.expected_15m_candles(), 2976);
         assert_eq!(nov.expected_15m_candles(), 2880);
-        let total = sep.expected_15m_candles() + oct.expected_15m_candles()
-            + nov.expected_15m_candles();
+        let total =
+            sep.expected_15m_candles() + oct.expected_15m_candles() + nov.expected_15m_candles();
         assert_eq!(total, 8736);
         assert_eq!(nov.end_ms_exclusive(), DEC_1_2026_MS);
     }
@@ -296,7 +312,10 @@ mod tests {
         assert_eq!(buckets[0].rows[1].open_time_ms, SEP_1_2026_MS + 900_000);
         assert!(!buckets[1].is_empty());
         let november = bucket_for(&buckets, MonthKey::new(2026, 11).unwrap()).unwrap();
-        assert_eq!(november.rows[0].month_key(), MonthKey::new(2026, 11).unwrap());
+        assert_eq!(
+            november.rows[0].month_key(),
+            MonthKey::new(2026, 11).unwrap()
+        );
         assert!(bucket_for(&buckets, MonthKey::new(2026, 12).unwrap()).is_none());
     }
 
@@ -315,7 +334,10 @@ mod tests {
         assert_eq!(MonthKey::new(2024, 2).unwrap().days_in_month(), 29);
         assert_eq!(MonthKey::new(2026, 2).unwrap().days_in_month(), 28);
         // 2024-02-29 00:00 UTC still belongs to February.
-        assert_eq!(month_key_from_ms(1_709_164_800_000), MonthKey::new(2024, 2).unwrap());
+        assert_eq!(
+            month_key_from_ms(1_709_164_800_000),
+            MonthKey::new(2024, 2).unwrap()
+        );
         assert!(MonthKey::new(2026, 0).is_none());
         assert!(MonthKey::new(2026, 13).is_none());
     }
@@ -327,7 +349,10 @@ mod tests {
         assert_eq!(december.start_ms(), DEC_1_2026_MS);
         // One millisecond before the epoch is 1969-12-31 in UTC.
         assert_eq!(month_key_from_ms(-1), MonthKey::new(1969, 12).unwrap());
-        assert_eq!(month_key_from_ms(-MS_PER_DAY), MonthKey::new(1969, 12).unwrap());
+        assert_eq!(
+            month_key_from_ms(-MS_PER_DAY),
+            MonthKey::new(1969, 12).unwrap()
+        );
     }
 
     #[test]
@@ -341,7 +366,10 @@ mod tests {
         let overfull = completeness_for(september, 2881);
         assert_eq!(overfull.missing, 0);
         assert!(!overfull.is_complete());
-        let bucket = MonthBucket { key: september, rows: vec![row(SEP_1_2026_MS)] };
+        let bucket = MonthBucket {
+            key: september,
+            rows: vec![row(SEP_1_2026_MS)],
+        };
         assert_eq!(bucket.completeness_15m().missing, 2879);
     }
 }

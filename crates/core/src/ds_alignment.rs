@@ -273,7 +273,9 @@ mod tests {
     }
     #[test]
     fn check_alignment_reports_first_offender_and_order() {
-        let clean: Vec<i64> = (0..4).map(|i| RECORDED_FIRST_OPEN_MS + i * GRID_MS).collect();
+        let clean: Vec<i64> = (0..4)
+            .map(|i| RECORDED_FIRST_OPEN_MS + i * GRID_MS)
+            .collect();
         let report = check_alignment(&clean);
         assert!(report.is_clean() && report.on_grid == 4);
         assert_eq!(report.first_off_grid, None);
@@ -335,7 +337,11 @@ mod tests {
         let no_start: Vec<i64> = full.iter().copied().filter(|&t| t != oct1).collect();
         let bounds = check_month_boundaries(&no_start);
         assert!(!bounds[0].present && !bounds[0].seamless && bounds[1].seamless);
-        let no_prev: Vec<i64> = full.iter().copied().filter(|&t| t != oct1 - GRID_MS).collect();
+        let no_prev: Vec<i64> = full
+            .iter()
+            .copied()
+            .filter(|&t| t != oct1 - GRID_MS)
+            .collect();
         let bounds = check_month_boundaries(&no_prev);
         assert!(bounds[0].present && !bounds[0].seamless);
         // Single-month and empty series have no crossings.

@@ -321,13 +321,19 @@ mod tests {
         let bad = compound_oos_folds(100.0, &dup);
         assert_eq!(bad, Err(CompoundError::OutOfOrderFold { fold_index: 1 }));
         let bad = compound_oos_folds(100.0, &[fold(0, &[1.0, f64::NAN])]);
-        let err = CompoundError::NonFinitePoint { fold_index: 0, point: 1 };
+        let err = CompoundError::NonFinitePoint {
+            fold_index: 0,
+            point: 1,
+        };
         assert_eq!(bad, Err(err));
         let bad = compound_oos_folds(100.0, &[fold(0, &[0.0, 1.0])]);
         let err = CompoundError::NonPositiveFoldStart { fold_index: 0 };
         assert_eq!(bad, Err(err));
         let bad = compound_oos_folds(100.0, &[fold(0, &[1.0, -0.5])]);
-        let err = CompoundError::NegativePoint { fold_index: 0, point: 1 };
+        let err = CompoundError::NegativePoint {
+            fold_index: 0,
+            point: 1,
+        };
         assert_eq!(bad, Err(err));
         let bad = compound_oos_returns(100.0, &[0.1, -1.5]);
         assert_eq!(bad, Err(CompoundError::InvalidFoldReturn { fold_index: 1 }));

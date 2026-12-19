@@ -106,13 +106,7 @@ pub fn format_pct(value: f64) -> String {
 pub fn sanitise_label(label: &str) -> String {
     let cleaned: String = label
         .chars()
-        .map(|c| {
-            if c.is_control() || c == '|' {
-                ' '
-            } else {
-                c
-            }
-        })
+        .map(|c| if c.is_control() || c == '|' { ' ' } else { c })
         .take(MAX_LABEL_CHARS)
         .collect();
     let trimmed = cleaned.trim();
@@ -298,7 +292,10 @@ mod tests {
     fn labels_are_sanitised_and_capped() {
         assert_eq!(sanitise_label("a\nb|c"), "a b c");
         assert_eq!(sanitise_label("   "), "-");
-        assert_eq!(sanitise_label(&"x".repeat(64)).chars().count(), MAX_LABEL_CHARS);
+        assert_eq!(
+            sanitise_label(&"x".repeat(64)).chars().count(),
+            MAX_LABEL_CHARS
+        );
     }
 
     #[test]

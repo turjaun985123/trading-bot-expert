@@ -51,13 +51,9 @@ impl DatasetPathError {
             DatasetPathError::ParentTraversal => {
                 "dataset path must not contain parent-directory traversal"
             }
-            DatasetPathError::WrongFileName => {
-                "dataset file name must be btcusdt_15m_recorded.csv"
-            }
+            DatasetPathError::WrongFileName => "dataset file name must be btcusdt_15m_recorded.csv",
             DatasetPathError::WrongExtension => "dataset file must use the .csv extension",
-            DatasetPathError::SyntheticFixture => {
-                "synthetic fixture files are not recorded data"
-            }
+            DatasetPathError::SyntheticFixture => "synthetic fixture files are not recorded data",
             DatasetPathError::EndpointName => {
                 "dataset path must not reference a live or testnet endpoint"
             }
@@ -259,10 +255,7 @@ mod tests {
     #[test]
     fn override_must_still_name_recorded_dataset() {
         let ok = validate_override_path(Path::new("/mnt/data/btcusdt_15m_recorded.csv"));
-        assert_eq!(
-            ok,
-            Ok(PathBuf::from("/mnt/data/btcusdt_15m_recorded.csv")),
-        );
+        assert_eq!(ok, Ok(PathBuf::from("/mnt/data/btcusdt_15m_recorded.csv")),);
         assert!(validate_override_path(Path::new("/mnt/data/other.csv")).is_err());
     }
 

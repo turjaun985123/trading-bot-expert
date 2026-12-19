@@ -33,7 +33,11 @@ pub enum ManifestError {
     /// A numeric field could not be parsed.
     InvalidNumber { field: &'static str, value: String },
     /// Supplied measurements did not match the recorded manifest.
-    Mismatch { field: &'static str, recorded: String, supplied: String },
+    Mismatch {
+        field: &'static str,
+        recorded: String,
+        supplied: String,
+    },
 }
 
 impl fmt::Display for ManifestError {
@@ -52,7 +56,11 @@ impl fmt::Display for ManifestError {
             Self::InvalidNumber { field, value } => {
                 write!(f, "field {field} is not a valid number: {value:?}")
             }
-            Self::Mismatch { field, recorded, supplied } => write!(
+            Self::Mismatch {
+                field,
+                recorded,
+                supplied,
+            } => write!(
                 f,
                 "manifest mismatch on {field}: recorded {recorded}, supplied {supplied}"
             ),
@@ -185,19 +193,23 @@ impl SourceManifest {
             let (key, value) = (key.trim(), value.trim());
             match key {
                 "source" => set_once(&mut source, key, value.to_string())?,
-                "period_start_ms" => set_once(&mut period_start_ms, key, parse_i64(key, value)?)?,
-                "period_end_ms" => set_once(&mut period_end_ms, key, parse_i64(key, value)?)?,
-                "rows" => set_once(&mut rows, key, parse_u64(key, value)?)?,
+                "period_start_ms" => set_once(&mut period_start_ms, key, parse_i64("period_start_ms", value)?)?,
+                "period_end_ms" => set_once(&mut period_end_ms, key, parse_i64("period_end_ms", value)?)?,
+                "rows" => set_once(&mut rows, key, parse_u64("rows", value)?)?,
                 "sha256" => set_once(&mut sha256, key, value.to_string())?,
                 other => return Err(ManifestError::UnknownField(other.to_string())),
             }
         }
         Self::new(
-            source.as_deref().ok_or(ManifestError::MissingField("source"))?,
+            source
+                .as_deref()
+                .ok_or(ManifestError::MissingField("source"))?,
             period_start_ms.ok_or(ManifestError::MissingField("period_start_ms"))?,
             period_end_ms.ok_or(ManifestError::MissingField("period_end_ms"))?,
             rows.ok_or(ManifestError::MissingField("rows"))?,
-            sha256.as_deref().ok_or(ManifestError::MissingField("sha256"))?,
+            sha256
+                .as_deref()
+                .ok_or(ManifestError::MissingField("sha256"))?,
         )
     }
 }
@@ -277,7 +289,10 @@ mod tests {
     fn invalid_fields_are_rejected() {
         let blank = SourceManifest::new("  ", 0, 1, 1, DIGEST);
         assert_eq!(blank, Err(ManifestError::InvalidSource));
-        assert_eq!(SourceManifest::new("a=b", 0, 1, 1, DIGEST), Err(ManifestError::InvalidSource));
+        assert_eq!(
+            SourceManifest::new("a=b", 0, 1, 1, DIGEST),
+            Err(ManifestError::InvalidSource)
+        );
         assert!(matches!(
             SourceManifest::new("archive", 10, 10, 1, DIGEST),
             Err(ManifestError::InvalidPeriod { .. })
@@ -306,7 +321,10 @@ mod tests {
     #[test]
     fn parse_rejects_missing_duplicate_unknown_and_malformed() {
         let missing = "source=archive\nperiod_start_ms=0\nperiod_end_ms=1\nrows=1\n";
-        assert_eq!(SourceManifest::parse(missing), Err(ManifestError::MissingField("sha256")));
+        assert_eq!(
+            SourceManifest::parse(missing),
+            Err(ManifestError::MissingField("sha256"))
+        );
         let duplicate = format!("{}rows=9\n", sample().render());
         assert_eq!(
             SourceManifest::parse(&duplicate),

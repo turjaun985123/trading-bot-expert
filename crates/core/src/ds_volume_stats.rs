@@ -198,7 +198,10 @@ pub fn zero_volume_indices(volumes: &[f64]) -> Vec<usize> {
 }
 
 pub fn zero_volume_count(volumes: &[f64]) -> usize {
-    volumes.iter().filter(|&&volume| is_zero_volume(volume)).count()
+    volumes
+        .iter()
+        .filter(|&&volume| is_zero_volume(volume))
+        .count()
 }
 
 fn median_of(valid: &[f64]) -> Option<f64> {

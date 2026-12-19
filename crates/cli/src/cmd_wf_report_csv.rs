@@ -28,8 +28,7 @@ pub const FOLD_HEADER: &str = concat!(
     "fold,train_start_ms,train_end_ms,test_start_ms,test_end_ms,fast,slow,",
     "train_return_pct,oos_return_pct,buy_hold_pct,trades,cost_bps_per_side"
 );
-pub const SENSITIVITY_HEADER: &str =
-    "cost_bps_per_side,oos_compounded_pct,buy_hold_compounded_pct";
+pub const SENSITIVITY_HEADER: &str = "cost_bps_per_side,oos_compounded_pct,buy_hold_compounded_pct";
 
 /// One fold: parameters selected on train, scored on test. Bounds are
 /// Unix ms (UTC), ends exclusive; `train_return_pct` is in-sample,
@@ -214,7 +213,9 @@ pub fn render_wf_csv(report: &WfCsvReport) -> String {
          {total:.0} bps/side (fee {DEFAULT_FEE_BPS_PER_SIDE:.0} + \
          slippage {DEFAULT_SLIPPAGE_BPS_PER_SIDE:.0})\n"
     ));
-    let oos = report.compounded_oos_pct().map_or_else(String::new, format_pct);
+    let oos = report
+        .compounded_oos_pct()
+        .map_or_else(String::new, format_pct);
     let hold = report
         .compounded_buy_hold_pct()
         .map_or_else(String::new, format_pct);

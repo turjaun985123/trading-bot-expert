@@ -111,7 +111,12 @@ impl WfDrawdownPanel {
                 peak_index = Some(peak_at);
                 trough_index = Some(points.len());
             }
-            points.push(DrawdownPoint { timestamp_ms, equity, peak_equity, drawdown_pct });
+            points.push(DrawdownPoint {
+                timestamp_ms,
+                equity,
+                peak_equity,
+                drawdown_pct,
+            });
         }
         let recovery_index = match (peak_index, trough_index) {
             (Some(peak), Some(trough)) => points[trough + 1..]
@@ -122,7 +127,11 @@ impl WfDrawdownPanel {
         };
         let (mut longest, mut run) = (0_usize, 0_usize);
         for point in &points {
-            run = if point.drawdown_pct < -1e-12 { run + 1 } else { 0 };
+            run = if point.drawdown_pct < -1e-12 {
+                run + 1
+            } else {
+                0
+            };
             longest = longest.max(run);
         }
         Self {
@@ -160,7 +169,11 @@ impl WfDrawdownPanel {
         if self.points.is_empty() {
             return 0.0;
         }
-        let underwater = self.points.iter().filter(|p| p.drawdown_pct < -1e-12).count();
+        let underwater = self
+            .points
+            .iter()
+            .filter(|p| p.drawdown_pct < -1e-12)
+            .count();
         underwater as f64 / self.points.len() as f64
     }
 
@@ -257,11 +270,18 @@ mod tests {
     use super::*;
 
     fn curve(equities: &[f64]) -> Vec<(i64, f64)> {
-        equities.iter().enumerate().map(|(i, &e)| (i as i64 * 86_400_000, e)).collect()
+        equities
+            .iter()
+            .enumerate()
+            .map(|(i, &e)| (i as i64 * 86_400_000, e))
+            .collect()
     }
 
     fn close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -292,8 +312,14 @@ mod tests {
         assert_eq!(panel.max_drawdown_duration_bars(), None);
         close(panel.underwater_fraction(), 0.0);
         assert!(panel.points.iter().all(|p| p.drawdown_pct >= -1e-12));
-        assert_eq!(DrawdownSeverity::from_drawdown_pct(-1.0), DrawdownSeverity::Mild);
-        assert_eq!(DrawdownSeverity::from_drawdown_pct(-10.0), DrawdownSeverity::Severe);
+        assert_eq!(
+            DrawdownSeverity::from_drawdown_pct(-1.0),
+            DrawdownSeverity::Mild
+        );
+        assert_eq!(
+            DrawdownSeverity::from_drawdown_pct(-10.0),
+            DrawdownSeverity::Severe
+        );
     }
 
     #[test]
@@ -321,7 +347,10 @@ mod tests {
         let panel = WfDrawdownPanel::from_equity(&curve(&equities));
         let chart = panel.chart_points(10);
         assert_eq!(chart.len(), 10);
-        close(chart.iter().map(|&(_, dd)| dd).fold(0.0_f64, f64::min), -40.0);
+        close(
+            chart.iter().map(|&(_, dd)| dd).fold(0.0_f64, f64::min),
+            -40.0,
+        );
         assert!(chart.iter().all(|&(x, _)| (0.0..=1.0).contains(&x)));
         assert_eq!(panel.chart_points(200).len(), 100);
         assert!(panel.chart_points(0).is_empty());

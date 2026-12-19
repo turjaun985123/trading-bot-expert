@@ -192,7 +192,8 @@ impl FillScheduler {
     /// Queues a signal for the next open; `None` if it has no next bar.
     pub fn push(&mut self, signal: Signal) -> Option<ScheduledFill> {
         let fill = schedule_fill(signal, self.total_bars)?;
-        self.pending.retain(|queued| queued.fill_bar != fill.fill_bar);
+        self.pending
+            .retain(|queued| queued.fill_bar != fill.fill_bar);
         self.pending.push(fill);
         self.pending.sort_by_key(|queued| queued.fill_bar);
         Some(fill)
@@ -222,7 +223,6 @@ impl FillScheduler {
         });
         due
     }
-
 }
 
 #[cfg(test)]

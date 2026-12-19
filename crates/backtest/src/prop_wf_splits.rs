@@ -29,7 +29,11 @@ pub struct Lcg {
 impl Lcg {
     /// Creates a generator from `seed` (zero is remapped, non-degenerate).
     pub fn new(seed: u64) -> Self {
-        let state = if seed == 0 { 0x9E37_79B9_7F4A_7C15 } else { seed };
+        let state = if seed == 0 {
+            0x9E37_79B9_7F4A_7C15
+        } else {
+            seed
+        };
         Self { state }
     }
 
@@ -76,7 +80,13 @@ impl SplitSpec {
         if train == 0 || test == 0 || step == 0 {
             return None;
         }
-        Some(Self { total, train_len: train, test_len: test, step, gap })
+        Some(Self {
+            total,
+            train_len: train,
+            test_len: test,
+            step,
+            gap,
+        })
     }
 
     /// The Step 4 spec (30d / 7d / 7d, no gap) over `total` candles.
@@ -137,9 +147,15 @@ pub fn plan_splits(spec: &SplitSpec) -> Vec<FoldRanges> {
     }
     let mut train_start = 0_usize;
     loop {
-        let Some(train_end) = train_start.checked_add(spec.train_len) else { break };
-        let Some(test_start) = train_end.checked_add(spec.gap) else { break };
-        let Some(test_end) = test_start.checked_add(spec.test_len) else { break };
+        let Some(train_end) = train_start.checked_add(spec.train_len) else {
+            break;
+        };
+        let Some(test_start) = train_end.checked_add(spec.gap) else {
+            break;
+        };
+        let Some(test_end) = test_start.checked_add(spec.test_len) else {
+            break;
+        };
         if test_end > spec.total {
             break;
         }
@@ -148,7 +164,9 @@ pub fn plan_splits(spec: &SplitSpec) -> Vec<FoldRanges> {
             train: train_start..train_end,
             test: test_start..test_end,
         });
-        let Some(next) = train_start.checked_add(spec.step) else { break };
+        let Some(next) = train_start.checked_add(spec.step) else {
+            break;
+        };
         train_start = next;
     }
     folds
@@ -187,19 +205,31 @@ impl InvariantReport {
 /// touching its own or any later test range.
 pub fn check_splits(spec: &SplitSpec, folds: &[FoldRanges]) -> InvariantReport {
     let mut report = InvariantReport::default();
-    report.check(folds.len() == spec.expected_fold_count(), "fold count matches");
+    report.check(
+        folds.len() == spec.expected_fold_count(),
+        "fold count matches",
+    );
     for (position, fold) in folds.iter().enumerate() {
         report.check(fold.index == position, "fold indices are sequential");
         let train_len = fold.train.end.saturating_sub(fold.train.start);
         let test_len = fold.test.end.saturating_sub(fold.test.start);
         report.check(train_len == spec.train_len, "train length exact");
         report.check(test_len == spec.test_len, "test length exact");
-        report.check(fold.train.start == position.saturating_mul(spec.step), "step advance");
-        report.check(fold.test.start == fold.train.end.saturating_add(spec.gap), "gap is exact");
+        report.check(
+            fold.train.start == position.saturating_mul(spec.step),
+            "step advance",
+        );
+        report.check(
+            fold.test.start == fold.train.end.saturating_add(spec.gap),
+            "gap is exact",
+        );
         report.check(fold.test.end <= spec.total, "test ends inside series");
         report.check(fold.train.start < fold.train.end, "train is non-empty");
         report.check(fold.is_leak_free(), "train/test disjoint and ordered");
-        report.check(fold.train.end <= fold.test.start, "last train precedes first test");
+        report.check(
+            fold.train.end <= fold.test.start,
+            "last train precedes first test",
+        );
     }
     for (i, earlier) in folds.iter().enumerate() {
         for later in folds.iter().skip(i) {
@@ -214,7 +244,10 @@ pub fn check_splits(spec: &SplitSpec, folds: &[FoldRanges]) -> InvariantReport {
                 report.check(!ranges_overlap(&earlier.test, &next.test), "tests disjoint");
             }
             if spec.step == spec.test_len {
-                report.check(earlier.test.end == next.test.start, "tests tile if step == test");
+                report.check(
+                    earlier.test.end == next.test.start,
+                    "tests tile if step == test",
+                );
             }
         }
     }
@@ -271,7 +304,9 @@ mod tests {
         assert!(check_splits(&spec, &folds).is_clean());
         // Later train may reuse earlier test candles, never its own test.
         assert!(ranges_overlap(&folds[1].train, &folds[0].test));
-        assert!(folds.iter().all(|fold| !ranges_overlap(&fold.train, &fold.test)));
+        assert!(folds
+            .iter()
+            .all(|fold| !ranges_overlap(&fold.train, &fold.test)));
     }
 
     #[test]
@@ -313,7 +348,6 @@ mod tests {
         folds.pop();
         assert!(!check_splits(&spec, &folds).is_clean());
     }
-
 
     #[test]
     fn step_at_or_above_test_length_keeps_tests_disjoint() {

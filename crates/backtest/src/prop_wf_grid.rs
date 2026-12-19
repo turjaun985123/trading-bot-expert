@@ -140,7 +140,11 @@ impl XorShift64 {
     /// Creates a generator from `seed` (zero is remapped to a fixed value).
     pub fn new(seed: u64) -> Self {
         Self {
-            state: if seed == 0 { 0x9E37_79B9_7F4A_7C15 } else { seed },
+            state: if seed == 0 {
+                0x9E37_79B9_7F4A_7C15
+            } else {
+                seed
+            },
         }
     }
 
@@ -197,7 +201,10 @@ mod tests {
         }
         // Boundary pairs that must be present.
         assert!(grid.contains(&GridPair { fast: 5, slow: 21 }));
-        assert!(grid.contains(&GridPair { fast: 21, slow: 100 }));
+        assert!(grid.contains(&GridPair {
+            fast: 21,
+            slow: 100
+        }));
     }
 
     #[test]
@@ -277,12 +284,10 @@ mod tests {
         for _ in 0..500 {
             let mut fast = rng.period_list(6, 100);
             let mut slow = rng.period_list(6, 100);
-            let before: BTreeSet<GridPair> =
-                build_grid(&fast, &slow).into_iter().collect();
+            let before: BTreeSet<GridPair> = build_grid(&fast, &slow).into_iter().collect();
             fast.reverse();
             slow.reverse();
-            let after: BTreeSet<GridPair> =
-                build_grid(&fast, &slow).into_iter().collect();
+            let after: BTreeSet<GridPair> = build_grid(&fast, &slow).into_iter().collect();
             assert_eq!(before, after);
             // Rebuilding from a grid's own periods is idempotent as a set.
             let rebuilt_fast: Vec<usize> = before.iter().map(|p| p.fast).collect();
@@ -300,15 +305,13 @@ mod tests {
         for _ in 0..500 {
             let fast = rng.period_list(6, 100);
             let slow = rng.period_list(6, 100);
-            let base: BTreeSet<GridPair> =
-                build_grid(&fast, &slow).into_iter().collect();
+            let base: BTreeSet<GridPair> = build_grid(&fast, &slow).into_iter().collect();
             let mut fast_more = fast.clone();
             fast_more.push(rng.next_below(121));
             let mut slow_more = slow.clone();
             slow_more.push(rng.next_below(121));
-            let grown: BTreeSet<GridPair> = build_grid(&fast_more, &slow_more)
-                .into_iter()
-                .collect();
+            let grown: BTreeSet<GridPair> =
+                build_grid(&fast_more, &slow_more).into_iter().collect();
             assert!(base.is_subset(&grown));
             assert!(all_unique(&build_grid(&fast_more, &slow_more)));
         }

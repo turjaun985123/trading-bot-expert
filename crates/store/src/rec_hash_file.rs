@@ -332,10 +332,7 @@ mod tests {
                 actual: digest256_hex(b"tampered"),
             }
         );
-        assert_eq!(
-            verify_digest256(data, "abcd"),
-            DigestCheck::InvalidExpected
-        );
+        assert_eq!(verify_digest256(data, "abcd"), DigestCheck::InvalidExpected);
         assert_eq!(verify_fnv1a64(data, &fnv1a64_hex(data)), DigestCheck::Match);
         assert_eq!(
             verify_fnv1a64(data, &expected),

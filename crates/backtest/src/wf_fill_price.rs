@@ -239,8 +239,8 @@ mod tests {
     #[test]
     fn entry_buy_pays_above_next_open() {
         let opens = [100.0, 110.0, 120.0];
-        let fill = default_fill_price_at_next_open(&opens, 0, FillSide::EntryBuy)
-            .expect("entry fill");
+        let fill =
+            default_fill_price_at_next_open(&opens, 0, FillSide::EntryBuy).expect("entry fill");
         assert_eq!(fill.signal_index, 0);
         assert_eq!(fill.fill_index, 1);
         assert_close(fill.next_open, 110.0);
@@ -255,8 +255,8 @@ mod tests {
     #[test]
     fn exit_sell_receives_below_next_open() {
         let opens = [100.0, 110.0, 120.0];
-        let fill = default_fill_price_at_next_open(&opens, 1, FillSide::ExitSell)
-            .expect("exit fill");
+        let fill =
+            default_fill_price_at_next_open(&opens, 1, FillSide::ExitSell).expect("exit fill");
         assert_eq!(fill.fill_index, 2);
         // 120 * (1 - 0.0015) = 119.82.
         assert_close(fill.effective_price, 119.82);
@@ -269,14 +269,12 @@ mod tests {
     #[test]
     fn fee_and_slippage_components_add() {
         // Split of the same 15 bps total must not change the price.
-        let split = effective_fill_price(200.0, FillSide::EntryBuy, 10.0, 5.0)
-            .expect("split cost");
-        let combined = effective_fill_price(200.0, FillSide::EntryBuy, 15.0, 0.0)
-            .expect("combined cost");
+        let split = effective_fill_price(200.0, FillSide::EntryBuy, 10.0, 5.0).expect("split cost");
+        let combined =
+            effective_fill_price(200.0, FillSide::EntryBuy, 15.0, 0.0).expect("combined cost");
         assert_close(split, 200.3);
         assert_close(split, combined);
-        let zero = effective_fill_price(200.0, FillSide::ExitSell, 0.0, 0.0)
-            .expect("zero cost");
+        let zero = effective_fill_price(200.0, FillSide::ExitSell, 0.0, 0.0).expect("zero cost");
         assert_close(zero, 200.0);
     }
 
@@ -306,8 +304,7 @@ mod tests {
     #[test]
     fn round_trip_charges_both_sides_once() {
         // Flat opens: buy 100.15, sell 99.85 at 15 bps per side.
-        let entry = effective_fill_price(100.0, FillSide::EntryBuy, 10.0, 5.0)
-            .expect("entry");
+        let entry = effective_fill_price(100.0, FillSide::EntryBuy, 10.0, 5.0).expect("entry");
         let exit = effective_fill_price(100.0, FillSide::ExitSell, 10.0, 5.0).expect("exit");
         let net = net_round_trip_return(entry, exit).expect("net return");
         assert_close(net, 99.85 / 100.15 - 1.0);
@@ -321,11 +318,9 @@ mod tests {
         let gross = breakeven_gross_return(15.0).expect("breakeven");
         // (1.0015 / 0.9985) - 1 = 0.003004507...
         assert_close(gross, 0.003_004_506_760_140_302);
-        let entry =
-            effective_fill_price(100.0, FillSide::EntryBuy, 10.0, 5.0).expect("entry");
+        let entry = effective_fill_price(100.0, FillSide::EntryBuy, 10.0, 5.0).expect("entry");
         let exit_open = 100.0 * (1.0 + gross);
-        let exit = effective_fill_price(exit_open, FillSide::ExitSell, 10.0, 5.0)
-            .expect("exit");
+        let exit = effective_fill_price(exit_open, FillSide::ExitSell, 10.0, 5.0).expect("exit");
         assert_close(net_round_trip_return(entry, exit).expect("net"), 0.0);
         assert_close(breakeven_gross_return(0.0).expect("zero"), 0.0);
         assert!(breakeven_gross_return(-5.0).is_none());

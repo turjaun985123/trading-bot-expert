@@ -69,8 +69,7 @@ fn main() -> ExitCode {
 }
 
 const DEFAULT_RECORDED: &str = "data/btcusdt_15m_recorded.csv";
-const RECORDED_SHA256: &str =
-    "d0dd4a9c2d6aea780f46fa0901f757aeb9678faa7c20485ba0c973d5c339a6ff";
+const RECORDED_SHA256: &str = "d0dd4a9c2d6aea780f46fa0901f757aeb9678faa7c20485ba0c973d5c339a6ff";
 
 fn load_recorded(args: &[String]) -> Result<Vec<tbe_backtest::wf_engine::RecCandle>, String> {
     let path = opt_value(args, "--data").unwrap_or_else(|| DEFAULT_RECORDED.to_string());

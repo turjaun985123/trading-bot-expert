@@ -161,10 +161,7 @@ pub fn expectancy_from_parts(
 /// Solves `p * avg_win == (1 - p) * avg_loss_magnitude`. Returns `None`
 /// for negative or non-finite inputs, or when both averages are zero
 /// (every win rate breaks even, so no single rate is defined).
-pub fn breakeven_win_rate(
-    avg_win_fraction: f64,
-    avg_loss_magnitude_fraction: f64,
-) -> Option<f64> {
+pub fn breakeven_win_rate(avg_win_fraction: f64, avg_loss_magnitude_fraction: f64) -> Option<f64> {
     if !avg_win_fraction.is_finite()
         || !avg_loss_magnitude_fraction.is_finite()
         || avg_win_fraction < 0.0
@@ -188,10 +185,7 @@ pub fn breakeven_win_rate(
 /// 10 bps fees + 5 bps slippage, each trade must clear 30 bps gross
 /// before its net expectancy is positive. Returns `None` for non-finite
 /// input or a negative cost.
-pub fn expectancy_after_cost_bps(
-    gross_expectancy_bps: f64,
-    cost_bps_per_side: f64,
-) -> Option<f64> {
+pub fn expectancy_after_cost_bps(gross_expectancy_bps: f64, cost_bps_per_side: f64) -> Option<f64> {
     if !gross_expectancy_bps.is_finite()
         || !cost_bps_per_side.is_finite()
         || cost_bps_per_side < 0.0

@@ -197,8 +197,7 @@ pub fn scan_gaps(timestamps: &[i64], interval_ms: i64) -> Result<GapScanReport, 
     let mut prev: Option<i64> = None;
     for &ts_ms in &present {
         if let Some(prev_ms) = prev {
-            let delta_steps =
-                (i128::from(ts_ms) - i128::from(prev_ms)) / i128::from(interval_ms);
+            let delta_steps = (i128::from(ts_ms) - i128::from(prev_ms)) / i128::from(interval_ms);
             if delta_steps > 1 {
                 report.gaps.push(GapRange {
                     first_missing_ms: prev_ms.saturating_add(interval_ms),

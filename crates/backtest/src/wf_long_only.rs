@@ -304,7 +304,10 @@ mod tests {
             guard.check_exposure(1.5),
             Err(LongOnlyError::LeveragedExposure { .. })
         ));
-        assert_eq!(guard.check_exposure(f64::NAN), Err(LongOnlyError::NonFinite));
+        assert_eq!(
+            guard.check_exposure(f64::NAN),
+            Err(LongOnlyError::NonFinite)
+        );
         assert_eq!(guard.stats().rejected_short, 1);
     }
 

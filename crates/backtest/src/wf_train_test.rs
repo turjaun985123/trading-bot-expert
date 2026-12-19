@@ -149,7 +149,10 @@ impl FoldSplit {
     /// Already closed when test begins, so this is not look-ahead;
     /// these indices belong to train and are never scored as test.
     pub fn test_warmup(&self) -> IndexRange {
-        IndexRange::new(self.test.start.saturating_sub(self.warmup_bars), self.test.start)
+        IndexRange::new(
+            self.test.start.saturating_sub(self.warmup_bars),
+            self.test.start,
+        )
     }
 
     /// Checks this fold's invariants: non-empty, adjacent, disjoint,
@@ -238,8 +241,7 @@ mod tests {
     #[test]
     fn recorded_series_yields_eight_folds() {
         // 8,736 recorded bars: last complete test ends at 8,256.
-        let folds = generate_folds(&WfSplitConfig::step4_default(8_736))
-            .expect("valid config");
+        let folds = generate_folds(&WfSplitConfig::step4_default(8_736)).expect("valid config");
         assert_eq!(folds.len(), 8);
         assert_eq!(folds[0].train, IndexRange::new(0, 2_880));
         assert_eq!(folds[0].test, IndexRange::new(2_880, 3_552));
@@ -249,8 +251,7 @@ mod tests {
 
     #[test]
     fn train_and_test_never_overlap() {
-        let folds = generate_folds(&WfSplitConfig::step4_default(8_736))
-            .expect("valid config");
+        let folds = generate_folds(&WfSplitConfig::step4_default(8_736)).expect("valid config");
         assert!(check_no_overlap(&folds));
         for fold in &folds {
             assert!(!fold.train.overlaps(&fold.test));
@@ -260,8 +261,7 @@ mod tests {
 
     #[test]
     fn test_ranges_are_pairwise_disjoint_and_adjacent() {
-        let folds = generate_folds(&WfSplitConfig::step4_default(8_736))
-            .expect("valid config");
+        let folds = generate_folds(&WfSplitConfig::step4_default(8_736)).expect("valid config");
         for pair in folds.windows(2) {
             assert!(pair[0].test.is_adjacent_before(&pair[1].test));
         }
@@ -271,8 +271,7 @@ mod tests {
 
     #[test]
     fn warmup_prefix_is_seen_not_scored() {
-        let folds = generate_folds(&WfSplitConfig::step4_default(8_736))
-            .expect("valid config");
+        let folds = generate_folds(&WfSplitConfig::step4_default(8_736)).expect("valid config");
         let fold = folds[0];
         assert_eq!(fold.train_warmup(), IndexRange::new(0, 100));
         assert_eq!(fold.train_scored(), IndexRange::new(100, 2_880));
@@ -281,8 +280,7 @@ mod tests {
 
     #[test]
     fn test_warmup_comes_from_train_tail() {
-        let folds = generate_folds(&WfSplitConfig::step4_default(8_736))
-            .expect("valid config");
+        let folds = generate_folds(&WfSplitConfig::step4_default(8_736)).expect("valid config");
         let fold = folds[1];
         assert_eq!(fold.test_warmup(), IndexRange::new(3_452, 3_552));
         assert!(fold.train.contains(fold.test_warmup().start));

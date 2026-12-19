@@ -280,11 +280,23 @@ mod tests {
     #[test]
     fn buckets_diverge_by_sign_and_strength() {
         let map = sample();
-        assert_eq!(map.bucket(map.cell(9, 21).expect("cell")), HeatBucket::StrongPositive);
-        assert_eq!(map.bucket(map.cell(5, 21).expect("cell")), HeatBucket::StrongNegative);
-        assert_eq!(map.bucket(map.cell(12, 50).expect("cell")), HeatBucket::Missing);
+        assert_eq!(
+            map.bucket(map.cell(9, 21).expect("cell")),
+            HeatBucket::StrongPositive
+        );
+        assert_eq!(
+            map.bucket(map.cell(5, 21).expect("cell")),
+            HeatBucket::StrongNegative
+        );
+        assert_eq!(
+            map.bucket(map.cell(12, 50).expect("cell")),
+            HeatBucket::Missing
+        );
         let zero = ParamHeatmap::from_entries(&[HeatCell::new(5, 30, Some(0.0), 0, false)]);
-        assert_eq!(zero.bucket(zero.cell(5, 30).expect("cell")), HeatBucket::Neutral);
+        assert_eq!(
+            zero.bucket(zero.cell(5, 30).expect("cell")),
+            HeatBucket::Neutral
+        );
     }
 
     #[test]

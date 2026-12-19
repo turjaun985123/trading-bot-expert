@@ -282,8 +282,7 @@ mod tests {
     #[test]
     fn first_train_window_consumes_warmup_inside() {
         // 30 days at 15m = 2,880 bars, no history before index 0.
-        let assessed = assess_window(0, 30 * BARS_PER_DAY_15M, 100, true)
-            .expect("valid window");
+        let assessed = assess_window(0, 30 * BARS_PER_DAY_15M, 100, true).expect("valid window");
         assert_eq!(assessed.pre_roll_needed, 100);
         assert_eq!(assessed.pre_roll_available, 0);
         assert_eq!(assessed.shortfall, 100);
@@ -296,8 +295,7 @@ mod tests {
     fn test_window_borrows_train_tail_as_pre_roll() {
         // 7-day test window right after a 30-day train window.
         let start = 30 * BARS_PER_DAY_15M;
-        let assessed =
-            assess_window(start, 7 * BARS_PER_DAY_15M, 100, true).expect("valid window");
+        let assessed = assess_window(start, 7 * BARS_PER_DAY_15M, 100, true).expect("valid window");
         assert_eq!(assessed.pre_roll_available, 100);
         assert_eq!(assessed.shortfall, 0);
         assert_eq!(assessed.usable_start, start);

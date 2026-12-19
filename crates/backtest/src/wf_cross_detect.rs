@@ -160,11 +160,7 @@ pub fn cross_at(fast: &[f64], slow: &[f64], index: usize) -> Option<CrossEvent> 
 /// Useful for asking which signal was last in force at a given bar (for
 /// example when seeding a position at the start of a walk-forward test
 /// window from crosses observed during warm-up).
-pub fn latest_cross_at_or_before(
-    fast: &[f64],
-    slow: &[f64],
-    index: usize,
-) -> Option<CrossEvent> {
+pub fn latest_cross_at_or_before(fast: &[f64], slow: &[f64], index: usize) -> Option<CrossEvent> {
     detect_crosses(fast, slow)
         .into_iter()
         .rev()

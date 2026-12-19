@@ -231,7 +231,9 @@ pub fn select_best_with_epsilon(
         .iter()
         .filter(|c| c.params != selected.params)
         .map(|c| c.train_metric)
-        .fold(None, |acc: Option<f64>, m| Some(acc.map_or(m, |best| best.max(m))));
+        .fold(None, |acc: Option<f64>, m| {
+            Some(acc.map_or(m, |best| best.max(m)))
+        });
     Ok(Selection {
         params: selected.params,
         train_metric: selected.train_metric,
@@ -259,8 +261,17 @@ mod tests {
         assert!(grid.windows(2).all(|w| w[0] < w[1]));
         assert!(!grid.contains(&MaParams { fast: 21, slow: 21 }));
         assert_eq!(grid[0], MaParams { fast: 5, slow: 21 });
-        assert_eq!(grid[14], MaParams { fast: 21, slow: 100 });
-        assert_eq!(ma_grid(&[9, 9, 0, 30], &[21, 21, 10]), vec![MaParams { fast: 9, slow: 21 }]);
+        assert_eq!(
+            grid[14],
+            MaParams {
+                fast: 21,
+                slow: 100
+            }
+        );
+        assert_eq!(
+            ma_grid(&[9, 9, 0, 30], &[21, 21, 10]),
+            vec![MaParams { fast: 9, slow: 21 }]
+        );
     }
 
     #[test]
@@ -331,7 +342,10 @@ mod tests {
         assert_eq!(select_best(&[]), Err(SelectError::EmptyCandidates));
         let nan = [cand(5, 21, f64::NAN, 0.1, 1)];
         assert_eq!(select_best(&nan), Err(SelectError::NonFiniteMetric(p)));
-        assert_eq!(select_best(&[cand(5, 21, 0.1, -0.1, 1)]), Err(SelectError::InvalidDrawdown(p)));
+        assert_eq!(
+            select_best(&[cand(5, 21, 0.1, -0.1, 1)]),
+            Err(SelectError::InvalidDrawdown(p))
+        );
         let dup = vec![cand(5, 21, 0.1, 0.1, 1), cand(5, 21, 0.2, 0.1, 2)];
         assert_eq!(select_best(&dup), Err(SelectError::DuplicateParams(p)));
         let bad = CandidateScore::new(MaParams { fast: 21, slow: 21 }, 0.1, 0.1, 1);

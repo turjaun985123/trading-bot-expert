@@ -116,10 +116,16 @@ impl fmt::Display for GridError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::ZeroPeriod { fast, slow } => {
-                write!(f, "MA periods must be non-zero, got fast={fast} slow={slow}")
+                write!(
+                    f,
+                    "MA periods must be non-zero, got fast={fast} slow={slow}"
+                )
             }
             Self::FastNotLessThanSlow { fast, slow } => {
-                write!(f, "fast period must be < slow period, got fast={fast} slow={slow}")
+                write!(
+                    f,
+                    "fast period must be < slow period, got fast={fast} slow={slow}"
+                )
             }
             Self::EmptyAxis => write!(f, "grid axis must not be empty"),
         }

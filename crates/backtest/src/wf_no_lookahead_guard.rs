@@ -27,15 +27,9 @@ pub enum GuardError {
         last_closed_index: usize,
     },
     /// An index lies outside the available bar range.
-    IndexOutOfRange {
-        index: usize,
-        total_bars: usize,
-    },
+    IndexOutOfRange { index: usize, total_bars: usize },
     /// A train/test window is empty or inverted.
-    EmptyWindow {
-        start: usize,
-        end_exclusive: usize,
-    },
+    EmptyWindow { start: usize, end_exclusive: usize },
     /// Test window starts before the train window ends.
     TestOverlapsTrain {
         train_end_exclusive: usize,

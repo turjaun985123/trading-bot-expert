@@ -101,16 +101,18 @@ pub fn rows_match_folds(folds: &[FoldOutcome], report: &WfReport) -> bool {
     if report.row_count() != folds.len() {
         return false;
     }
-    folds.iter().zip(report.rows.iter()).enumerate().all(
-        |(position, (fold, row))| {
+    folds
+        .iter()
+        .zip(report.rows.iter())
+        .enumerate()
+        .all(|(position, (fold, row))| {
             row.row_index == position
                 && row.fold_index == fold.fold_index
                 && row.fast == fold.fast
                 && row.slow == fold.slow
                 && row.trades == fold.trades
                 && (row.oos_return - fold.oos_return).abs() < 1e-12
-        },
-    )
+        })
 }
 
 #[cfg(test)]
@@ -209,9 +211,7 @@ mod tests {
             let count = 1 + rng.below(40);
             let folds = gen_folds(&mut rng, count);
             let report = build_report(&folds);
-            for (position, (fold, row)) in
-                folds.iter().zip(report.rows.iter()).enumerate()
-            {
+            for (position, (fold, row)) in folds.iter().zip(report.rows.iter()).enumerate() {
                 assert_eq!(row.row_index, position);
                 assert_eq!(row.fold_index, fold.fold_index);
                 assert_eq!(row.fast, fold.fast);

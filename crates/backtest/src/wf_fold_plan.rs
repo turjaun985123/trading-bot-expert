@@ -271,15 +271,30 @@ mod tests {
         assert_eq!(config, FoldPlanConfig::step4());
         assert_eq!(candles_per_day(15), Ok(96));
         assert_eq!(candles_per_day(60), Ok(24));
-        assert_eq!(candles_per_day(7), Err(FoldPlanError::InvalidIntervalMinutes));
-        assert_eq!(candles_per_day(0), Err(FoldPlanError::InvalidIntervalMinutes));
+        assert_eq!(
+            candles_per_day(7),
+            Err(FoldPlanError::InvalidIntervalMinutes)
+        );
+        assert_eq!(
+            candles_per_day(0),
+            Err(FoldPlanError::InvalidIntervalMinutes)
+        );
     }
 
     #[test]
     fn zero_lengths_are_rejected() {
-        assert_eq!(FoldPlanConfig::new(0, 672, 672), Err(FoldPlanError::ZeroLength));
-        assert_eq!(FoldPlanConfig::new(2_880, 0, 672), Err(FoldPlanError::ZeroLength));
-        assert_eq!(FoldPlanConfig::from_days(30, 7, 0, 15), Err(FoldPlanError::ZeroLength));
+        assert_eq!(
+            FoldPlanConfig::new(0, 672, 672),
+            Err(FoldPlanError::ZeroLength)
+        );
+        assert_eq!(
+            FoldPlanConfig::new(2_880, 0, 672),
+            Err(FoldPlanError::ZeroLength)
+        );
+        assert_eq!(
+            FoldPlanConfig::from_days(30, 7, 0, 15),
+            Err(FoldPlanError::ZeroLength)
+        );
     }
 
     #[test]

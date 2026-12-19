@@ -252,7 +252,11 @@ mod tests {
             let fast: Vec<f64> = (0..n)
                 .map(|_| {
                     let v = rng.value();
-                    if v == 0.0 { 0.5 } else { v }
+                    if v == 0.0 {
+                        0.5
+                    } else {
+                        v
+                    }
                 })
                 .collect();
             let slow = vec![0.0; n];
@@ -281,9 +285,18 @@ mod tests {
         assert_eq!(
             marks,
             vec![
-                CrossMark { index: 3, kind: CrossKind::Up },
-                CrossMark { index: 6, kind: CrossKind::Up },
-                CrossMark { index: 8, kind: CrossKind::Down },
+                CrossMark {
+                    index: 3,
+                    kind: CrossKind::Up
+                },
+                CrossMark {
+                    index: 6,
+                    kind: CrossKind::Up
+                },
+                CrossMark {
+                    index: 8,
+                    kind: CrossKind::Down
+                },
             ]
         );
         assert_eq!(cross_marks(&slow, &fast), inverted(&marks));

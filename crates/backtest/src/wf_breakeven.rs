@@ -228,7 +228,10 @@ mod tests {
     const EPS: f64 = 1e-12;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < EPS, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < EPS,
+            "expected {expected}, got {actual}"
+        );
     }
 
     fn point(cost: f64, ret: f64) -> CostReturnPoint {
@@ -317,9 +320,15 @@ mod tests {
 
     #[test]
     fn insufficient_and_invalid_data_are_rejected() {
-        assert_eq!(analyze_breakeven(&[]).status, BreakevenStatus::InsufficientData);
+        assert_eq!(
+            analyze_breakeven(&[]).status,
+            BreakevenStatus::InsufficientData
+        );
         let one = [point(15.0, -0.18)];
-        assert_eq!(analyze_breakeven(&one).status, BreakevenStatus::InsufficientData);
+        assert_eq!(
+            analyze_breakeven(&one).status,
+            BreakevenStatus::InsufficientData
+        );
         for bad in [
             [point(0.0, 0.01), point(10.0, f64::NAN)],
             [point(-5.0, 0.01), point(10.0, -0.01)],
@@ -336,8 +345,14 @@ mod tests {
     #[test]
     fn segment_interpolation_edge_cases() {
         // Same sign, or same cost: no crossing on the segment.
-        assert_eq!(interpolate_zero_crossing(point(0.0, 0.01), point(10.0, 0.02)), None);
-        assert_eq!(interpolate_zero_crossing(point(10.0, 0.01), point(10.0, -0.01)), None);
+        assert_eq!(
+            interpolate_zero_crossing(point(0.0, 0.01), point(10.0, 0.02)),
+            None
+        );
+        assert_eq!(
+            interpolate_zero_crossing(point(10.0, 0.01), point(10.0, -0.01)),
+            None
+        );
         // Exact-zero endpoint returns its own cost.
         let cost = interpolate_zero_crossing(point(5.0, 0.0), point(10.0, -0.01));
         assert_close(cost.expect("crossing"), 5.0);

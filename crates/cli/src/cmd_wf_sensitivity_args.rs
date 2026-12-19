@@ -30,7 +30,9 @@ pub struct SensitivityArgs {
 
 impl Default for SensitivityArgs {
     fn default() -> Self {
-        Self { levels_bps: DEFAULT_LEVELS_BPS.to_vec() }
+        Self {
+            levels_bps: DEFAULT_LEVELS_BPS.to_vec(),
+        }
     }
 }
 
@@ -63,7 +65,10 @@ impl fmt::Display for SensitivityArgsError {
                 "sensitivity list is empty; expected e.g. {SENSITIVITY_FLAG} 0,5,10,15,20"
             ),
             Self::NotANumber { token } => {
-                write!(f, "sensitivity level {token:?} is not a plain integer (bps)")
+                write!(
+                    f,
+                    "sensitivity level {token:?} is not a plain integer (bps)"
+                )
             }
             Self::LevelTooLarge { value } => write!(
                 f,
@@ -73,7 +78,10 @@ impl fmt::Display for SensitivityArgsError {
                 write!(f, "sensitivity level {value} bps appears more than once")
             }
             Self::TooManyLevels { count } => {
-                write!(f, "{count} sensitivity levels exceed the maximum of {MAX_LEVELS}")
+                write!(
+                    f,
+                    "{count} sensitivity levels exceed the maximum of {MAX_LEVELS}"
+                )
             }
             Self::MissingValue { flag } => {
                 write!(f, "flag {flag} needs a value, e.g. {flag} 0,5,10,15,20")
@@ -98,7 +106,9 @@ impl SensitivityArgs {
             return Err(SensitivityArgsError::EmptyList);
         }
         if levels_bps.len() > MAX_LEVELS {
-            return Err(SensitivityArgsError::TooManyLevels { count: levels_bps.len() });
+            return Err(SensitivityArgsError::TooManyLevels {
+                count: levels_bps.len(),
+            });
         }
         for &value in &levels_bps {
             if value > MAX_LEVEL_BPS {
@@ -192,19 +202,25 @@ impl SensitivityArgs {
 
     /// Levels as per-side cost fractions (bps / 10,000), in order.
     pub fn fractions(&self) -> Vec<f64> {
-        self.levels_bps.iter().map(|&bps| f64::from(bps) / 10_000.0).collect()
+        self.levels_bps
+            .iter()
+            .map(|&bps| f64::from(bps) / 10_000.0)
+            .collect()
     }
 
     /// Canonical comma-separated text, e.g. `"0,5,10,15,20"`.
     pub fn to_list_string(&self) -> String {
-        self.levels_bps.iter().map(u32::to_string).collect::<Vec<_>>().join(",")
+        self.levels_bps
+            .iter()
+            .map(u32::to_string)
+            .collect::<Vec<_>>()
+            .join(",")
     }
 
     /// Renders back as canonical CLI flags.
     pub fn to_args(&self) -> Vec<String> {
         vec![SENSITIVITY_FLAG.to_string(), self.to_list_string()]
     }
-
 }
 
 impl fmt::Display for SensitivityArgs {
@@ -217,12 +233,17 @@ impl fmt::Display for SensitivityArgs {
 pub fn parse_level(token: &str) -> SensitivityArgsResult<u32> {
     let trimmed = token.trim();
     if trimmed.is_empty() || !trimmed.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err(SensitivityArgsError::NotANumber { token: token.to_string() });
+        return Err(SensitivityArgsError::NotANumber {
+            token: token.to_string(),
+        });
     }
     let mut value: u32 = 0;
     for byte in trimmed.bytes() {
         let digit = u32::from(byte - b'0');
-        value = match value.checked_mul(10).and_then(|scaled| scaled.checked_add(digit)) {
+        value = match value
+            .checked_mul(10)
+            .and_then(|scaled| scaled.checked_add(digit))
+        {
             Some(next) => next,
             None => return Err(SensitivityArgsError::LevelTooLarge { value: u32::MAX }),
         };
@@ -237,9 +258,7 @@ pub fn parse_level(token: &str) -> SensitivityArgsResult<u32> {
 pub fn sensitivity_help_lines() -> Vec<String> {
     vec![
         format!("{SENSITIVITY_FLAG} <bps,...> total cost/side levels (default 0,5,10,15,20)"),
-        format!(
-            "levels are integers 0..={MAX_LEVEL_BPS} bps, at most {MAX_LEVELS}, no duplicates"
-        ),
+        format!("levels are integers 0..={MAX_LEVEL_BPS} bps, at most {MAX_LEVELS}, no duplicates"),
     ]
 }
 
@@ -266,16 +285,24 @@ mod tests {
         let parsed = SensitivityArgs::parse_list(" 20, 0 ,10,5 ").expect("valid list");
         assert_eq!(parsed.levels_bps, vec![0, 5, 10, 20]);
         assert!(!parsed.is_default());
-        assert_eq!(SensitivityArgs::parse_list("15").expect("one").levels_bps, vec![15]);
+        assert_eq!(
+            SensitivityArgs::parse_list("15").expect("one").levels_bps,
+            vec![15]
+        );
         assert_eq!(parse_level(" 007 "), Ok(7));
     }
 
     #[test]
     fn parse_list_rejects_malformed_entries() {
-        for text in ["", "  ", "0,,5", "0,5,", "-5", "+5", "5.0", "5%", "five", "1e2"] {
+        for text in [
+            "", "  ", "0,,5", "0,5,", "-5", "+5", "5.0", "5%", "five", "1e2",
+        ] {
             assert!(SensitivityArgs::parse_list(text).is_err(), "input {text:?}");
         }
-        assert_eq!(SensitivityArgs::parse_list(""), Err(SensitivityArgsError::EmptyList));
+        assert_eq!(
+            SensitivityArgs::parse_list(""),
+            Err(SensitivityArgsError::EmptyList)
+        );
     }
 
     #[test]
@@ -296,14 +323,22 @@ mod tests {
         let many: Vec<u32> = (0..=MAX_LEVELS as u32).collect();
         assert_eq!(
             SensitivityArgs::new(many),
-            Err(SensitivityArgsError::TooManyLevels { count: MAX_LEVELS + 1 })
+            Err(SensitivityArgsError::TooManyLevels {
+                count: MAX_LEVELS + 1
+            })
         );
-        assert_eq!(SensitivityArgs::new(Vec::new()), Err(SensitivityArgsError::EmptyList));
+        assert_eq!(
+            SensitivityArgs::new(Vec::new()),
+            Err(SensitivityArgsError::EmptyList)
+        );
     }
 
     #[test]
     fn parse_args_forms_and_defaults() {
-        assert_eq!(SensitivityArgs::parse_args(&[]), Ok(SensitivityArgs::default()));
+        assert_eq!(
+            SensitivityArgs::parse_args(&[]),
+            Ok(SensitivityArgs::default())
+        );
         let spaced = SensitivityArgs::parse_args(&args(&["--sensitivity-bps", "0,15,30"]));
         assert_eq!(spaced.expect("spaced").levels_bps, vec![0, 15, 30]);
         let inline = SensitivityArgs::parse_args(&args(&["--sensitivity=5,10"]));
@@ -314,7 +349,9 @@ mod tests {
     fn parse_args_rejects_bad_flag_use() {
         assert_eq!(
             SensitivityArgs::parse_args(&args(&["--sensitivity-bps"])),
-            Err(SensitivityArgsError::MissingValue { flag: "--sensitivity-bps".to_string() })
+            Err(SensitivityArgsError::MissingValue {
+                flag: "--sensitivity-bps".to_string()
+            })
         );
         assert!(SensitivityArgs::parse_args(&args(&["--sensitivity", "--fast", "9"])).is_err());
         assert_eq!(
@@ -332,7 +369,10 @@ mod tests {
         assert!((fractions[0] - 0.0).abs() < f64::EPSILON);
         assert!((fractions[3] - 0.0015).abs() < 1e-12);
         assert!((fractions[4] - 0.002).abs() < 1e-12);
-        assert_eq!(SensitivityArgs::parse_args(&parsed.to_args()), Ok(parsed.clone()));
+        assert_eq!(
+            SensitivityArgs::parse_args(&parsed.to_args()),
+            Ok(parsed.clone())
+        );
         assert_eq!(parsed.to_string(), "0,5,10,15,20");
     }
 
@@ -341,7 +381,9 @@ mod tests {
         let lines = sensitivity_help_lines();
         assert_eq!(lines.len(), 2);
         assert!(lines[0].contains("--sensitivity-bps") && lines[0].contains("0,5,10,15,20"));
-        let message = SensitivityArgs::parse_list("10,10").expect_err("duplicate").to_string();
+        let message = SensitivityArgs::parse_list("10,10")
+            .expect_err("duplicate")
+            .to_string();
         assert!(message.contains("10"));
     }
 }

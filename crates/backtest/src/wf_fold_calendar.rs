@@ -109,7 +109,7 @@ fn civil_from_days(days_since_epoch: i64) -> (i64, u32, u32) {
     let mp = (5 * doy + 2) / 153; // month index from March, [0, 11]
     let day = (doy - (153 * mp + 2) / 5 + 1) as u32; // [1, 31]
     let month = if mp < 10 { mp + 3 } else { mp - 9 } as u32; // [1, 12]
-    // January and February belong to the following civil year.
+                                                              // January and February belong to the following civil year.
     let year = if month <= 2 { y + 1 } else { y };
     (year, month, day)
 }
@@ -219,10 +219,7 @@ mod tests {
         assert_eq!(date_label_ms(0), "1970-01-01");
         assert_eq!(datetime_label_ms(0), "1970-01-01 00:00 UTC");
         assert_eq!(date_label_ms(RECORDED_START_MS), "2026-09-01");
-        assert_eq!(
-            datetime_label_ms(RECORDED_START_MS),
-            "2026-09-01 00:00 UTC"
-        );
+        assert_eq!(datetime_label_ms(RECORDED_START_MS), "2026-09-01 00:00 UTC");
     }
 
     #[test]

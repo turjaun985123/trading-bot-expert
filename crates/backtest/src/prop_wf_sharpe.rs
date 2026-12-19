@@ -139,9 +139,10 @@ pub fn annualised_sharpe(
 /// equals the sign of `mean - risk_free_per_bar`. `false` means a
 /// sign-flip bug somewhere in the metrics pipeline.
 pub fn sign_follows_mean(per_bar_returns: &[f64], risk_free_per_bar: f64) -> bool {
-    let (Some(ratio), Some(mean)) =
-        (sharpe(per_bar_returns, risk_free_per_bar), mean_return(per_bar_returns))
-    else {
+    let (Some(ratio), Some(mean)) = (
+        sharpe(per_bar_returns, risk_free_per_bar),
+        mean_return(per_bar_returns),
+    ) else {
         return true;
     };
     Sign::of(ratio) == Sign::of(mean - risk_free_per_bar)
@@ -160,7 +161,11 @@ impl PropRng {
     /// is stuck at zero).
     pub fn new(seed: u64) -> Self {
         Self {
-            state: if seed == 0 { 0x9E37_79B9_7F4A_7C15 } else { seed },
+            state: if seed == 0 {
+                0x9E37_79B9_7F4A_7C15
+            } else {
+                seed
+            },
         }
     }
 
@@ -182,7 +187,9 @@ impl PropRng {
     /// Generates `n` per-bar returns centred on `drift`, spread
     /// about +/-1% per bar. Drift sign exercises all three signs.
     pub fn returns_with_drift(&mut self, n: usize, drift: f64) -> Vec<f64> {
-        (0..n).map(|_| drift + (self.next_unit() * 2.0 - 1.0) * 0.01).collect()
+        (0..n)
+            .map(|_| drift + (self.next_unit() * 2.0 - 1.0) * 0.01)
+            .collect()
     }
 }
 
@@ -195,7 +202,10 @@ mod tests {
     const BARS_PER_YEAR: u32 = 35_040;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() <= EPS, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() <= EPS,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -207,15 +217,18 @@ mod tests {
                 for n in [2_usize, 7, 96, 672] {
                     let returns = rng.returns_with_drift(n, drift);
                     assert!(sign_follows_mean(&returns, 0.0), "seed {seed}");
-                    let (Some(ratio), Some(mean)) =
-                        (sharpe(&returns, 0.0), mean_return(&returns))
+                    let (Some(ratio), Some(mean)) = (sharpe(&returns, 0.0), mean_return(&returns))
                     else {
                         continue;
                     };
-                    assert_eq!(Sign::of(ratio), Sign::of(mean), "seed {seed} drift {drift} n {n}");
+                    assert_eq!(
+                        Sign::of(ratio),
+                        Sign::of(mean),
+                        "seed {seed} drift {drift} n {n}"
+                    );
                     // Annualisation must preserve the sign exactly.
-                    let annualised = annualised_sharpe(&returns, 0.0, BARS_PER_YEAR)
-                        .expect("defined");
+                    let annualised =
+                        annualised_sharpe(&returns, 0.0, BARS_PER_YEAR).expect("defined");
                     assert_eq!(Sign::of(annualised), Sign::of(mean), "seed {seed}");
                 }
             }
@@ -228,7 +241,10 @@ mod tests {
         let returns = [0.01, -0.01, 0.02, -0.02, 0.005, -0.005];
         assert_close(mean_return(&returns).expect("mean"), 0.0);
         assert_close(sharpe(&returns, 0.0).expect("sharpe"), 0.0);
-        assert_eq!(Sign::of(sharpe(&returns, 0.0).expect("sharpe")), Some(Sign::Zero));
+        assert_eq!(
+            Sign::of(sharpe(&returns, 0.0).expect("sharpe")),
+            Some(Sign::Zero)
+        );
         // Risk-free equal to the mean also zeroes the ratio.
         let shifted = [0.012, -0.008, 0.022, -0.018];
         let mean = mean_return(&shifted).expect("mean");

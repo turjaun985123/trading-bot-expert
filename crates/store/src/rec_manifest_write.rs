@@ -117,7 +117,10 @@ impl RecordedManifest {
             .chars()
             .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
         {
-            return Err(invalid("symbol", "must be uppercase ASCII letters and digits"));
+            return Err(invalid(
+                "symbol",
+                "must be uppercase ASCII letters and digits",
+            ));
         }
         check_text("interval", &self.interval)?;
         let step_ms = interval_ms(&self.interval)
@@ -125,7 +128,10 @@ impl RecordedManifest {
         check_text("source", &self.source)?;
         check_text("file_name", &self.file_name)?;
         if self.file_name.contains('/') || self.file_name.contains('\\') {
-            return Err(invalid("file_name", "must be a bare file name without directories"));
+            return Err(invalid(
+                "file_name",
+                "must be a bare file name without directories",
+            ));
         }
         if !self.file_name.ends_with(".csv") {
             return Err(invalid("file_name", "must end in .csv"));
@@ -133,9 +139,7 @@ impl RecordedManifest {
         if self.candle_count == 0 {
             return Err(ManifestWriteError::ZeroCandleCount);
         }
-        if self.sha256_hex.len() != 64
-            || !self.sha256_hex.chars().all(|c| c.is_ascii_hexdigit())
-        {
+        if self.sha256_hex.len() != 64 || !self.sha256_hex.chars().all(|c| c.is_ascii_hexdigit()) {
             return Err(ManifestWriteError::InvalidSha256);
         }
         if let Some(note) = &self.note {
@@ -150,8 +154,8 @@ impl RecordedManifest {
         let slot_count = (self.candle_count - 1)
             .checked_add(self.gap_count)
             .ok_or(ManifestWriteError::InconsistentTimeRange)?;
-        let slots = i64::try_from(slot_count)
-            .map_err(|_| ManifestWriteError::InconsistentTimeRange)?;
+        let slots =
+            i64::try_from(slot_count).map_err(|_| ManifestWriteError::InconsistentTimeRange)?;
         let expected_span = slots
             .checked_mul(step_ms)
             .ok_or(ManifestWriteError::InconsistentTimeRange)?;
@@ -176,10 +180,19 @@ pub fn render_manifest(manifest: &RecordedManifest) -> Result<String, ManifestWr
     out.push_str(&format!("source={}\n", manifest.source));
     out.push_str(&format!("file_name={}\n", manifest.file_name));
     out.push_str(&format!("candle_count={}\n", manifest.candle_count));
-    out.push_str(&format!("first_open_time_ms={}\n", manifest.first_open_time_ms));
-    out.push_str(&format!("last_open_time_ms={}\n", manifest.last_open_time_ms));
+    out.push_str(&format!(
+        "first_open_time_ms={}\n",
+        manifest.first_open_time_ms
+    ));
+    out.push_str(&format!(
+        "last_open_time_ms={}\n",
+        manifest.last_open_time_ms
+    ));
     out.push_str(&format!("gap_count={}\n", manifest.gap_count));
-    out.push_str(&format!("sha256_hex={}\n", manifest.sha256_hex.to_ascii_lowercase()));
+    out.push_str(&format!(
+        "sha256_hex={}\n",
+        manifest.sha256_hex.to_ascii_lowercase()
+    ));
     if let Some(retrieved) = manifest.retrieved_at_ms {
         out.push_str(&format!("retrieved_at_ms={retrieved}\n"));
     }
@@ -262,7 +275,10 @@ mod tests {
         ));
         let mut manifest = sample();
         manifest.source = "  ".to_string();
-        assert_eq!(manifest.validate(), Err(ManifestWriteError::EmptyField("source")));
+        assert_eq!(
+            manifest.validate(),
+            Err(ManifestWriteError::EmptyField("source"))
+        );
         let mut manifest = sample();
         manifest.file_name = "data/btcusdt_15m_recorded.csv".to_string();
         assert!(manifest.validate().is_err());
@@ -278,14 +294,20 @@ mod tests {
         assert_eq!(manifest.validate(), Err(ManifestWriteError::InvalidSha256));
         let mut manifest = sample();
         manifest.candle_count = 0;
-        assert_eq!(manifest.validate(), Err(ManifestWriteError::ZeroCandleCount));
+        assert_eq!(
+            manifest.validate(),
+            Err(ManifestWriteError::ZeroCandleCount)
+        );
     }
 
     #[test]
     fn time_range_must_match_count_gaps_and_interval() {
         let mut manifest = sample();
         manifest.last_open_time_ms += 900_000;
-        assert_eq!(manifest.validate(), Err(ManifestWriteError::InconsistentTimeRange));
+        assert_eq!(
+            manifest.validate(),
+            Err(ManifestWriteError::InconsistentTimeRange)
+        );
         // Declaring that extra slot as a gap makes it consistent again.
         manifest.gap_count = 1;
         assert!(manifest.validate().is_ok());
@@ -305,10 +327,8 @@ mod tests {
 
     #[test]
     fn write_manifest_creates_parents_and_round_trips() {
-        let dir = std::env::temp_dir().join(format!(
-            "rec_manifest_write_test_{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("rec_manifest_write_test_{}", std::process::id()));
         let path = dir.join("nested").join("btcusdt_15m_recorded.manifest");
         let written = write_manifest(&path, &sample()).unwrap();
         let on_disk = fs::read_to_string(&path).unwrap();

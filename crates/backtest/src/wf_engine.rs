@@ -344,7 +344,10 @@ pub fn walk_forward(
 
 /// Compounded out-of-sample return across folds.
 pub fn oos_compounded(folds: &[FoldResult]) -> f64 {
-    folds.iter().fold(1.0, |acc, fold| acc * (1.0 + fold.oos.ret)) - 1.0
+    folds
+        .iter()
+        .fold(1.0, |acc, fold| acc * (1.0 + fold.oos.ret))
+        - 1.0
 }
 
 /// Sensitivity: compounded OOS return for each total cost per side in

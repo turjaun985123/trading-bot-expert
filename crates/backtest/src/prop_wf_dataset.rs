@@ -257,7 +257,10 @@ mod tests {
         assert_eq!(report.gaps[0].after_index, 3);
         assert_eq!(report.gaps[0].start_ms, 3 * BAR_MS_15M);
         assert_eq!(report.gaps[0].end_ms, 5 * BAR_MS_15M);
-        assert_eq!(report.bars as u64 + report.missing_bars, report.expected_bars);
+        assert_eq!(
+            report.bars as u64 + report.missing_bars,
+            report.expected_bars
+        );
         assert!((report.completeness - 0.9).abs() <= EPS);
     }
 
@@ -294,7 +297,10 @@ mod tests {
             assert_eq!(report.expected_bars, 500);
             assert_eq!(report.missing_bars, dropped as u64);
             assert_eq!(report.bars + dropped, 500);
-            assert_eq!(report.bars as u64 + report.missing_bars, report.expected_bars);
+            assert_eq!(
+                report.bars as u64 + report.missing_bars,
+                report.expected_bars
+            );
             let summed: u64 = report.gaps.iter().map(|gap| gap.missing_bars).sum();
             assert_eq!(summed, report.missing_bars);
             for gap in &report.gaps {

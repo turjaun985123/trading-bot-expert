@@ -60,10 +60,7 @@ fn validate_return(index: usize, fold_return: f64) -> Result<(), EquityError> {
 /// [`EquityError::InvalidStart`] for a non-finite/non-positive start,
 /// [`EquityError::InvalidReturn`] for a non-finite return or one below
 /// `-1.0`, and [`EquityError::NonFiniteEquity`] on overflow.
-pub fn compound_equity(
-    start_equity: f64,
-    fold_returns: &[f64],
-) -> Result<Vec<f64>, EquityError> {
+pub fn compound_equity(start_equity: f64, fold_returns: &[f64]) -> Result<Vec<f64>, EquityError> {
     if !start_equity.is_finite() || start_equity <= 0.0 {
         return Err(EquityError::InvalidStart);
     }
@@ -207,7 +204,10 @@ mod tests {
             let returns = rng.positive_returns(24);
             // Independent check: multiply in reverse order.
             let product: f64 = returns.iter().rev().map(|&r| 1.0 + r).product();
-            assert_close(final_equity(777.0, &returns).expect("valid"), 777.0 * product);
+            assert_close(
+                final_equity(777.0, &returns).expect("valid"),
+                777.0 * product,
+            );
             assert_close(total_return(&returns).expect("valid inputs"), product - 1.0);
             // Compounding beats the naive sum when every fold gains.
             let summed: f64 = returns.iter().sum();
@@ -249,7 +249,10 @@ mod tests {
         }
         // Appending a zero fold changes nothing.
         returns.push(0.0);
-        assert_close(final_equity(100.0, &returns).expect("valid"), previous_final);
+        assert_close(
+            final_equity(100.0, &returns).expect("valid"),
+            previous_final,
+        );
     }
 
     #[test]
@@ -302,7 +305,10 @@ mod tests {
     #[test]
     fn invalid_inputs_are_rejected() {
         for start in [0.0, -100.0, f64::NAN, f64::INFINITY] {
-            assert_eq!(compound_equity(start, &[0.1]), Err(EquityError::InvalidStart));
+            assert_eq!(
+                compound_equity(start, &[0.1]),
+                Err(EquityError::InvalidStart)
+            );
         }
         assert_eq!(
             compound_equity(100.0, &[0.1, -1.01]),
