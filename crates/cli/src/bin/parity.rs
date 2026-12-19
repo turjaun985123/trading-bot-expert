@@ -67,28 +67,19 @@ fn sma_cents_x100(closes: &[i64], period: usize, end: usize) -> i64 {
     sum * 100 / period as i64
 }
 
-fn recorded_slice(path: &str) -> (Vec<i64>, Vec<i64>, Vec<i64>, Vec<i64>) {
+fn recorded_slice(path: &str) -> (Vec<i64>, Vec<i64>) {
     let text = std::fs::read_to_string(path).expect("read recorded dataset");
     let mut opens = Vec::new();
-    let mut highs = Vec::new();
-    let mut lows = Vec::new();
     let mut closes = Vec::new();
     for line in text.lines().skip(1) {
         let fields: Vec<&str> = line.split(',').collect();
         if fields.len() == 6 {
             opens.push(parse_cents(fields[1]));
-            highs.push(parse_cents(fields[2]));
-            lows.push(parse_cents(fields[3]));
             closes.push(parse_cents(fields[4]));
         }
     }
     let start = opens.len().saturating_sub(120);
-    (
-        opens[start..].to_vec(),
-        highs[start..].to_vec(),
-        lows[start..].to_vec(),
-        closes[start..].to_vec(),
-    )
+    (opens[start..].to_vec(), closes[start..].to_vec())
 }
 
 fn trade_bps(exit: i64, entry: i64) -> i64 {
@@ -104,7 +95,7 @@ fn print_recorded() {
     let path = std::env::args()
         .nth(2)
         .unwrap_or_else(|| "data/btcusdt_15m_recorded.csv".to_string());
-    let (opens, highs, lows, closes) = recorded_slice(&path);
+    let (opens, closes) = recorded_slice(&path);
     let n = closes.len();
     let mut crosses = 0_i64;
     let mut previous = 0_i64;
@@ -159,15 +150,17 @@ fn print_recorded() {
     println!("REC_CROSSES={crosses}");
     println!("REC_TRADES={trades}");
     println!("REC_SUM_TRADE_BPS={sum_bps}");
-    print_rsi_regime(&opens, &highs, &lows, &closes);
+    print_rsi_regime(&opens, &closes);
 }
 
-/// Step 5 parity: RSI(14) mean-reversion + ATR regime gate over the
-/// last 120 recorded candles, integer cents math identical to the
-/// Pirbaba Banglish variant. Buy cross below RSI 30.00 with
-/// ATR <= 40 bps of close; exit RSI >= 55.00, stop 300 bps, or
-/// max-hold 96 bars; fills next open, 15 bps/side cost.
-fn print_rsi_regime(opens: &[i64], highs: &[i64], lows: &[i64], closes: &[i64]) {
+/// Step 5 parity: RSI(14) mean-reversion + volatility regime gate
+/// over the last 120 recorded candles, integer cents math identical
+/// to the Pirbaba Banglish variant. Buy cross below RSI 30.00 with
+/// Wilder mean |close change| <= 40 bps of close; exit RSI >= 55.00,
+/// stop 300 bps, or max-hold 96 bars; fills next open, 15 bps/side
+/// cost. (The high/low ATR version miscomputed on released Pirbaba
+/// v0.9.0; see P9 in docs/PIRBABA_PROBLEMS.md.)
+fn print_rsi_regime(opens: &[i64], closes: &[i64]) {
     let n = closes.len();
     let period = 14_usize;
     let mut avg_gain: i64 = (1..=period)
@@ -187,12 +180,11 @@ fn print_rsi_regime(opens: &[i64], highs: &[i64], lows: &[i64], closes: &[i64]) 
             10_000 - 10_000 * loss / (gain + loss)
         }
     };
-    let true_range = |i: usize| -> i64 {
-        (highs[i] - lows[i])
-            .max((highs[i] - closes[i - 1]).abs())
-            .max((lows[i] - closes[i - 1]).abs())
-    };
-    let mut atr: i64 = (1..=period).map(true_range).sum::<i64>() * 1000 / period as i64;
+    let mut vol: i64 = (1..=period)
+        .map(|i| (closes[i] - closes[i - 1]).abs())
+        .sum::<i64>()
+        * 1000
+        / period as i64;
     let mut rsi_prev = rsi_value(avg_gain, avg_loss);
     let mut rsi_cur = rsi_prev;
     let mut entry: Option<i64> = None;
@@ -204,11 +196,11 @@ fn print_rsi_regime(opens: &[i64], highs: &[i64], lows: &[i64], closes: &[i64]) 
         avg_gain = (avg_gain * 13 + diff.max(0) * 1000) / 14;
         avg_loss = (avg_loss * 13 + (-diff).max(0) * 1000) / 14;
         rsi_cur = rsi_value(avg_gain, avg_loss);
-        atr = (atr * 13 + true_range(i) * 1000) / 14;
-        let atr_bps = atr * 10 / closes[i];
+        vol = (vol * 13 + diff.abs() * 1000) / 14;
+        let vol_bps = vol * 10 / closes[i];
         match entry {
             None => {
-                if i + 1 < n && rsi_prev >= 3000 && rsi_cur < 3000 && atr_bps <= 40 {
+                if i + 1 < n && rsi_prev >= 3000 && rsi_cur < 3000 && vol_bps <= 40 {
                     entry = Some(opens[i + 1] * 10_015 / 10_000);
                     entry_bar = i + 1;
                 }
@@ -233,7 +225,7 @@ fn print_rsi_regime(opens: &[i64], highs: &[i64], lows: &[i64], closes: &[i64]) 
     }
     println!("RSI_REGIME_CANDLES={n}");
     println!("RSI_LAST_X100={rsi_cur}");
-    println!("ATR_BPS_LAST={}", atr * 10 / closes[n - 1]);
+    println!("VOL_BPS_LAST={}", vol * 10 / closes[n - 1]);
     println!("RSI_REGIME_TRADES={trades}");
     println!("RSI_REGIME_SUM_BPS={sum_bps}");
     println!("RSI_REGIME_SIGNAL={signal}");

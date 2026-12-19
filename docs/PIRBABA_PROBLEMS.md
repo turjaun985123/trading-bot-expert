@@ -185,3 +185,11 @@ read its own dataset until P2 (JSON/CSV parsing help) lands.
   in the large `mul()` (114 `dhoro` declarations). If that fixes
   parity, the trigger is function size/local count, which the
   20-agent fix wave should bisect.
+
+- Update 2 (CI 50517093379): moving the computation into its own
+  `kaj` function made released v0.9.0 exit 101 with no output.
+  Final workaround: parity volatility gate uses Wilder mean
+  |close change| instead of high/low ATR in BOTH variants
+  (`VOL_BPS_LAST=27`, same trade, RSI_REGIME_SUM_BPS=-100), so no
+  high/low arrays are needed. P9 itself remains open for the
+  creator chat: ATR version at commit `a85e423` is the repro.
