@@ -1,0 +1,61 @@
+# Pirbaba problems log — Trading Bot Expert dogfood
+
+Protocol: every problem the Pirbaba (Banglish) variant hits is logged here
+with minimal repro, expected vs actual, Pirbaba version, severity,
+workaround, and recommended agent count; then sent to the Pirbaba creator
+chat for fixing there. This repo never patches the Pirbaba compiler.
+Version baseline: Pirbaba v0.9.0 (latest release at Step 2, 2026-12-19);
+CI installs the released binary via pirbaba-lang `install.sh`.
+
+Triage first: 3 agents (reproduce, root-cause, scope) before scaling.
+
+## P1 — No WebSocket client in std (Binance live streams blocked)
+- Repro: bot needs `wss://stream.testnet.binance.vision` kline stream;
+  std has net (TCP/UDP) + TlsClient but no WebSocket framing/handshake.
+  ```pirbaba
+  byabohar std;
+  // kaj mul() { dhoro ws = websocket_jog("wss://stream.testnet.binance.vision"); }
+  // ^ no such std item exists to call
+  ```
+- Expected: std WebSocket client (connect, send/recv text frames, ping/pong).
+- Actual: feature absent; only raw TCP/TLS.
+- Severity: high for the live-data step; not blocking Step 2 foundation.
+- Workaround: REST polling over TlsClient in the data step.
+- Recommended agents: 30–50 (big std feature), after 3-agent triage.
+
+## P2 — No JSON parser/serializer in std (Binance REST + fixture parsing)
+- Repro: Binance klines return JSON arrays; parity fixture is a data file.
+  No std JSON item exists to parse either.
+- Expected: std JSON parse/stringify.
+- Actual: absent. The Banglish variant embeds fixture closes as an array
+  literal instead of reading `parity/candles.csv`.
+- Severity: high for the market-data step.
+- Workaround: hand-rolled narrow parser in bot code, or embedded literals.
+- Recommended agents: 10 (small std gap), after 3-agent triage.
+
+## P3 — No HTTP client helper over TlsClient
+- Repro: Binance testnet REST needs HTTP/1.1 request building, header and
+  chunked-response parsing on top of TlsClient; std has no HTTP helper.
+- Expected: std HTTP client wrapper (GET/POST, headers, status).
+- Actual: absent; every project must hand-roll HTTP over TLS.
+- Severity: medium-high for the market-data step.
+- Workaround: hand-rolled minimal HTTP/1.1 in bot code.
+- Recommended agents: 10 (small std gap), after 3-agent triage.
+
+## P4 — No GUI library (Pirbaba variant GUI parity impossible today)
+- Repro: Rust variant gets an egui GUI in its named step; Pirbaba has no
+  windowing/GUI std or library to build the same screens.
+- Expected: a Pirbaba GUI library (window, widgets, chart drawing).
+- Actual: absent entirely.
+- Severity: medium (parity goal), not blocking foundation/CLI steps.
+- Workaround: Pirbaba variant stays CLI-only until a GUI library exists.
+- Recommended agents: 100 (GUI library), after 3-agent triage.
+
+## P5 — No SQLite binding (audit/trade storage)
+- Repro: bot storage design is SQLite (candles, trades, audit log); std
+  has file IO but no SQLite binding.
+- Expected: std or official SQLite binding.
+- Actual: absent.
+- Severity: medium for the storage step.
+- Workaround: append-only file log in the Pirbaba variant.
+- Recommended agents: 30–50 (big std feature), after 3-agent triage.

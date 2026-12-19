@@ -1,0 +1,46 @@
+//! CLI command model shared by the `trading-bot` binary.
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Command {
+    Status,
+    Backtest,
+    Paper,
+    Live,
+    Kill,
+    Help,
+}
+
+pub fn parse_command(arg: Option<&str>) -> Command {
+    match arg {
+        Some("status") => Command::Status,
+        Some("backtest") => Command::Backtest,
+        Some("paper") => Command::Paper,
+        Some("live") => Command::Live,
+        Some("kill") => Command::Kill,
+        _ => Command::Help,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_known_commands() {
+        assert_eq!(parse_command(Some("paper")), Command::Paper);
+        assert_eq!(parse_command(None), Command::Help);
+    }
+}
+
+// Foundation modules (Step 2, 100-agent wave).
+pub mod cmd_args;
+pub mod cmd_config_parse;
+pub mod cmd_confirm;
+pub mod cmd_exit_codes;
+pub mod cmd_help_text;
+pub mod cmd_pair_parse;
+pub mod cmd_progress;
+pub mod cmd_status_format;
+pub mod cmd_table_format;
+pub mod cmd_timeframe_parse;
+pub mod prop_parse;

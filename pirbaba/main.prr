@@ -1,0 +1,47 @@
+// Trading Bot Expert — Pirbaba variant (Banglish), Step 2 foundation slice.
+// Same parity vector as the Rust variant: SMA(3) vs SMA(5) on the fixture
+// closes, integer math scaled x100, plus the risk rule check.
+// Fixture closes are embedded as an array literal today because Pirbaba
+// std has no JSON/CSV helper yet — see docs/PIRBABA_PROBLEMS.md (P2).
+// Binance Spot testnet only in later steps; no API keys, no live trading.
+byabohar std;
+
+kaj sma_x100(closes: &[songkhya; 12], period: songkhya) -> songkhya {
+  dhoro bodlano sum: songkhya = 0;
+  dhoro bodlano i: songkhya = 12 - period;
+  jotokkhon i < 12 {
+    sum = sum + closes[i];
+    i = i + 1;
+  }
+  ferot sum * 100 / period;
+}
+
+kaj mul() -> songkhya {
+  dhoro closes: [songkhya; 12] = [100, 101, 102, 101, 100, 99, 100, 102, 104, 106, 108, 110];
+  dhoro fast: songkhya = sma_x100(&closes, 3);
+  dhoro slow: songkhya = sma_x100(&closes, 5);
+  jodi fast > slow {
+    dhoro a: songkhya = chhapao_line("SIGNAL=LONG");
+  } nahole jodi fast < slow {
+    dhoro b: songkhya = chhapao_line("SIGNAL=SHORT");
+  } nahole {
+    dhoro c: songkhya = chhapao_line("SIGNAL=FLAT");
+  }
+  dhoro d: songkhya = chhapao("SMA_FAST_X100=");
+  dhoro e: songkhya = songkhya_chhapao_line(fast);
+  dhoro f: songkhya = chhapao("SMA_SLOW_X100=");
+  dhoro g: songkhya = songkhya_chhapao_line(slow);
+  dhoro position: songkhya = 1;
+  dhoro max_position: songkhya = 10;
+  dhoro kill_switch: bul = mittha;
+  jodi kill_switch == mittha {
+    jodi position > 0 {
+      jodi position <= max_position {
+        dhoro h: songkhya = chhapao_line("RISK=OK");
+        ferot 0;
+      }
+    }
+  }
+  dhoro k: songkhya = chhapao_line("RISK=BLOCKED");
+  ferot 0;
+}

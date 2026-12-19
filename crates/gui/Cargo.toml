@@ -1,0 +1,11 @@
+[package]
+name = "tbe-gui"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tbe-core = { path = "../core" }
+
+[[bin]]
+name = "trading-bot-gui"
+path = "src/main.rs"

@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/risk",
+    "crates/backtest",
+    "crates/store",
+    "crates/cli",
+    "crates/gui",
+    "crates/brokers/binance",
+]
+
+[workspace.lints.clippy]
+all = "warn"

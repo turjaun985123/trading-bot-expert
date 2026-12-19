@@ -1,0 +1,16 @@
+[package]
+name = "tbe-cli"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tbe-core = { path = "../core" }
+tbe-risk = { path = "../risk" }
+
+[[bin]]
+name = "trading-bot"
+path = "src/main.rs"
+
+[[bin]]
+name = "parity"
+path = "src/bin/parity.rs"

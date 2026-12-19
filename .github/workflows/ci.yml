@@ -1,0 +1,44 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  ci:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format check
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: Build
+        run: cargo build --workspace
+  pirbaba-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install released Pirbaba binary
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/turjaun985123/pirbaba-lang/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Pirbaba version
+        run: pirbaba version || pirbaba -V
+      - name: Rust parity output
+        run: cargo run --quiet -p tbe-cli --bin parity -- parity/candles.csv > /tmp/rust-parity.txt
+      - name: Pirbaba Banglish parity output
+        run: pirbaba chalao pirbaba/main.prr > /tmp/pirbaba-parity.txt
+      - name: Parity must match expected, both variants
+        run: |
+          diff -u parity/expected.txt /tmp/rust-parity.txt
+          diff -u parity/expected.txt /tmp/pirbaba-parity.txt
