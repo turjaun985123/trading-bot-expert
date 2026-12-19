@@ -112,3 +112,20 @@ pub mod strat_take_profit;
 pub mod strat_trailing_stop;
 pub mod strat_trend_filter;
 pub mod strat_volatility_regime;
+
+// Step 3 modules (100-agent wave, BTCUSDT 15m MA crossover).
+pub mod cfg_fixture_label;
+pub mod cfg_symbol_allow;
+pub mod cfg_testnet_guard;
+pub mod data_candle_dedupe;
+pub mod data_candle_sort;
+pub mod data_close_series;
+pub mod data_gap_policy;
+pub mod data_price_cents;
+pub mod data_resample;
+pub mod data_series_stats;
+pub mod prop_ma_cross;
+pub mod prop_series;
+pub mod strat_ma_cross_events;
+pub mod strat_ma_cross_state;
+pub mod ind_sma_stream;

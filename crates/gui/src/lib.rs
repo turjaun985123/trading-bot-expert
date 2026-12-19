@@ -48,3 +48,17 @@ pub mod gui_settings;
 pub mod gui_theme;
 pub mod gui_watchlist;
 pub mod prop_state;
+
+// Step 3 modules (100-agent wave, BTCUSDT 15m MA crossover).
+pub mod gui_backtest_panel;
+pub mod gui_candle_series;
+pub mod gui_candle_tooltip;
+pub mod gui_chart_scale;
+pub mod gui_fetch_status;
+pub mod gui_fixture_banner;
+pub mod gui_live_banner;
+pub mod gui_ma_lines;
+pub mod gui_replay_state;
+pub mod gui_risk_badge;
+pub mod gui_signal_markers;
+pub mod prop_chart;

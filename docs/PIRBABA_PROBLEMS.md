@@ -85,3 +85,15 @@ Triage first: 3 agents (reproduce, root-cause, scope) before scaling.
   `cp -r ~/.local/share/pirbaba/<version>/std pirbaba/std` before
   compiling, plus PIRBABA_HOME set to the install dir.
 - Recommended agents: 5–10 (install/UX), after 3-agent triage.
+
+## Step 3 update (2026-12-19, BTCUSDT 15m MA crossover)
+- No new compiler bug hit. P2 (JSON) and P3 (HTTP helper) remain the
+  blockers for the Pirbaba variant fetching/parsing testnet klines
+  itself: the Banglish variant still embeds the 120 fixture close prices
+  (integer cents) as an array literal, while the Rust variant parses the
+  klines JSON fixture and fetches live testnet data via curl.
+- Workaround unchanged; fix order requested: P2 + P3 first (10 + 10
+  agents after triage), then P1 WebSocket, P5 SQLite, P4 GUI at its gate.
+- Note: live testnet fetch from the build VM returned HTTP 451
+  (2026-12-19); that is a network/region restriction, not a Pirbaba bug.
+  The CI fixture is synthetic testnet-shaped and labelled as such.

@@ -62,3 +62,19 @@ pub mod bn_kline_row;
 pub mod bn_rate_limit;
 pub mod bn_symbol_filters;
 pub mod prop_url;
+
+// Step 3 modules (100-agent wave, BTCUSDT 15m MA crossover).
+pub mod bn_backoff;
+pub mod bn_candle_sanity;
+pub mod bn_error_body;
+pub mod bn_fixture_shape;
+pub mod bn_gap_detect;
+pub mod bn_host_guard;
+pub mod bn_http_response;
+pub mod bn_klines_json;
+pub mod bn_klines_request;
+pub mod bn_no_key_guard;
+pub mod bn_pagination;
+pub mod bn_rate_weight;
+pub mod prop_backoff;
+pub mod prop_klines_json;

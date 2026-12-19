@@ -4,8 +4,11 @@ Rust trading bot expert — CLI + GUI, risk-first, backtest + paper before live.
 
 ## Status (honest)
 
-Step 2 foundation only. Market-agnostic core crates plus a Binance Spot
-**testnet-only** adapter crate. Nothing here trades live money, there are no
+Step 3: BTCUSDT 15m MA crossover (fast 9 / slow 21) on Binance Spot
+**testnet-only** market data — fetch, persistent candle store,
+deterministic replay, and a fees+slippage backtest summary over a
+labelled synthetic testnet-shaped fixture (live fetch from the build VM
+returned HTTP 451; CI never depends on live network). No orders yet. Nothing here trades live money, there are no
 API keys anywhere in this repo, and live Binance endpoints are unreachable:
 the only default base URL is the Spot testnet, and enabling live trading
 requires a future explicit approval step by the owner.
@@ -26,8 +29,8 @@ rewriting the engine.
 - `crates/risk` — position sizing, loss/drawdown limits, kill switch rules
 - `crates/backtest` — replay metrics, fees/slippage modelling helpers
 - `crates/store` — audit log / storage model (SQLite lands in a later step)
-- `crates/cli` — `trading-bot` binary (status / backtest / paper / kill;
-  `live` is refused in this foundation)
+- `crates/cli` — `trading-bot` binary: `fetch` (testnet klines via curl,
+  no keys), `replay`, `backtest-summary`, `status`, `kill`; `live` refused
 - `crates/gui` — GUI state/model shell crate. The real egui/eframe window
   lands in its named GUI step; this shell keeps the shared-engine model
   compiling on all CI platforms without duplicating CLI logic.

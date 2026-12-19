@@ -2,3 +2,5 @@
 *.db
 .env
 config.local.toml
+/data/
+pirbaba/std/

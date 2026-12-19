@@ -38,7 +38,7 @@ jobs:
           echo "PIRBABA_BIN=$PIRBABA_BIN" >> "$GITHUB_ENV"
           "$PIRBABA_BIN" version || "$PIRBABA_BIN" -V
       - name: Rust parity output
-        run: cargo run --quiet -p tbe-cli --bin parity -- parity/candles.csv > /tmp/rust-parity.txt
+        run: cargo run --quiet -p tbe-cli --bin parity -- parity/btcusdt_15m_fixture.json > /tmp/rust-parity.txt
       - name: Pirbaba Banglish parity output
         run: |
           PIRBABA_DEST=$(dirname "$PIRBABA_BIN")

@@ -60,3 +60,18 @@ pub mod store_retention;
 pub mod store_signal_record;
 pub mod store_snapshot;
 pub mod store_trade_record;
+
+// Step 3 modules (100-agent wave, BTCUSDT 15m MA crossover).
+pub mod prop_candle_file;
+pub mod prop_range;
+pub mod store_audit_fetch;
+pub mod store_candle_append;
+pub mod store_candle_binary;
+pub mod store_candle_file;
+pub mod store_compaction;
+pub mod store_file_header;
+pub mod store_index_range;
+pub mod store_integrity;
+pub mod store_path_guard;
+pub mod store_range_query;
+pub mod store_retention_15m;

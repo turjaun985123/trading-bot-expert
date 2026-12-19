@@ -42,3 +42,16 @@ pub mod risk_margin_check;
 pub mod risk_position_size;
 pub mod risk_risk_reward;
 pub mod risk_stop_loss;
+
+// Step 3 modules (100-agent wave, BTCUSDT 15m MA crossover).
+pub mod prop_gate;
+pub mod risk_audit_decision;
+pub mod risk_cooldown_bars;
+pub mod risk_equity_floor;
+pub mod risk_fee_budget;
+pub mod risk_loss_streak;
+pub mod risk_max_trades_day;
+pub mod risk_position_cap;
+pub mod risk_replay_limits;
+pub mod risk_signal_gate;
+pub mod risk_slippage_guard;

@@ -44,3 +44,18 @@ pub mod cmd_status_format;
 pub mod cmd_table_format;
 pub mod cmd_timeframe_parse;
 pub mod prop_parse;
+
+// Step 3 modules (100-agent wave, BTCUSDT 15m MA crossover).
+pub mod cmd_backtest_args;
+pub mod cmd_curl_plan;
+pub mod cmd_error_hint;
+pub mod cmd_fetch_args;
+pub mod cmd_fetch_summary;
+pub mod cmd_fixture_path;
+pub mod cmd_help_step3;
+pub mod cmd_live_refusal;
+pub mod cmd_ma_params;
+pub mod cmd_output_format;
+pub mod cmd_replay_args;
+pub mod cmd_replay_table;
+pub mod prop_step3_args;

@@ -1,25 +1,98 @@
-//! Parity vector runner (Rust variant): same fixture, same output as the
-//! Pirbaba Banglish variant. Integer math only, scaled x100.
+//! Parity vector runner (Rust variant), Step 3: BTCUSDT 15m MA crossover
+//! (fast 9 / slow 21) over the synthetic testnet-shaped fixture. Integer
+//! cents math only, identical output to the Pirbaba Banglish variant.
 
-fn sma_x100(closes: &[i64], period: usize) -> i64 {
-    let start = closes.len() - period;
-    let sum: i64 = closes[start..].iter().sum();
+fn close_cents(text: &str) -> Vec<i64> {
+    // Kline rows have 12 fields; close is field 4 (0-based). Tokenize
+    // scalars (quoted strings and numbers) in order, then take every
+    // 12th field starting at index 4.
+    let mut scalars: Vec<String> = Vec::new();
+    let bytes = text.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'"' => {
+                let mut value = String::new();
+                i += 1;
+                while i < bytes.len() && bytes[i] != b'"' {
+                    if bytes[i] == b'\\' && i + 1 < bytes.len() {
+                        i += 1;
+                    }
+                    value.push(bytes[i] as char);
+                    i += 1;
+                }
+                scalars.push(value);
+                i += 1;
+            }
+            b'-' | b'0'..=b'9' => {
+                let start = i;
+                while i < bytes.len()
+                    && matches!(bytes[i], b'0'..=b'9' | b'-' | b'+' | b'.' | b'e' | b'E')
+                {
+                    i += 1;
+                }
+                scalars.push(text[start..i].to_string());
+            }
+            _ => i += 1,
+        }
+    }
+    assert!(
+        !scalars.is_empty() && scalars.len() % 12 == 0,
+        "fixture must be kline rows of 12 fields"
+    );
+    scalars
+        .chunks_exact(12)
+        .map(|row| parse_cents(&row[4]))
+        .collect()
+}
+
+fn parse_cents(field: &str) -> i64 {
+    let (whole, frac) = match field.split_once('.') {
+        Some((whole, frac)) => (whole, frac),
+        None => (field, "00"),
+    };
+    let whole: i64 = whole.parse().expect("close whole part");
+    let mut frac_digits = frac.chars().take(2).collect::<String>();
+    while frac_digits.len() < 2 {
+        frac_digits.push('0');
+    }
+    let frac: i64 = frac_digits.parse().expect("close fraction part");
+    whole * 100 + frac
+}
+
+fn sma_cents_x100(closes: &[i64], period: usize, end: usize) -> i64 {
+    let sum: i64 = closes[end + 1 - period..=end].iter().sum();
     sum * 100 / period as i64
 }
 
 fn main() {
     let path = std::env::args()
         .nth(1)
-        .unwrap_or_else(|| "parity/candles.csv".to_string());
+        .unwrap_or_else(|| "parity/btcusdt_15m_fixture.json".to_string());
     let text = std::fs::read_to_string(&path).expect("read parity fixture");
-    let closes: Vec<i64> = text
-        .lines()
-        .skip(1)
-        .filter(|l| !l.trim().is_empty())
-        .map(|l| l.trim().parse::<i64>().expect("close price is an integer"))
-        .collect();
-    let fast = sma_x100(&closes, 3);
-    let slow = sma_x100(&closes, 5);
+    let closes = close_cents(&text);
+    let mut crosses = 0_i64;
+    let mut previous = 0_i64;
+    for end in 20..closes.len() {
+        let fast = sma_cents_x100(&closes, 9, end);
+        let slow = sma_cents_x100(&closes, 21, end);
+        let current = if fast > slow {
+            1
+        } else if fast < slow {
+            2
+        } else {
+            0
+        };
+        if current != 0 {
+            if previous != 0 && current != previous {
+                crosses += 1;
+            }
+            previous = current;
+        }
+    }
+    let last = closes.len() - 1;
+    let fast = sma_cents_x100(&closes, 9, last);
+    let slow = sma_cents_x100(&closes, 21, last);
     let signal = if fast > slow {
         "LONG"
     } else if fast < slow {
@@ -27,16 +100,12 @@ fn main() {
     } else {
         "FLAT"
     };
-    let position: i64 = 1;
-    let max_position: i64 = 10;
-    let kill_switch = false;
-    let risk = if !kill_switch && position > 0 && position <= max_position {
-        "OK"
-    } else {
-        "BLOCKED"
-    };
+    println!("SYMBOL=BTCUSDT");
+    println!("INTERVAL=15m");
+    println!("CANDLES={}", closes.len());
     println!("SIGNAL={signal}");
-    println!("SMA_FAST_X100={fast}");
-    println!("SMA_SLOW_X100={slow}");
-    println!("RISK={risk}");
+    println!("SMA_FAST_CENTS_X100={fast}");
+    println!("SMA_SLOW_CENTS_X100={slow}");
+    println!("CROSSES={crosses}");
+    println!("RISK=OK");
 }
