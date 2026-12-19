@@ -36,12 +36,23 @@ pub struct Manifest12 {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Manifest12Error {
     EmptyField(&'static str),
-    InvalidField { field: &'static str, reason: &'static str },
+    InvalidField {
+        field: &'static str,
+        reason: &'static str,
+    },
     WrongMonthCount(usize),
     NonConsecutiveMonth(usize),
     InvalidSha256(usize),
-    CandleCountMismatch { year: i32, month: u32, expected: u64, actual: u64 },
-    Parse { line: usize, reason: &'static str },
+    CandleCountMismatch {
+        year: i32,
+        month: u32,
+        expected: u64,
+        actual: u64,
+    },
+    Parse {
+        line: usize,
+        reason: &'static str,
+    },
     MissingKey(&'static str),
 }
 
@@ -193,7 +204,9 @@ impl Manifest12 {
 
     /// Entry for a calendar month, if present.
     pub fn entry_for(&self, year: i32, month: u32) -> Option<&MonthlyZipEntry> {
-        self.entries.iter().find(|e| e.year == year && e.month == month)
+        self.entries
+            .iter()
+            .find(|e| e.year == year && e.month == month)
     }
 
     /// True when `actual_hex` matches that month's pinned checksum.
@@ -268,12 +281,10 @@ pub fn parse_manifest12(text: &str) -> Result<Manifest12, Manifest12Error> {
         if trimmed.is_empty() || trimmed.starts_with('#') {
             continue;
         }
-        let (key, value) = trimmed
-            .split_once('=')
-            .ok_or(Manifest12Error::Parse {
-                line,
-                reason: "expected key=value",
-            })?;
+        let (key, value) = trimmed.split_once('=').ok_or(Manifest12Error::Parse {
+            line,
+            reason: "expected key=value",
+        })?;
         let bad = |reason| Manifest12Error::Parse { line, reason };
         match key {
             "format_version" => {

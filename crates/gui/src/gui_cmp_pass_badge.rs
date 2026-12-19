@@ -198,14 +198,17 @@ impl PassBadge {
     /// return was higher than buy-and-hold over the same folds; this
     /// is context, not part of the gate.
     pub fn excess_vs_benchmark(&self) -> Option<f64> {
-        self.benchmark_return.map(|benchmark| self.oos_return - benchmark)
+        self.benchmark_return
+            .map(|benchmark| self.oos_return - benchmark)
     }
 
     /// Whether a passing strategy still trailed buy-and-hold, which the
     /// summary calls out so a pass is not mistaken for outperformance.
     pub fn passed_but_trailed_benchmark(&self) -> bool {
         self.verdict == GateVerdict::Pass
-            && self.excess_vs_benchmark().is_some_and(|excess| excess < 0.0)
+            && self
+                .excess_vs_benchmark()
+                .is_some_and(|excess| excess < 0.0)
     }
 
     /// One-line honest summary for display next to the badge.
@@ -323,7 +326,10 @@ mod tests {
         // Even a large gross return is not the after-costs quantity.
         let badge = PassBadge::evaluate(0.50, None, 47, 200, false);
         assert_eq!(badge.verdict, GateVerdict::NotEvaluated);
-        assert_eq!(badge.not_evaluated_reason, Some(NotEvaluatedReason::CostsExcluded));
+        assert_eq!(
+            badge.not_evaluated_reason,
+            Some(NotEvaluatedReason::CostsExcluded)
+        );
         assert!(!badge.verdict.is_pass());
         assert!(badge.summary().contains("gate is after costs"));
     }
@@ -331,13 +337,22 @@ mod tests {
     #[test]
     fn too_few_folds_no_trades_and_non_finite_are_not_evaluated() {
         let few = PassBadge::evaluate(0.10, None, 2, 10, true);
-        assert_eq!(few.not_evaluated_reason, Some(NotEvaluatedReason::TooFewFolds));
+        assert_eq!(
+            few.not_evaluated_reason,
+            Some(NotEvaluatedReason::TooFewFolds)
+        );
         let idle = PassBadge::evaluate(0.0, None, 47, 0, true);
-        assert_eq!(idle.not_evaluated_reason, Some(NotEvaluatedReason::NoTrades));
+        assert_eq!(
+            idle.not_evaluated_reason,
+            Some(NotEvaluatedReason::NoTrades)
+        );
         for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
             let badge = PassBadge::evaluate(bad, None, 47, 10, true);
             assert_eq!(badge.verdict, GateVerdict::NotEvaluated);
-            assert_eq!(badge.not_evaluated_reason, Some(NotEvaluatedReason::NonFiniteReturn));
+            assert_eq!(
+                badge.not_evaluated_reason,
+                Some(NotEvaluatedReason::NonFiniteReturn)
+            );
         }
     }
 

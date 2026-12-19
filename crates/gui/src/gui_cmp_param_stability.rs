@@ -352,7 +352,11 @@ mod tests {
     }
 
     fn panel_of(labels: &[&str]) -> ParamStabilityPanel {
-        let selections = labels.iter().enumerate().map(|(i, l)| sel(i, *l, None)).collect();
+        let selections = labels
+            .iter()
+            .enumerate()
+            .map(|(i, l)| sel(i, *l, None))
+            .collect();
         ParamStabilityPanel::new("MA crossover", selections)
     }
 
@@ -372,7 +376,11 @@ mod tests {
     #[test]
     fn modal_share_and_frequencies_are_counted() {
         let rows = [("MA 9/21", Some(0.01)), ("MA 9/21", Some(-0.02))];
-        let mut sels: Vec<_> = rows.iter().enumerate().map(|(i, r)| sel(i, r.0, r.1)).collect();
+        let mut sels: Vec<_> = rows
+            .iter()
+            .enumerate()
+            .map(|(i, r)| sel(i, r.0, r.1))
+            .collect();
         sels.push(sel(2, "MA 5/30", Some(0.03)));
         sels.push(sel(3, "MA 9/21", None));
         let panel = ParamStabilityPanel::new("MA crossover", sels);
@@ -390,7 +398,11 @@ mod tests {
     #[test]
     fn oos_aggregates_use_supplied_values_only() {
         let oos = [Some(0.02), Some(-0.01), None];
-        let sels = oos.iter().enumerate().map(|(i, o)| sel(i, "RSI14 <30 -> 60", *o)).collect();
+        let sels = oos
+            .iter()
+            .enumerate()
+            .map(|(i, o)| sel(i, "RSI14 <30 -> 60", *o))
+            .collect();
         let panel = ParamStabilityPanel::new("RSI", sels);
         let row = &panel.frequencies()[0];
         assert_eq!(row.oos_folds, 2);

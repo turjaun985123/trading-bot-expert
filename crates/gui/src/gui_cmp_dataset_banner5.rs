@@ -302,9 +302,8 @@ impl CmpDatasetBanner5 {
             ));
         }
         if !self.checksum_verified {
-            warnings.push(
-                "Archive checksum not verified - treat results as unverified.".to_string(),
-            );
+            warnings
+                .push("Archive checksum not verified - treat results as unverified.".to_string());
         }
         if self.source_label == "unknown" || self.period_label == "unknown" {
             warnings
@@ -374,7 +373,14 @@ mod tests {
         let labels: Vec<&str> = rows.iter().map(|row| row.label).collect();
         assert_eq!(
             labels,
-            ["Source", "Period", "Months", "Candles", "Coverage", "Integrity"]
+            [
+                "Source",
+                "Period",
+                "Months",
+                "Candles",
+                "Coverage",
+                "Integrity"
+            ]
         );
         assert_eq!(
             rows[0].line(),

@@ -274,8 +274,14 @@ pub fn build_text_report(meta: &CmpExportMeta, rows: &[CmpExportRow]) -> String 
         }
     }
 
-    let passes = rows.iter().filter(|r| r.verdict() == CmpExportVerdict::Pass).count();
-    let fails = rows.iter().filter(|r| r.verdict() == CmpExportVerdict::Fail).count();
+    let passes = rows
+        .iter()
+        .filter(|r| r.verdict() == CmpExportVerdict::Pass)
+        .count();
+    let fails = rows
+        .iter()
+        .filter(|r| r.verdict() == CmpExportVerdict::Fail)
+        .count();
     out.push_str(&format!(
         "\nPass gate (OOS return > 0 after costs): {passes} passed, {fails} failed.\n"
     ));
@@ -376,7 +382,10 @@ mod tests {
         let mut unmeasured = row("RSI mean-reversion", 5.0);
         unmeasured.folds = 0;
         assert_eq!(unmeasured.verdict(), CmpExportVerdict::Unknown);
-        assert_eq!(row("RSI + regime", f64::NAN).verdict(), CmpExportVerdict::Unknown);
+        assert_eq!(
+            row("RSI + regime", f64::NAN).verdict(),
+            CmpExportVerdict::Unknown
+        );
     }
 
     #[test]
@@ -421,9 +430,9 @@ mod tests {
         let csv = build_csv_report(&meta(), &rows);
         assert!(csv.contains(&format!("{CMP_EXPORT_CSV_HEADER}\r\n")));
         assert!(csv.contains("Buy-and-hold,,true,47,120,-12.34,-8.50,41.25,BENCHMARK\r\n"));
-        assert!(csv.contains(
-            "RSI mean-reversion,fast 9 slow 21,false,47,120,,-8.50,41.25,UNKNOWN\r\n"
-        ));
+        assert!(
+            csv.contains("RSI mean-reversion,fast 9 slow 21,false,47,120,,-8.50,41.25,UNKNOWN\r\n")
+        );
         assert!(!csv.contains("inf"));
     }
 
@@ -441,7 +450,10 @@ mod tests {
         let mut bare = meta();
         bare.title.clear();
         bare.symbol.clear();
-        assert_eq!(export_filename(&bare, CmpExportFormat::Csv), "strategy-comparison.csv");
+        assert_eq!(
+            export_filename(&bare, CmpExportFormat::Csv),
+            "strategy-comparison.csv"
+        );
         assert_eq!(fmt_signed_pct(1.5), "+1.50%");
         assert_eq!(fmt_signed_pct(f64::NAN), "n/a");
     }

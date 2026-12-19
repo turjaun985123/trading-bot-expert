@@ -308,7 +308,10 @@ mod tests {
             assert_eq!(pair[0].end_ms_exclusive(), pair[1].start_ms);
             assert!(pair[0].start_ms < pair[1].start_ms);
         }
-        assert_eq!(EXPECTED_MONTHS[11].end_ms_exclusive(), DATASET_END_MS_EXCLUSIVE);
+        assert_eq!(
+            EXPECTED_MONTHS[11].end_ms_exclusive(),
+            DATASET_END_MS_EXCLUSIVE
+        );
         for (spec, label) in EXPECTED_MONTHS.iter().zip(EXPECTED_MONTH_LABELS.iter()) {
             assert_eq!(spec.label, *label);
             assert_eq!(spec.candle_count, spec.days as usize * CANDLES_PER_DAY);
@@ -337,7 +340,10 @@ mod tests {
             DATASET_LAST_OPEN_TIME_MS - DATASET_FIRST_OPEN_TIME_MS,
             (DATASET_CANDLE_COUNT as i64 - 1) * INTERVAL_MS
         );
-        assert_eq!(DATASET_LAST_OPEN_TIME_MS + INTERVAL_MS, DATASET_END_MS_EXCLUSIVE);
+        assert_eq!(
+            DATASET_LAST_OPEN_TIME_MS + INTERVAL_MS,
+            DATASET_END_MS_EXCLUSIVE
+        );
     }
 
     #[test]
@@ -348,7 +354,10 @@ mod tests {
             Some(DATASET_LAST_OPEN_TIME_MS)
         );
         assert_eq!(expected_open_time_ms(DATASET_CANDLE_COUNT), None);
-        assert_eq!(candle_index_of_open_time_ms(DATASET_FIRST_OPEN_TIME_MS), Some(0));
+        assert_eq!(
+            candle_index_of_open_time_ms(DATASET_FIRST_OPEN_TIME_MS),
+            Some(0)
+        );
         assert_eq!(
             candle_index_of_open_time_ms(DATASET_LAST_OPEN_TIME_MS),
             Some(DATASET_CANDLE_COUNT - 1)
@@ -365,10 +374,14 @@ mod tests {
     fn expected_open_time_rejects_outside_and_unaligned() {
         assert!(is_expected_open_time_ms(DATASET_FIRST_OPEN_TIME_MS));
         assert!(is_expected_open_time_ms(DATASET_LAST_OPEN_TIME_MS));
-        assert!(!is_expected_open_time_ms(DATASET_FIRST_OPEN_TIME_MS - INTERVAL_MS));
+        assert!(!is_expected_open_time_ms(
+            DATASET_FIRST_OPEN_TIME_MS - INTERVAL_MS
+        ));
         assert!(!is_expected_open_time_ms(DATASET_END_MS_EXCLUSIVE));
         assert!(!is_expected_open_time_ms(DATASET_FIRST_OPEN_TIME_MS + 1));
-        assert!(!is_expected_open_time_ms(DATASET_FIRST_OPEN_TIME_MS + INTERVAL_MS / 2));
+        assert!(!is_expected_open_time_ms(
+            DATASET_FIRST_OPEN_TIME_MS + INTERVAL_MS / 2
+        ));
         assert_eq!(candle_index_of_open_time_ms(DATASET_END_MS_EXCLUSIVE), None);
     }
 

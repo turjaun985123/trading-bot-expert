@@ -192,8 +192,7 @@ fn print_rsi_regime(opens: &[i64], highs: &[i64], lows: &[i64], closes: &[i64]) 
             .max((highs[i] - closes[i - 1]).abs())
             .max((lows[i] - closes[i - 1]).abs())
     };
-    let mut atr: i64 =
-        (1..=period).map(true_range).sum::<i64>() * 1000 / period as i64;
+    let mut atr: i64 = (1..=period).map(true_range).sum::<i64>() * 1000 / period as i64;
     let mut rsi_prev = rsi_value(avg_gain, avg_loss);
     let mut rsi_cur = rsi_prev;
     let mut entry: Option<i64> = None;

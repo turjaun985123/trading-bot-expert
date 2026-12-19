@@ -412,8 +412,8 @@ mod tests {
         let raw = [
             FIRST_MS,
             FIRST_MS + 60_000, // one minute off the 15m grid
-            FIRST_US + 500, // sub-millisecond remainder
-            1_764_547_200, // seconds: unknown unit
+            FIRST_US + 500,    // sub-millisecond remainder
+            1_764_547_200,     // seconds: unknown unit
             FIRST_US + GRID_15M_US,
         ];
         let report = check_alignment(&raw, GRID_15M_MS);

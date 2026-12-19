@@ -159,7 +159,9 @@ impl CmpSensPanel {
         if self.rows.is_empty() {
             return false;
         }
-        self.rows.iter().all(|row| row.missing_standard_levels_bps.is_empty())
+        self.rows
+            .iter()
+            .all(|row| row.missing_standard_levels_bps.is_empty())
     }
 }
 
@@ -191,7 +193,10 @@ pub fn build_cmp_sensitivity_panel(inputs: &[CmpSensInput]) -> CmpSensPanel {
         .iter()
         .filter_map(|strategy| build_row(*strategy, &kept))
         .collect();
-    CmpSensPanel { rows, cost_levels_bps }
+    CmpSensPanel {
+        rows,
+        cost_levels_bps,
+    }
 }
 
 fn build_row(strategy: CmpSensStrategy, kept: &[CmpSensInput]) -> Option<CmpSensRow> {
@@ -322,8 +327,16 @@ mod tests {
     fn sorted_rows_cells_and_unusable_dropped() {
         let mut inputs = sweep(CmpSensStrategy::RsiRegime, [4.0, 3.0, 2.0, 1.0, 0.5]);
         inputs.reverse();
-        inputs.extend(sweep(CmpSensStrategy::MaCrossover, [1.0, 0.5, 0.0, -0.5, -1.0]));
-        inputs.push(CmpSensInput::new(CmpSensStrategy::RsiMeanReversion, -5.0, 9.0, 1));
+        inputs.extend(sweep(
+            CmpSensStrategy::MaCrossover,
+            [1.0, 0.5, 0.0, -0.5, -1.0],
+        ));
+        inputs.push(CmpSensInput::new(
+            CmpSensStrategy::RsiMeanReversion,
+            -5.0,
+            9.0,
+            1,
+        ));
         inputs.push(CmpSensInput::new(
             CmpSensStrategy::RsiMeanReversion,
             15.0,
@@ -358,9 +371,15 @@ mod tests {
     fn pass_gate_excludes_benchmark_and_zero() {
         let mut inputs = sweep(CmpSensStrategy::RsiMeanReversion, [5.0, 4.0, 3.0, 2.0, 1.0]);
         inputs.extend(sweep(CmpSensStrategy::BuyAndHold, [8.0; 5]));
-        inputs.extend(sweep(CmpSensStrategy::MaCrossover, [2.0, 1.0, 0.0, -1.0, -2.0]));
+        inputs.extend(sweep(
+            CmpSensStrategy::MaCrossover,
+            [2.0, 1.0, 0.0, -1.0, -2.0],
+        ));
         let panel = build_cmp_sensitivity_panel(&inputs);
-        assert_eq!(panel.passing_at_default(), vec![CmpSensStrategy::RsiMeanReversion]);
+        assert_eq!(
+            panel.passing_at_default(),
+            vec![CmpSensStrategy::RsiMeanReversion]
+        );
         let bench = panel.row_for(CmpSensStrategy::BuyAndHold).unwrap();
         assert!(!bench.passes_at_default && bench.cells.iter().all(|c| !c.passes_gate));
         assert_eq!(bench.verdict_label, "Benchmark \u{2014} reference only");
@@ -373,15 +392,30 @@ mod tests {
         // +2% at 10 bps, -2% at 15 bps: crossing halfway, 12.5 bps.
         let mut inputs = sweep(CmpSensStrategy::MaCrossover, [6.0, 4.0, 2.0, -2.0, -4.0]);
         inputs.extend(sweep(CmpSensStrategy::RsiRegime, [9.0, 8.0, 7.0, 6.0, 5.0]));
-        inputs.extend(sweep(CmpSensStrategy::BuyAndHold, [-1.0, -2.0, -3.0, -4.0, -5.0]));
-        inputs.push(CmpSensInput::new(CmpSensStrategy::RsiMeanReversion, 15.0, 1.0, 2));
+        inputs.extend(sweep(
+            CmpSensStrategy::BuyAndHold,
+            [-1.0, -2.0, -3.0, -4.0, -5.0],
+        ));
+        inputs.push(CmpSensInput::new(
+            CmpSensStrategy::RsiMeanReversion,
+            15.0,
+            1.0,
+            2,
+        ));
         let panel = build_cmp_sensitivity_panel(&inputs);
-        match panel.row_for(CmpSensStrategy::MaCrossover).unwrap().break_even {
+        match panel
+            .row_for(CmpSensStrategy::MaCrossover)
+            .unwrap()
+            .break_even
+        {
             CmpSensBreakEven::CrossesAt(cost) => close(cost, 12.5),
             other => panic!("expected crossing, got {other:?}"),
         }
         let regime = panel.row_for(CmpSensStrategy::RsiRegime).unwrap();
-        assert!(matches!(regime.break_even, CmpSensBreakEven::PositiveThroughSweep));
+        assert!(matches!(
+            regime.break_even,
+            CmpSensBreakEven::PositiveThroughSweep
+        ));
         let bench = panel.row_for(CmpSensStrategy::BuyAndHold).unwrap();
         assert!(matches!(bench.break_even, CmpSensBreakEven::NeverPositive));
         let rsi = panel.row_for(CmpSensStrategy::RsiMeanReversion).unwrap();

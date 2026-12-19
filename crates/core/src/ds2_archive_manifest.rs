@@ -15,8 +15,7 @@
 use std::fmt;
 
 /// Header comment written as the first line of a rendered manifest.
-pub const ARCHIVE_MANIFEST_HEADER: &str =
-    "# trading-bot-expert recorded-data archive manifest v1";
+pub const ARCHIVE_MANIFEST_HEADER: &str = "# trading-bot-expert recorded-data archive manifest v1";
 
 /// Candles in one day of 15-minute bars (24 * 4).
 pub const CANDLES_PER_DAY_15M: u64 = 96;
@@ -94,7 +93,10 @@ impl ArchiveMonth {
         let bytes = text.as_bytes();
         let shape_ok = bytes.len() == 7
             && bytes[4] == b'-'
-            && bytes.iter().enumerate().all(|(i, b)| i == 4 || b.is_ascii_digit());
+            && bytes
+                .iter()
+                .enumerate()
+                .all(|(i, b)| i == 4 || b.is_ascii_digit());
         if !shape_ok {
             return Err(ArchiveManifestError::InvalidMonth(text.to_string()));
         }
@@ -291,7 +293,10 @@ impl ArchiveManifest {
         let mut text = String::from(ARCHIVE_MANIFEST_HEADER);
         text.push('\n');
         for entry in &self.entries {
-            text.push_str(&format!("{} {} {}\n", entry.month, entry.zip_name, entry.sha256));
+            text.push_str(&format!(
+                "{} {} {}\n",
+                entry.month, entry.zip_name, entry.sha256
+            ));
         }
         text
     }
@@ -356,7 +361,9 @@ mod tests {
         assert_eq!(dec.to_string(), "2025-12");
         assert_eq!(dec.next().to_string(), "2026-01");
         assert_eq!(dec.next().next().to_string(), "2026-02");
-        for bad in ["2025-13", "2025-00", "2025-1", "25-12", "2025/12", "abcd-ef"] {
+        for bad in [
+            "2025-13", "2025-00", "2025-1", "25-12", "2025/12", "abcd-ef",
+        ] {
             let parsed = ArchiveMonth::parse(bad);
             assert!(
                 matches!(parsed, Err(ArchiveManifestError::InvalidMonth(_))),
@@ -368,8 +375,14 @@ mod tests {
     #[test]
     fn expected_candles_follow_month_lengths() {
         // Dec 2025: 31 days; Feb 2026: 28 days (2026 not a leap year).
-        assert_eq!(entry(2025, 12, DIGEST_A).month().expected_candles_15m(), 2_976);
-        assert_eq!(entry(2026, 2, DIGEST_A).month().expected_candles_15m(), 2_688);
+        assert_eq!(
+            entry(2025, 12, DIGEST_A).month().expected_candles_15m(),
+            2_976
+        );
+        assert_eq!(
+            entry(2026, 2, DIGEST_A).month().expected_candles_15m(),
+            2_688
+        );
         assert_eq!(ArchiveMonth::new(2024, 2).unwrap().days_in_month(), 29);
         assert_eq!(sample().expected_candles_15m(), 2_976 + 2_976 + 2_688);
     }
@@ -442,7 +455,9 @@ mod tests {
     fn verify_digest_reports_mismatch_and_unknown_month() {
         let manifest = sample();
         let dec = ArchiveMonth::new(2025, 12).unwrap();
-        assert!(manifest.verify_digest(dec, &DIGEST_A.to_ascii_uppercase()).is_ok());
+        assert!(manifest
+            .verify_digest(dec, &DIGEST_A.to_ascii_uppercase())
+            .is_ok());
         assert!(matches!(
             manifest.verify_digest(dec, DIGEST_B),
             Err(ArchiveManifestError::DigestMismatch { month, .. }) if month == dec

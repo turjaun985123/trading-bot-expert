@@ -263,10 +263,12 @@ fn build_report(
             present.insert(ts_ms);
         }
     }
-    let bounds = window.or_else(|| match (present.iter().next(), present.iter().next_back()) {
-        (Some(&first), Some(&last)) => Some((first, last)),
-        _ => None,
-    });
+    let bounds = window.or_else(
+        || match (present.iter().next(), present.iter().next_back()) {
+            (Some(&first), Some(&last)) => Some((first, last)),
+            _ => None,
+        },
+    );
     let mut report = GapReport {
         interval_ms,
         window_start_ms: bounds.map(|(start, _)| start),
@@ -302,7 +304,9 @@ fn build_report(
             interval_ms,
             first_missing_ms,
             last_missing_ms,
-            missing_slots: last_slot_index.saturating_sub(first_slot_index).saturating_add(1),
+            missing_slots: last_slot_index
+                .saturating_sub(first_slot_index)
+                .saturating_add(1),
             first_slot_index,
             last_slot_index,
             after_ms,
@@ -398,8 +402,8 @@ mod tests {
 
     #[test]
     fn duplicates_off_grid_outside_and_invalid_inputs() {
-        let report = gap_report_15m_in_window(&[M, M, M + 1, 9 * M, 0, 2 * M], 0, 2 * M)
-            .expect("valid");
+        let report =
+            gap_report_15m_in_window(&[M, M, M + 1, 9 * M, 0, 2 * M], 0, 2 * M).expect("valid");
         assert_eq!(report.duplicate_count, 1);
         assert_eq!(report.off_grid_count, 1);
         assert_eq!(report.outside_window_count, 1);

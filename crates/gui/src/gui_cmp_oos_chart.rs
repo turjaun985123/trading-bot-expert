@@ -191,7 +191,11 @@ impl CmpOosChartModel {
     /// configured), so they are directly comparable by eye.
     pub fn build(inputs: &[CmpSeriesInput], config: CmpChartConfig) -> Self {
         let config = config.sanitized();
-        let fold_count = inputs.iter().map(|i| i.fold_returns.len()).max().unwrap_or(0);
+        let fold_count = inputs
+            .iter()
+            .map(|i| i.fold_returns.len())
+            .max()
+            .unwrap_or(0);
         let series: Vec<Vec<f64>> = inputs.iter().map(|i| compound(&i.fold_returns)).collect();
 
         let mut equity_min = f64::MAX;
@@ -352,7 +356,10 @@ mod tests {
         assert!(!model.curves[1].passes_gate);
         assert!(model.any_strategy_passes());
 
-        let losing = vec![CmpSeriesInput::new(CmpStrategyKind::RsiRegime, vec![-0.01, 0.005])];
+        let losing = vec![CmpSeriesInput::new(
+            CmpStrategyKind::RsiRegime,
+            vec![-0.01, 0.005],
+        )];
         let model = CmpOosChartModel::build(&losing, CmpChartConfig::default());
         assert!(!model.any_strategy_passes());
     }
@@ -384,7 +391,10 @@ mod tests {
         assert_eq!(model.curves[1].rank, 3);
         let best = model.best_strategy().expect("a strategy exists");
         assert_eq!(best.kind, CmpStrategyKind::MaCrossover);
-        assert_eq!(model.ranked_labels(), vec!["Buy & hold", "MA crossover", "RSI reversion"]);
+        assert_eq!(
+            model.ranked_labels(),
+            vec!["Buy & hold", "MA crossover", "RSI reversion"]
+        );
     }
 
     #[test]

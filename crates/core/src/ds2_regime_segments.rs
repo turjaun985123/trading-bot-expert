@@ -58,7 +58,11 @@ impl Default for RegimeConfig {
     /// One day of 15-minute bars (96), 1 bp/bar threshold, runs shorter
     /// than 16 bars (4 hours) smoothed away.
     fn default() -> Self {
-        Self { window: 96, slope_threshold_bps: 1.0, min_run: 16 }
+        Self {
+            window: 96,
+            slope_threshold_bps: 1.0,
+            min_run: 16,
+        }
     }
 }
 
@@ -210,7 +214,11 @@ pub fn segment_regimes(closes: &[f64], config: &RegimeConfig) -> Vec<Segment> {
 pub fn regime_shares(segments: &[Segment]) -> RegimeShares {
     let total: usize = segments.iter().map(|s| s.len()).sum();
     if total == 0 {
-        return RegimeShares { up_trend: 0.0, down_trend: 0.0, range: 0.0 };
+        return RegimeShares {
+            up_trend: 0.0,
+            down_trend: 0.0,
+            range: 0.0,
+        };
     }
     let bars = |regime: Regime| -> f64 {
         segments
@@ -313,7 +321,10 @@ mod tests {
     use super::*;
 
     fn approx(actual: f64, expected: f64, eps: f64) {
-        assert!((actual - expected).abs() < eps, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < eps,
+            "expected {expected}, got {actual}"
+        );
     }
 
     fn linear(start: f64, step: f64, n: usize) -> Vec<f64> {
@@ -323,7 +334,11 @@ mod tests {
     // Window 10 leaves 9 unclassified head bars; min_run 16 smooths
     // that head run into the regime that follows.
     fn small_config() -> RegimeConfig {
-        RegimeConfig { window: 10, slope_threshold_bps: 1.0, min_run: 16 }
+        RegimeConfig {
+            window: 10,
+            slope_threshold_bps: 1.0,
+            min_run: 16,
+        }
     }
 
     #[test]
@@ -383,7 +398,11 @@ mod tests {
         assert_eq!(segment_count(&segments, Regime::UpTrend), 1);
         assert_eq!(segment_count(&segments, Regime::DownTrend), 1);
         let shares = regime_shares(&segments);
-        approx(shares.up_trend + shares.down_trend + shares.range, 1.0, 1e-12);
+        approx(
+            shares.up_trend + shares.down_trend + shares.range,
+            1.0,
+            1e-12,
+        );
         assert!(shares.up_trend > 0.2 && shares.down_trend > 0.2);
     }
 
@@ -396,7 +415,10 @@ mod tests {
         closes.extend((1..=5).map(|i| peak - i as f64));
         let trough = *closes.last().expect("non-empty");
         closes.extend((1..=200).map(|i| trough + 0.5 * i as f64));
-        let config = RegimeConfig { min_run: 20, ..small_config() };
+        let config = RegimeConfig {
+            min_run: 20,
+            ..small_config()
+        };
         let segments = segment_regimes(&closes, &config);
         assert_eq!(segment_count(&segments, Regime::DownTrend), 0);
         assert_eq!(segments.last().expect("non-empty").end, closes.len());
@@ -418,17 +440,33 @@ mod tests {
         assert!(RegimeConfig::default().is_valid());
         let closes = linear(100.0, 0.5, 50);
         for bad in [
-            RegimeConfig { window: 1, ..small_config() },
-            RegimeConfig { slope_threshold_bps: -0.5, ..small_config() },
-            RegimeConfig { slope_threshold_bps: f64::INFINITY, ..small_config() },
-            RegimeConfig { min_run: 0, ..small_config() },
+            RegimeConfig {
+                window: 1,
+                ..small_config()
+            },
+            RegimeConfig {
+                slope_threshold_bps: -0.5,
+                ..small_config()
+            },
+            RegimeConfig {
+                slope_threshold_bps: f64::INFINITY,
+                ..small_config()
+            },
+            RegimeConfig {
+                min_run: 0,
+                ..small_config()
+            },
         ] {
             assert!(!bad.is_valid());
             assert!(segment_regimes(&closes, &bad).is_empty());
             assert!(label_series(&closes, &bad).is_empty());
         }
         let shares = regime_shares(&[]);
-        approx(shares.up_trend + shares.down_trend + shares.range, 0.0, 1e-12);
+        approx(
+            shares.up_trend + shares.down_trend + shares.range,
+            0.0,
+            1e-12,
+        );
     }
 
     #[test]

@@ -105,7 +105,7 @@ impl std::error::Error for CoverageError {}
 /// Leap years are divisible by 4, except century years, which must be
 /// divisible by 400 (2000 was a leap year; 1900 was not).
 pub fn is_leap_year(year: i32) -> bool {
-    year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400))
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
 /// Returns the number of days in `month` of `year`, or `None` if
@@ -138,7 +138,7 @@ pub fn days_in_year(year: i32) -> u32 {
 /// Returns how many candles of `interval_minutes` fit in one day, or
 /// `None` if the interval is zero or does not divide 1,440 evenly.
 pub fn candles_per_day(interval_minutes: u32) -> Option<u32> {
-    if interval_minutes == 0 || !MINUTES_PER_DAY.is_multiple_of(interval_minutes) {
+    if interval_minutes == 0 || MINUTES_PER_DAY % interval_minutes != 0 {
         return None;
     }
     Some(MINUTES_PER_DAY / interval_minutes)

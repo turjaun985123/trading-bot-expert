@@ -251,7 +251,14 @@ impl RegimeBadge {
             Some(r) if r <= ATR_RATIO_ELEVATED_MAX => AtrState::Elevated,
             Some(_) => AtrState::Volatile,
         };
-        Self { ema, adx, atr, ema_slope_fraction, adx14, atr_ratio }
+        Self {
+            ema,
+            adx,
+            atr,
+            ema_slope_fraction,
+            adx14,
+            atr_ratio,
+        }
     }
 
     /// Outcome of one named filter, for the variant that uses it.
@@ -308,7 +315,11 @@ impl RegimeBadge {
             None => "EMA unknown".to_string(),
         };
         let adx = match self.adx14 {
-            Some(v) => format!("ADX {v:.1} {} {}", self.adx.label(), self.adx.outcome().label()),
+            Some(v) => format!(
+                "ADX {v:.1} {} {}",
+                self.adx.label(),
+                self.adx.outcome().label()
+            ),
             None => "ADX unknown".to_string(),
         };
         let atr = match self.atr_ratio {
@@ -319,7 +330,10 @@ impl RegimeBadge {
             ),
             None => "ATR/close unknown".to_string(),
         };
-        format!("Regime: {} ({ema}, {adx}, {atr})", self.summary_state().label())
+        format!(
+            "Regime: {} ({ema}, {adx}, {atr})",
+            self.summary_state().label()
+        )
     }
 }
 
@@ -339,7 +353,10 @@ mod tests {
     }
 
     fn approx(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -385,7 +402,10 @@ mod tests {
         assert_eq!(badge.summary_state(), RegimeSummary::Mixed);
         assert_eq!(badge.pass_count(), 1);
         // Elevated ATR (ratio 0.006) is a presentation split: still fail.
-        let elevated = RegimeBadge::classify(RegimeInputs { atr14: Some(60.0), ..inputs() });
+        let elevated = RegimeBadge::classify(RegimeInputs {
+            atr14: Some(60.0),
+            ..inputs()
+        });
         assert_eq!(elevated.atr, AtrState::Elevated);
         assert_eq!(elevated.atr.outcome(), FilterOutcome::Fail);
     }
@@ -399,10 +419,19 @@ mod tests {
         });
         assert_eq!(badge.ema, EmaTrendState::Unknown);
         assert_eq!(badge.passes_filter(RegimeFilterKind::EmaSlope), None);
-        assert_eq!(badge.passes_filter(RegimeFilterKind::AdxRanging), Some(true));
+        assert_eq!(
+            badge.passes_filter(RegimeFilterKind::AdxRanging),
+            Some(true)
+        );
         assert_eq!(badge.summary_state(), RegimeSummary::Incomplete);
-        assert_eq!(badge.outcome_for(RegimeFilterKind::EmaSlope), FilterOutcome::Unknown);
-        assert_eq!(badge.outcome_for(RegimeFilterKind::AdxRanging), FilterOutcome::Pass);
+        assert_eq!(
+            badge.outcome_for(RegimeFilterKind::EmaSlope),
+            FilterOutcome::Unknown
+        );
+        assert_eq!(
+            badge.outcome_for(RegimeFilterKind::AdxRanging),
+            FilterOutcome::Pass
+        );
         assert_eq!(
             badge.outcome_for(RegimeFilterKind::AtrVolatilityGate),
             FilterOutcome::Pass
@@ -424,14 +453,20 @@ mod tests {
         assert_eq!(badge.atr, AtrState::Unknown);
         assert_eq!(badge.pass_count(), 0);
         // Zero close would divide by zero: unknown, not a panic.
-        let zero = RegimeBadge::classify(RegimeInputs { close: Some(0.0), ..inputs() });
+        let zero = RegimeBadge::classify(RegimeInputs {
+            close: Some(0.0),
+            ..inputs()
+        });
         assert_eq!(zero.atr, AtrState::Unknown);
         assert_eq!(zero.atr_ratio, None);
     }
 
     #[test]
     fn summary_text_shows_readings_and_states() {
-        let badge = RegimeBadge::classify(RegimeInputs { atr14: Some(60.0), ..inputs() });
+        let badge = RegimeBadge::classify(RegimeInputs {
+            atr14: Some(60.0),
+            ..inputs()
+        });
         assert_eq!(
             badge.summary(),
             "Regime: mixed (EMA rising +1.20% pass, ADX 18.0 ranging pass, ATR/close 0.0060 elevated fail)"

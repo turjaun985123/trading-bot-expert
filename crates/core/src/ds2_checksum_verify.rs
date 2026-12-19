@@ -107,7 +107,10 @@ pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     if a.len() != b.len() {
         return false;
     }
-    a.iter().zip(b.iter()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+    a.iter()
+        .zip(b.iter())
+        .fold(0u8, |acc, (x, y)| acc | (x ^ y))
+        == 0
 }
 
 /// Parses one `sha256sum` line: GNU text/binary, single-space, BSD, and
@@ -193,7 +196,6 @@ pub enum Verification {
     /// No entry (or no actual digest) exists for the requested file.
     NotFound,
 }
-
 
 /// Verifies `actual_hash` against a single parsed entry.
 pub fn verify_entry(entry: &ChecksumEntry, actual_hash: &str) -> Verification {
@@ -358,7 +360,10 @@ mod tests {
     #[test]
     fn rejects_malformed_lines() {
         assert_eq!(parse_line("   "), Err(ChecksumParseError::EmptyLine));
-        assert_eq!(parse_line(HASH_A), Err(ChecksumParseError::MissingSeparator));
+        assert_eq!(
+            parse_line(HASH_A),
+            Err(ChecksumParseError::MissingSeparator)
+        );
         assert_eq!(
             parse_line("abcd  file.zip"),
             Err(ChecksumParseError::InvalidHashLength { found: 4 })
@@ -381,7 +386,10 @@ mod tests {
         let bad = format!("{HASH_A}  a.zip\nnot-a-hash  b.zip\n");
         let err = parse_checksum_file(&bad).unwrap_err();
         assert_eq!(err.line_number, 2);
-        assert_eq!(err.source, ChecksumParseError::InvalidHashLength { found: 10 });
+        assert_eq!(
+            err.source,
+            ChecksumParseError::InvalidHashLength { found: 10 }
+        );
     }
 
     #[test]
@@ -418,7 +426,10 @@ mod tests {
         let name = "BTCUSDT-15m-2025-12.zip";
         assert_eq!(verify_file(&entries, name, HASH_A), Verification::Match);
         assert_eq!(verify_file(&entries, name, HASH_B), Verification::Mismatch);
-        assert_eq!(verify_file(&entries, name, "xyz"), Verification::InvalidActual);
+        assert_eq!(
+            verify_file(&entries, name, "xyz"),
+            Verification::InvalidActual
+        );
         assert_eq!(
             verify_file(&entries, "BTCUSDT-15m-2026-12.zip", HASH_A),
             Verification::NotFound
@@ -427,9 +438,8 @@ mod tests {
 
     #[test]
     fn verify_all_tallies_each_outcome() {
-        let content = format!(
-            "{HASH_A}  a.zip\n{HASH_B}  b.zip\n{HASH_A}  c.zip\n{HASH_B}  d.zip\n"
-        );
+        let content =
+            format!("{HASH_A}  a.zip\n{HASH_B}  b.zip\n{HASH_A}  c.zip\n{HASH_B}  d.zip\n");
         let entries = parse_checksum_file(&content).unwrap();
         let actuals = [("a.zip", HASH_A), ("b.zip", HASH_A), ("c.zip", "not-hex")];
         let report = verify_all(&entries, &actuals);
@@ -448,5 +458,4 @@ mod tests {
         let one = parse_checksum_file(&format!("{HASH_A}  a.zip\n")).unwrap();
         assert!(verify_all(&one, &[("a.zip", HASH_A)]).all_matched());
     }
-
 }

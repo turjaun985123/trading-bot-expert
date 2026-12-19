@@ -28,11 +28,17 @@ impl CompareStrategy {
     ];
     /// Stable lowercase label used in serialized audit lines.
     pub fn as_str(self) -> &'static str {
-        Self::LABELS.iter().find(|(s, _)| *s == self).map_or("unknown", |(_, l)| *l)
+        Self::LABELS
+            .iter()
+            .find(|(s, _)| *s == self)
+            .map_or("unknown", |(_, l)| *l)
     }
     /// Parses a label produced by [`CompareStrategy::as_str`].
     pub fn parse(label: &str) -> Option<Self> {
-        Self::LABELS.iter().find(|(_, l)| *l == label).map(|(s, _)| *s)
+        Self::LABELS
+            .iter()
+            .find(|(_, l)| *l == label)
+            .map(|(s, _)| *s)
     }
 }
 
@@ -56,11 +62,17 @@ impl CompareEventKind {
     ];
     /// Stable lowercase label used in serialized audit lines.
     pub fn as_str(self) -> &'static str {
-        Self::LABELS.iter().find(|(k, _)| *k == self).map_or("unknown", |(_, l)| *l)
+        Self::LABELS
+            .iter()
+            .find(|(k, _)| *k == self)
+            .map_or("unknown", |(_, l)| *l)
     }
     /// Parses a label produced by [`CompareEventKind::as_str`].
     pub fn parse(label: &str) -> Option<Self> {
-        Self::LABELS.iter().find(|(_, l)| *l == label).map(|(k, _)| *k)
+        Self::LABELS
+            .iter()
+            .find(|(_, l)| *l == label)
+            .map(|(k, _)| *k)
     }
     /// Whether this event ends the run; no entry may follow it.
     pub fn is_terminal(self) -> bool {
@@ -158,7 +170,11 @@ impl CompareAuditLog {
 
     /// Records run start at `t` (ms); `folds` bounds later fold indices.
     pub fn record_started(&mut self, t: i64, dataset: &str, folds: u32) -> AuditResult {
-        match (!self.entries.is_empty(), dataset.trim().is_empty(), folds == 0) {
+        match (
+            !self.entries.is_empty(),
+            dataset.trim().is_empty(),
+            folds == 0,
+        ) {
             (true, _, _) => return Err(E::Lifecycle("run_started must be first".into())),
             (_, true, _) => return Err(E::Lifecycle("empty dataset label".into())),
             (_, _, true) => return Err(E::FoldOutOfRange),
@@ -188,7 +204,17 @@ impl CompareAuditLog {
         if !self.seen_folds.insert((s, fold)) {
             return Err(E::DuplicateFold);
         }
-        self.push(t, K::FoldEvaluated, Some(s), Some(fold), Some(bps), Some(trades), None, p, "")
+        self.push(
+            t,
+            K::FoldEvaluated,
+            Some(s),
+            Some(fold),
+            Some(bps),
+            Some(trades),
+            None,
+            p,
+            "",
+        )
     }
 
     /// Records `s`'s verdict from compounded `bps`; > 0 passes. Returns it.
@@ -198,8 +224,22 @@ impl CompareAuditLog {
             return Err(E::DuplicateVerdict);
         }
         let passed = bps > 0;
-        let detail = if passed { "oos>0 after costs" } else { "oos<=0 after costs" };
-        self.push(t, K::StrategyVerdict, Some(s), None, Some(bps), None, Some(passed), "", detail)?;
+        let detail = if passed {
+            "oos>0 after costs"
+        } else {
+            "oos<=0 after costs"
+        };
+        self.push(
+            t,
+            K::StrategyVerdict,
+            Some(s),
+            None,
+            Some(bps),
+            None,
+            Some(passed),
+            "",
+            detail,
+        )?;
         Ok(passed)
     }
 
@@ -209,13 +249,21 @@ impl CompareAuditLog {
         if !completed && detail.trim().is_empty() {
             return Err(E::Lifecycle("empty failure reason".into()));
         }
-        let kind = if completed { K::RunCompleted } else { K::RunFailed };
+        let kind = if completed {
+            K::RunCompleted
+        } else {
+            K::RunFailed
+        };
         self.push(t, kind, None, None, None, None, None, "", detail)
     }
 
     /// Strategies whose verdict passed, in verdict order; empty is valid.
     pub fn passed_strategies(&self) -> Vec<CompareStrategy> {
-        self.entries.iter().filter(|e| e.passed == Some(true)).filter_map(|e| e.strategy).collect()
+        self.entries
+            .iter()
+            .filter(|e| e.passed == Some(true))
+            .filter_map(|e| e.strategy)
+            .collect()
     }
 
     /// Serializes every entry to one escaped line, in order.
@@ -255,9 +303,13 @@ impl CompareAuditLog {
                 return Err(E::MalformedLine("verdict contradicts return".into()));
             }
             // Keep duplicate guards consistent for any later appends.
-            let fold_key = e.strategy.zip(e.fold_index).filter(|_| e.kind == K::FoldEvaluated);
+            let fold_key = e
+                .strategy
+                .zip(e.fold_index)
+                .filter(|_| e.kind == K::FoldEvaluated);
             log.seen_folds.extend(fold_key);
-            log.seen_verdicts.extend(e.strategy.filter(|_| e.kind == K::StrategyVerdict));
+            log.seen_verdicts
+                .extend(e.strategy.filter(|_| e.kind == K::StrategyVerdict));
             log.entries.push(e);
         }
         Ok(log)
@@ -305,7 +357,9 @@ impl CompareAuditLog {
 }
 
 fn escape(text: &str) -> String {
-    text.replace('\\', "\\\\").replace('|', "\\p").replace('\n', "\\n")
+    text.replace('\\', "\\\\")
+        .replace('|', "\\p")
+        .replace('\n', "\\n")
 }
 
 fn unescape(text: &str) -> String {
@@ -393,16 +447,23 @@ mod tests {
 
     fn started() -> CompareAuditLog {
         let mut log = CompareAuditLog::new("step5-compare-1").expect("id");
-        log.record_started(1_000, "BTCUSDT 15m 12m wf 30d/7d/7d", 47).expect("start");
+        log.record_started(1_000, "BTCUSDT 15m 12m wf 30d/7d/7d", 47)
+            .expect("start");
         log
     }
     #[test]
     fn full_run_records_folds_verdicts_and_completion() {
         let mut log = started();
-        log.record_fold(1_100, S::MaCrossover, 0, "fast=9,slow=21", -120, 14).expect("fold");
-        log.record_fold(1_200, S::RsiRegime, 0, "rsi=14,buy<30,exit>=60", 45, 3).expect("fold");
-        assert!(!log.record_verdict(1_300, S::MaCrossover, -1_799).expect("verdict"));
-        assert!(log.record_verdict(1_400, S::RsiRegime, 210).expect("verdict"));
+        log.record_fold(1_100, S::MaCrossover, 0, "fast=9,slow=21", -120, 14)
+            .expect("fold");
+        log.record_fold(1_200, S::RsiRegime, 0, "rsi=14,buy<30,exit>=60", 45, 3)
+            .expect("fold");
+        assert!(!log
+            .record_verdict(1_300, S::MaCrossover, -1_799)
+            .expect("verdict"));
+        assert!(log
+            .record_verdict(1_400, S::RsiRegime, 210)
+            .expect("verdict"));
         log.record_terminal(1_500, true, "done").expect("complete");
         assert_eq!(log.entries().len(), 6);
         assert!(log.is_terminated());
@@ -411,18 +472,26 @@ mod tests {
     #[test]
     fn zero_return_fails_the_gate() {
         let mut log = started();
-        assert!(!log.record_verdict(1_100, S::BuyAndHold, 0).expect("verdict"));
+        assert!(!log
+            .record_verdict(1_100, S::BuyAndHold, 0)
+            .expect("verdict"));
         assert!(log.passed_strategies().is_empty());
         assert_eq!(log.entries()[1].passed, Some(false));
     }
     #[test]
     fn lifecycle_is_enforced() {
         let mut log = CompareAuditLog::new("run-a").expect("id");
-        assert!(log.record_fold(1, S::MaCrossover, 0, "fast=5,slow=21", 0, 0).is_err());
+        assert!(log
+            .record_fold(1, S::MaCrossover, 0, "fast=5,slow=21", 0, 0)
+            .is_err());
         log.record_started(10, "dataset", 2).expect("start");
         assert!(log.record_started(11, "dataset", 2).is_err());
-        log.record_terminal(12, false, "checksum mismatch").expect("fail");
-        assert_eq!(log.record_terminal(13, true, "late"), Err(E::AlreadyTerminated));
+        log.record_terminal(12, false, "checksum mismatch")
+            .expect("fail");
+        assert_eq!(
+            log.record_terminal(13, true, "late"),
+            Err(E::AlreadyTerminated)
+        );
         assert!(CompareAuditLog::new("  ").is_err());
         assert!(CompareAuditLog::new("a|b").is_err());
         let mut log = CompareAuditLog::new("run-b").expect("id");
@@ -434,26 +503,41 @@ mod tests {
     fn duplicates_and_out_of_range_folds_are_rejected() {
         let mut log = started();
         let p = "rsi=7,buy<25,exit>=50";
-        log.record_fold(1_100, S::RsiReversion, 3, p, 10, 2).expect("fold");
-        assert_eq!(log.record_fold(1_200, S::RsiReversion, 3, p, 10, 2), Err(E::DuplicateFold));
-        assert_eq!(log.record_fold(1_200, S::RsiReversion, 47, p, 10, 2), Err(E::FoldOutOfRange));
-        log.record_verdict(1_300, S::RsiReversion, -5).expect("verdict");
-        assert_eq!(log.record_verdict(1_400, S::RsiReversion, 500), Err(E::DuplicateVerdict));
+        log.record_fold(1_100, S::RsiReversion, 3, p, 10, 2)
+            .expect("fold");
+        assert_eq!(
+            log.record_fold(1_200, S::RsiReversion, 3, p, 10, 2),
+            Err(E::DuplicateFold)
+        );
+        assert_eq!(
+            log.record_fold(1_200, S::RsiReversion, 47, p, 10, 2),
+            Err(E::FoldOutOfRange)
+        );
+        log.record_verdict(1_300, S::RsiReversion, -5)
+            .expect("verdict");
+        assert_eq!(
+            log.record_verdict(1_400, S::RsiReversion, 500),
+            Err(E::DuplicateVerdict)
+        );
     }
     #[test]
     fn timestamps_must_not_go_backwards() {
         let mut log = started();
         let early = log.record_fold(999, S::MaCrossover, 0, "fast=5,slow=21", 0, 0);
         assert_eq!(early, Err(E::NonMonotonicTime));
-        log.record_fold(1_000, S::MaCrossover, 0, "fast=5,slow=21", 0, 0).expect("equal ok");
+        log.record_fold(1_000, S::MaCrossover, 0, "fast=5,slow=21", 0, 0)
+            .expect("equal ok");
         assert_eq!(log.entries()[1].seq, 1);
     }
     #[test]
     fn lines_round_trip_and_tampering_is_rejected() {
         let mut log = started();
-        log.record_fold(1_100, S::RsiRegime, 0, "rsi=14|adx<25", -33, 1).expect("fold");
-        log.record_verdict(1_200, S::RsiRegime, -33).expect("verdict");
-        log.record_terminal(1_300, true, "done \\ all").expect("complete");
+        log.record_fold(1_100, S::RsiRegime, 0, "rsi=14|adx<25", -33, 1)
+            .expect("fold");
+        log.record_verdict(1_200, S::RsiRegime, -33)
+            .expect("verdict");
+        log.record_terminal(1_300, true, "done \\ all")
+            .expect("complete");
         let lines = log.to_lines();
         let restored = CompareAuditLog::from_lines(&lines).expect("restore");
         assert_eq!(restored.entries(), log.entries());

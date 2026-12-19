@@ -140,7 +140,9 @@ impl MergeOutcome {
 /// Why a merge or continuity check could not run.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MergeError {
-    InvalidInterval { interval_ms: i64 },
+    InvalidInterval {
+        interval_ms: i64,
+    },
     Duplicate {
         open_time_ms: i64,
         first_label: String,
@@ -328,8 +330,7 @@ mod tests {
         let december = MonthlyCandleSet::new("2025-12", vec![at(2, 3.0), at(0, 1.0), at(1, 2.0)]);
         let boundary = MonthlyCandleSet::new("extra", vec![at(3, 4.0)]);
         let outcome =
-            merge_monthly_15m(vec![january, december, boundary], DuplicatePolicy::Reject)
-                .unwrap();
+            merge_monthly_15m(vec![january, december, boundary], DuplicatePolicy::Reject).unwrap();
         assert_eq!(outcome.input_count, 6);
         assert_eq!(outcome.duplicates_removed(), 0);
         assert_eq!(

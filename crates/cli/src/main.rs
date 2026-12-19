@@ -191,11 +191,8 @@ fn cmd_walk_forward(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-
 fn cmd_strategy_compare(args: &[String]) -> Result<(), String> {
-    use tbe_backtest::strat_engine::{
-        family_sensitivity, walk_forward_family, Family, Indicators,
-    };
+    use tbe_backtest::strat_engine::{family_sensitivity, walk_forward_family, Family, Indicators};
     let candles = load_recorded(args)?;
     let fee_bps: f64 = opt_parse(args, "--fee-bps", 10.0)?;
     let slippage_bps: f64 = opt_parse(args, "--slippage-bps", 5.0)?;

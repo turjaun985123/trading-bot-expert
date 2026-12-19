@@ -260,7 +260,10 @@ pub fn classify_volatilities(
     volatilities: &[Option<f64>],
     thresholds: RegimeThresholds,
 ) -> Vec<Option<VolRegime>> {
-    volatilities.iter().map(|v| v.and_then(|x| thresholds.classify(x))).collect()
+    volatilities
+        .iter()
+        .map(|v| v.and_then(|x| thresholds.classify(x)))
+        .collect()
 }
 
 /// How many windows fell into each regime bucket.
@@ -279,7 +282,9 @@ impl RegimeCounts {
     }
     /// Windows that received a regime.
     pub fn classified(&self) -> usize {
-        self.low.saturating_add(self.normal).saturating_add(self.high)
+        self.low
+            .saturating_add(self.normal)
+            .saturating_add(self.high)
     }
     /// Count for one regime.
     pub fn count(&self, regime: VolRegime) -> usize {
@@ -331,7 +336,10 @@ mod tests {
     use super::*;
     fn approx(actual: Option<f64>, expected: f64) {
         let value = actual.expect("expected a value");
-        assert!((value - expected).abs() < 1e-9, "expected {expected}, got {value}");
+        assert!(
+            (value - expected).abs() < 1e-9,
+            "expected {expected}, got {value}"
+        );
     }
     #[test]
     fn log_returns_align_and_skip_invalid() {
@@ -347,7 +355,10 @@ mod tests {
     }
     #[test]
     fn realized_volatility_is_population_stdev() {
-        approx(realized_volatility_of_returns(&[0.01, -0.01, 0.01, -0.01]), 0.01);
+        approx(
+            realized_volatility_of_returns(&[0.01, -0.01, 0.01, -0.01]),
+            0.01,
+        );
         approx(realized_volatility(&[100.0, 110.0, 121.0, 133.1]), 0.0);
         approx(realized_volatility(&[50.0, 50.0, 50.0]), 0.0);
         assert!(realized_volatility_of_returns(&[]).is_none());
@@ -365,9 +376,17 @@ mod tests {
             .skip(1)
             .collect::<Option<Vec<f64>>>()
             .expect("all valid");
-        approx(rolling[3], realized_volatility_of_returns(&returns[0..3]).expect("v"));
-        approx(rolling[5], realized_volatility_of_returns(&returns[2..5]).expect("v"));
-        assert!(rolling_realized_volatility(&closes, 0).iter().all(|v| v.is_none()));
+        approx(
+            rolling[3],
+            realized_volatility_of_returns(&returns[0..3]).expect("v"),
+        );
+        approx(
+            rolling[5],
+            realized_volatility_of_returns(&returns[2..5]).expect("v"),
+        );
+        assert!(rolling_realized_volatility(&closes, 0)
+            .iter()
+            .all(|v| v.is_none()));
         assert!(rolling_realized_volatility(&[], 3).is_empty());
         let bad = [100.0, 101.0, f64::NAN, 102.0, 103.0, 104.0, 105.0];
         let rolling = rolling_realized_volatility(&bad, 2);
@@ -415,7 +434,14 @@ mod tests {
     #[test]
     fn counts_and_fractions() {
         let t = RegimeThresholds::new(0.002, 0.005).expect("valid");
-        let vols = [Some(0.001), Some(0.003), Some(0.004), Some(0.009), None, Some(f64::NAN)];
+        let vols = [
+            Some(0.001),
+            Some(0.003),
+            Some(0.004),
+            Some(0.009),
+            None,
+            Some(f64::NAN),
+        ];
         assert_eq!(
             classify_volatilities(&vols, t),
             vec![
@@ -428,7 +454,10 @@ mod tests {
             ]
         );
         let counts = count_regimes(&vols, t);
-        assert_eq!((counts.low, counts.normal, counts.high, counts.unclassified), (1, 2, 1, 2));
+        assert_eq!(
+            (counts.low, counts.normal, counts.high, counts.unclassified),
+            (1, 2, 1, 2)
+        );
         assert_eq!(counts.total(), 6);
         approx(counts.fraction(VolRegime::Normal), 0.5);
         assert_eq!(RegimeCounts::default().fraction(VolRegime::Low), None);
@@ -436,7 +465,10 @@ mod tests {
     #[test]
     fn annualized_scaling() {
         approx(annualized_volatility(0.01, 10_000.0), 1.0);
-        approx(annualized_volatility(0.002, BARS_PER_YEAR_15M), 0.002 * BARS_PER_YEAR_15M.sqrt());
+        approx(
+            annualized_volatility(0.002, BARS_PER_YEAR_15M),
+            0.002 * BARS_PER_YEAR_15M.sqrt(),
+        );
         assert!(annualized_volatility(-0.01, 100.0).is_none());
         assert!(annualized_volatility(0.01, 0.0).is_none());
     }

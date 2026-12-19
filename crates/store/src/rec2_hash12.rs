@@ -67,15 +67,24 @@ impl fmt::Display for HashAlgorithm {
 /// Why a [`DatasetHashRecord`] failed validation or parsing.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HashRecordError {
-    BadTextField { field: &'static str },
-    BadInterval { interval_ms: i64 },
-    BadRange { first_ms: i64, last_ms: i64 },
+    BadTextField {
+        field: &'static str,
+    },
+    BadInterval {
+        interval_ms: i64,
+    },
+    BadRange {
+        first_ms: i64,
+        last_ms: i64,
+    },
     EmptyDataset,
     BadDigest {
         algorithm: HashAlgorithm,
         digest_hex: String,
     },
-    BadLine { reason: &'static str },
+    BadLine {
+        reason: &'static str,
+    },
 }
 
 impl fmt::Display for HashRecordError {
@@ -135,17 +144,17 @@ fn check_text(field: &'static str, value: &str) -> Result<String, HashRecordErro
 /// [`DatasetHashRecord::validated`] before trusting or storing it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DatasetHashRecord {
-    pub dataset: String,         // label, e.g. file name
-    pub symbol: String,          // e.g. BTCUSDT
-    pub interval_ms: i64,        // bar spacing (900_000 for 15m)
-    pub first_ms: i64,           // first bar open time, epoch ms
-    pub last_ms: i64,            // last bar open time, epoch ms
-    pub rows: u64,               // data rows, header excluded
-    pub byte_len: u64,           // exact byte length of hashed file
+    pub dataset: String,  // label, e.g. file name
+    pub symbol: String,   // e.g. BTCUSDT
+    pub interval_ms: i64, // bar spacing (900_000 for 15m)
+    pub first_ms: i64,    // first bar open time, epoch ms
+    pub last_ms: i64,     // last bar open time, epoch ms
+    pub rows: u64,        // data rows, header excluded
+    pub byte_len: u64,    // exact byte length of hashed file
     pub algorithm: HashAlgorithm,
-    pub digest_hex: String,      // normalised lowercase hex digest
-    pub source: String,          // provenance, e.g. archive name
-    pub recorded_at_ms: i64,     // when this record was written
+    pub digest_hex: String,  // normalised lowercase hex digest
+    pub source: String,      // provenance, e.g. archive name
+    pub recorded_at_ms: i64, // when this record was written
 }
 
 impl DatasetHashRecord {
@@ -218,8 +227,8 @@ impl DatasetHashRecord {
         let bad = |reason| HashRecordError::BadLine { reason };
         let i64_at = |i: usize| parts[i].parse::<i64>().map_err(|_| bad("bad integer"));
         let u64_at = |i: usize| parts[i].parse::<u64>().map_err(|_| bad("bad count"));
-        let algorithm = HashAlgorithm::from_label(parts[7])
-            .ok_or_else(|| bad("unknown algorithm label"))?;
+        let algorithm =
+            HashAlgorithm::from_label(parts[7]).ok_or_else(|| bad("unknown algorithm label"))?;
         DatasetHashRecord {
             dataset: parts[0].to_string(),
             symbol: parts[1].to_string(),
@@ -247,15 +256,19 @@ pub struct FieldMismatch {
 
 impl fmt::Display for FieldMismatch {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}: expected {}, actual {}", self.field, self.expected, self.actual)
+        write!(
+            f,
+            "{}: expected {}, actual {}",
+            self.field, self.expected, self.actual
+        )
     }
 }
 
 /// Outcome of comparing an expected record against what was found.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MismatchReport {
-    pub dataset: String,             // label from the expected record
-    pub checked_fields: usize,       // how many fields were compared
+    pub dataset: String,                // label from the expected record
+    pub checked_fields: usize,          // how many fields were compared
     pub mismatches: Vec<FieldMismatch>, // empty means match
 }
 
@@ -283,7 +296,10 @@ impl MismatchReport {
     /// One-line summary naming the differing fields.
     pub fn summary_line(&self) -> String {
         if self.is_match() {
-            return format!("{}: MATCH ({} fields checked)", self.dataset, self.checked_fields);
+            return format!(
+                "{}: MATCH ({} fields checked)",
+                self.dataset, self.checked_fields
+            );
         }
         let fields: Vec<&str> = self.mismatches.iter().map(|m| m.field).collect();
         format!(
@@ -330,13 +346,23 @@ pub fn compare_records(expected: &DatasetHashRecord, actual: &DatasetHashRecord)
     let mut m = Vec::new();
     push_if_diff(&mut m, "dataset", &expected.dataset, &actual.dataset);
     push_if_diff(&mut m, "symbol", &expected.symbol, &actual.symbol);
-    push_if_diff(&mut m, "interval_ms", &expected.interval_ms, &actual.interval_ms);
+    push_if_diff(
+        &mut m,
+        "interval_ms",
+        &expected.interval_ms,
+        &actual.interval_ms,
+    );
     push_if_diff(&mut m, "first_ms", &expected.first_ms, &actual.first_ms);
     push_if_diff(&mut m, "last_ms", &expected.last_ms, &actual.last_ms);
     push_if_diff(&mut m, "rows", &expected.rows, &actual.rows);
     push_if_diff(&mut m, "byte_len", &expected.byte_len, &actual.byte_len);
     push_if_diff(&mut m, "algorithm", &expected.algorithm, &actual.algorithm);
-    push_if_diff(&mut m, "digest_hex", &expected.digest_hex, &actual.digest_hex);
+    push_if_diff(
+        &mut m,
+        "digest_hex",
+        &expected.digest_hex,
+        &actual.digest_hex,
+    );
     MismatchReport {
         dataset: expected.dataset.clone(),
         checked_fields: 9,
@@ -412,16 +438,25 @@ mod tests {
     fn validation_rejects_bad_inputs() {
         let mut bad = record();
         bad.digest_hex = "abcd".to_string();
-        assert!(matches!(bad.validated(), Err(HashRecordError::BadDigest { .. })));
+        assert!(matches!(
+            bad.validated(),
+            Err(HashRecordError::BadDigest { .. })
+        ));
         let mut bad = record();
         bad.last_ms = bad.first_ms - M15;
-        assert!(matches!(bad.validated(), Err(HashRecordError::BadRange { .. })));
+        assert!(matches!(
+            bad.validated(),
+            Err(HashRecordError::BadRange { .. })
+        ));
         let mut bad = record();
         bad.rows = 0;
         assert_eq!(bad.validated(), Err(HashRecordError::EmptyDataset));
         let mut bad = record();
         bad.dataset = "d|csv".to_string();
-        assert!(matches!(bad.validated(), Err(HashRecordError::BadTextField { .. })));
+        assert!(matches!(
+            bad.validated(),
+            Err(HashRecordError::BadTextField { .. })
+        ));
     }
 
     #[test]

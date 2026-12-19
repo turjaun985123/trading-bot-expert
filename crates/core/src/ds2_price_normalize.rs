@@ -177,7 +177,10 @@ fn format_scaled(value: i128, decimals: u32) -> String {
     let int_part = magnitude / divisor;
     let frac_part = magnitude % divisor;
     let sign = if value < 0 { "-" } else { "" };
-    format!("{sign}{int_part}.{frac_part:0width$}", width = decimals as usize)
+    format!(
+        "{sign}{int_part}.{frac_part:0width$}",
+        width = decimals as usize
+    )
 }
 
 /// Parses a price string into integer cents, rounding half away from zero
@@ -283,7 +286,10 @@ mod tests {
     #[test]
     fn normalizes_price_forms_to_two_decimals() {
         assert_eq!(normalize_price_str("67234.1"), Ok("67234.10".to_string()));
-        assert_eq!(normalize_price_str("067234.100"), Ok("67234.10".to_string()));
+        assert_eq!(
+            normalize_price_str("067234.100"),
+            Ok("67234.10".to_string())
+        );
         assert_eq!(normalize_price_str("+67234.10"), Ok("67234.10".to_string()));
         assert_eq!(normalize_price_str("  12  "), Ok("12.00".to_string()));
         assert_eq!(normalize_price_str(".5"), Ok("0.50".to_string()));

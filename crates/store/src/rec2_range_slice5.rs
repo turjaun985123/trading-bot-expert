@@ -60,7 +60,12 @@ pub struct FoldSpec {
 impl FoldSpec {
     /// Creates a spec, rejecting non-positive or non-multiple durations.
     pub fn new(train_ms: i64, test_ms: i64, step_ms: i64, bar_ms: i64) -> Result<Self, SliceError> {
-        let spec = Self { train_ms, test_ms, step_ms, bar_ms };
+        let spec = Self {
+            train_ms,
+            test_ms,
+            step_ms,
+            bar_ms,
+        };
         spec.validate()?;
         Ok(spec)
     }
@@ -78,7 +83,10 @@ impl FoldSpec {
     /// Checks every duration is positive and a whole multiple of the bar.
     pub fn validate(&self) -> Result<(), SliceError> {
         if self.bar_ms <= 0 {
-            return Err(SliceError::NonPositive { field: "bar_ms", value: self.bar_ms });
+            return Err(SliceError::NonPositive {
+                field: "bar_ms",
+                value: self.bar_ms,
+            });
         }
         for (field, value) in [
             ("train_ms", self.train_ms),
@@ -89,7 +97,11 @@ impl FoldSpec {
                 return Err(SliceError::NonPositive { field, value });
             }
             if (value / self.bar_ms) * self.bar_ms != value {
-                return Err(SliceError::NotBarMultiple { field, value, bar_ms: self.bar_ms });
+                return Err(SliceError::NotBarMultiple {
+                    field,
+                    value,
+                    bar_ms: self.bar_ms,
+                });
             }
         }
         Ok(())
@@ -155,15 +167,9 @@ impl FoldWindow {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SliceError {
     /// A range start is after its end.
-    StartAfterEnd {
-        start_ms: i64,
-        end_ms: i64,
-    },
+    StartAfterEnd { start_ms: i64, end_ms: i64 },
     /// A spec duration is zero or negative.
-    NonPositive {
-        field: &'static str,
-        value: i64,
-    },
+    NonPositive { field: &'static str, value: i64 },
     /// A spec duration is not a whole multiple of the bar interval.
     NotBarMultiple {
         field: &'static str,
@@ -178,7 +184,6 @@ pub enum SliceError {
     },
 }
 
-
 impl fmt::Display for SliceError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -188,10 +193,18 @@ impl fmt::Display for SliceError {
             Self::NonPositive { field, value } => {
                 write!(f, "{field} must be positive, got {value}")
             }
-            Self::NotBarMultiple { field, value, bar_ms } => {
+            Self::NotBarMultiple {
+                field,
+                value,
+                bar_ms,
+            } => {
                 write!(f, "{field} {value} is not a multiple of bar {bar_ms}")
             }
-            Self::NotStrictlyIncreasing { index, previous_ms, found_ms } => write!(
+            Self::NotStrictlyIncreasing {
+                index,
+                previous_ms,
+                found_ms,
+            } => write!(
                 f,
                 "bar {index} open {found_ms} is not after previous {previous_ms}"
             ),
@@ -255,7 +268,8 @@ pub fn range_with_warmup(
 /// `None` for empty input. A fold whose test end exceeds this would be
 /// scored on a truncated window and is therefore not emitted.
 pub fn coverage_end_ms(rows: &[FoldBar], bar_ms: i64) -> Option<i64> {
-    rows.last().map(|last| last.open_time_ms.saturating_add(bar_ms))
+    rows.last()
+        .map(|last| last.open_time_ms.saturating_add(bar_ms))
 }
 
 /// Rejects duplicate or out-of-order open times, which would otherwise
@@ -290,7 +304,9 @@ pub fn extract_folds(rows: &[FoldBar], spec: &FoldSpec) -> Result<Vec<FoldWindow
     let mut folds = Vec::new();
     let mut index = 0usize;
     loop {
-        let offset = i64::try_from(index).ok().and_then(|k| k.checked_mul(spec.step_ms));
+        let offset = i64::try_from(index)
+            .ok()
+            .and_then(|k| k.checked_mul(spec.step_ms));
         let Some(train_start_ms) = offset.and_then(|o| anchor_ms.checked_add(o)) else {
             break;
         };
@@ -330,7 +346,12 @@ mod tests {
     use super::*;
 
     fn bar(open_time_ms: i64) -> FoldBar {
-        FoldBar { open_time_ms, open: 100.0, close: 100.5, volume: 1.25 }
+        FoldBar {
+            open_time_ms,
+            open: 100.0,
+            close: 100.5,
+            volume: 1.25,
+        }
     }
 
     fn daily_bars(days: i64) -> Vec<FoldBar> {
@@ -357,14 +378,26 @@ mod tests {
     fn inverted_range_and_bad_spec_are_rejected() {
         let rows = daily_bars(3);
         let err = slice_range(&rows, 2 * DAY_MS, DAY_MS).expect_err("inverted");
-        assert_eq!(err, SliceError::StartAfterEnd { start_ms: 2 * DAY_MS, end_ms: DAY_MS });
+        assert_eq!(
+            err,
+            SliceError::StartAfterEnd {
+                start_ms: 2 * DAY_MS,
+                end_ms: DAY_MS
+            }
+        );
         assert!(matches!(
             FoldSpec::new(0, DAY_MS, DAY_MS, DAY_MS),
-            Err(SliceError::NonPositive { field: "train_ms", .. })
+            Err(SliceError::NonPositive {
+                field: "train_ms",
+                ..
+            })
         ));
         assert!(matches!(
             FoldSpec::new(DAY_MS + 1, DAY_MS, DAY_MS, DAY_MS),
-            Err(SliceError::NotBarMultiple { field: "train_ms", .. })
+            Err(SliceError::NotBarMultiple {
+                field: "train_ms",
+                ..
+            })
         ));
         assert_eq!(expected_bars(7 * DAY_MS, FIFTEEN_MIN_MS), Some(672));
         assert_eq!(expected_bars(DAY_MS + 1, DAY_MS), None);
@@ -407,8 +440,15 @@ mod tests {
         let folds = extract_folds(&daily_bars(40), &daily_spec()).expect("extract");
         assert_eq!(folds.len(), 1);
         // Exactly 37 days fits, because coverage ends at day 37.
-        assert_eq!(extract_folds(&daily_bars(37), &daily_spec()).expect("extract").len(), 1);
-        assert!(extract_folds(&[], &daily_spec()).expect("empty ok").is_empty());
+        assert_eq!(
+            extract_folds(&daily_bars(37), &daily_spec())
+                .expect("extract")
+                .len(),
+            1
+        );
+        assert!(extract_folds(&[], &daily_spec())
+            .expect("empty ok")
+            .is_empty());
     }
 
     #[test]
@@ -426,7 +466,10 @@ mod tests {
     fn duplicate_or_unordered_bars_are_rejected() {
         let rows = vec![bar(0), bar(DAY_MS), bar(DAY_MS)];
         let err = extract_folds(&rows, &daily_spec()).expect_err("duplicate");
-        assert!(matches!(err, SliceError::NotStrictlyIncreasing { index: 2, .. }));
+        assert!(matches!(
+            err,
+            SliceError::NotStrictlyIncreasing { index: 2, .. }
+        ));
         assert!(err.to_string().contains("not after"));
     }
 
@@ -444,9 +487,13 @@ mod tests {
     fn fold_at_and_default_spec_geometry() {
         let rows = daily_bars(365);
         let spec = daily_spec();
-        let fold = extract_fold_at(&rows, &spec, 1).expect("extract").expect("fold 1");
+        let fold = extract_fold_at(&rows, &spec, 1)
+            .expect("extract")
+            .expect("fold 1");
         assert_eq!(fold.train_start_ms, 7 * DAY_MS);
-        assert!(extract_fold_at(&rows, &spec, 47).expect("extract").is_none());
+        assert!(extract_fold_at(&rows, &spec, 47)
+            .expect("extract")
+            .is_none());
         let step5 = FoldSpec::walk_forward_15m();
         assert_eq!(step5.expected_train_bars(), 2_880);
         assert_eq!(step5.expected_test_bars(), 672);

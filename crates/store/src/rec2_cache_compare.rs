@@ -87,7 +87,10 @@ pub struct CostModel {
 impl CostModel {
     /// The Step 5 default cost model: 10 bps fee + 5 bps slippage.
     pub fn step5_default() -> Self {
-        Self { fee_bps: 10, slippage_bps: 5 }
+        Self {
+            fee_bps: 10,
+            slippage_bps: 5,
+        }
     }
 
     /// Total cost per side in basis points (fee + slippage).
@@ -164,7 +167,10 @@ impl ComparisonCacheKey {
     ) -> Result<Self, CacheKeyError> {
         let canonical = canonical_string(dataset, grid, costs)?;
         let hash_hex = hash128_hex(canonical.as_bytes());
-        Ok(Self { canonical, hash_hex })
+        Ok(Self {
+            canonical,
+            hash_hex,
+        })
     }
 
     /// Full canonical description of the comparison inputs. Store this
@@ -236,7 +242,10 @@ fn canonical_string(
     let symbol = normalise_name(&dataset.symbol, "symbol", true)?;
     let interval = normalise_name(&dataset.interval, "interval", false)?;
     let family = normalise_name(&grid.family, "family", false)?;
-    for (field, value) in [("fee_bps", costs.fee_bps), ("slippage_bps", costs.slippage_bps)] {
+    for (field, value) in [
+        ("fee_bps", costs.fee_bps),
+        ("slippage_bps", costs.slippage_bps),
+    ] {
         if value > MAX_COST_BPS {
             return Err(CacheKeyError::CostOutOfRange { field, value });
         }
@@ -266,7 +275,11 @@ fn canonical_string(
     let grid_part = params
         .iter()
         .map(|(name, values)| {
-            let joined = values.iter().map(i64::to_string).collect::<Vec<_>>().join(",");
+            let joined = values
+                .iter()
+                .map(i64::to_string)
+                .collect::<Vec<_>>()
+                .join(",");
             format!("{name}={joined}")
         })
         .collect::<Vec<_>>()
@@ -304,13 +317,19 @@ mod tests {
     }
 
     fn param(name: &str, values: &[i64]) -> GridParam {
-        GridParam { name: name.to_string(), values: values.to_vec() }
+        GridParam {
+            name: name.to_string(),
+            values: values.to_vec(),
+        }
     }
 
     fn ma_grid() -> GridSpec {
         GridSpec {
             family: "ma_crossover".to_string(),
-            params: vec![param("fast", &[5, 9, 12, 21]), param("slow", &[21, 30, 50, 100])],
+            params: vec![
+                param("fast", &[5, 9, 12, 21]),
+                param("slow", &[21, 30, 50, 100]),
+            ],
         }
     }
 
@@ -332,7 +351,9 @@ mod tests {
         assert_eq!(first.file_name(), format!("cmp-{}.json", first.hash_hex()));
         assert!(first.canonical().starts_with("cmpv1|data="));
         assert!(first.canonical().contains("n=35040"));
-        assert!(first.canonical().contains("fast=5,9,12,21;slow=21,30,50,100"));
+        assert!(first
+            .canonical()
+            .contains("fast=5,9,12,21;slow=21,30,50,100"));
         assert!(first.canonical().ends_with("fee=10|slip=5"));
     }
 
@@ -363,7 +384,10 @@ mod tests {
         // comparison (guards against a mislabelled digest).
         let mut shorter = dataset();
         shorter.candle_count = 8_736;
-        assert_ne!(key().hash_hex(), build(&shorter, &ma_grid(), &costs).hash_hex());
+        assert_ne!(
+            key().hash_hex(),
+            build(&shorter, &ma_grid(), &costs).hash_hex()
+        );
     }
 
     #[test]
@@ -371,31 +395,49 @@ mod tests {
         let costs = CostModel::step5_default();
         let mut grid = ma_grid();
         grid.params[0].values.push(3);
-        assert_ne!(key().hash_hex(), build(&dataset(), &grid, &costs).hash_hex());
+        assert_ne!(
+            key().hash_hex(),
+            build(&dataset(), &grid, &costs).hash_hex()
+        );
         // Different family, identical parameters: still differs.
         let mut renamed = ma_grid();
         renamed.family = "rsi_reversion".to_string();
-        assert_ne!(key().hash_hex(), build(&dataset(), &renamed, &costs).hash_hex());
+        assert_ne!(
+            key().hash_hex(),
+            build(&dataset(), &renamed, &costs).hash_hex()
+        );
     }
 
     #[test]
     fn cost_change_changes_key() {
         // Sensitivity levels must never share a cache entry.
         for total in [0_u32, 5, 15, 20] {
-            let costs = CostModel { fee_bps: total, slippage_bps: 0 };
+            let costs = CostModel {
+                fee_bps: total,
+                slippage_bps: 0,
+            };
             let other = build(&dataset(), &ma_grid(), &costs);
             assert_ne!(key().hash_hex(), other.hash_hex(), "total={total}");
         }
         // Same total, different fee/slippage split: still different,
         // because the two are reported separately.
-        let split = CostModel { fee_bps: 5, slippage_bps: 10 };
+        let split = CostModel {
+            fee_bps: 5,
+            slippage_bps: 10,
+        };
         assert_eq!(split.total_bps_per_side(), 15);
-        assert_ne!(key().hash_hex(), build(&dataset(), &ma_grid(), &split).hash_hex());
+        assert_ne!(
+            key().hash_hex(),
+            build(&dataset(), &ma_grid(), &split).hash_hex()
+        );
     }
 
     #[test]
     fn empty_grid_family_is_allowed() {
-        let hold = GridSpec { family: "buy_and_hold".to_string(), params: Vec::new() };
+        let hold = GridSpec {
+            family: "buy_and_hold".to_string(),
+            params: Vec::new(),
+        };
         let built = build(&dataset(), &hold, &CostModel::step5_default());
         assert!(built.canonical().contains("fam=buy_and_hold||fee=10"));
         assert_ne!(built.hash_hex(), key().hash_hex());
@@ -428,7 +470,10 @@ mod tests {
             ComparisonCacheKey::build(&dataset(), &grid, &costs),
             Err(CacheKeyError::ConflictingParam(_))
         ));
-        let pricey = CostModel { fee_bps: MAX_COST_BPS + 1, slippage_bps: 5 };
+        let pricey = CostModel {
+            fee_bps: MAX_COST_BPS + 1,
+            slippage_bps: 5,
+        };
         assert!(matches!(
             ComparisonCacheKey::build(&dataset(), &ma_grid(), &pricey),
             Err(CacheKeyError::CostOutOfRange { .. })

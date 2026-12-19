@@ -344,7 +344,13 @@ mod tests {
         assert_eq!(map.cells().len(), 12);
         assert_eq!(map.cells()[0].strategy, StrategyColumn::MaCrossover);
         // RSI+regime was never supplied: every such cell is missing.
-        assert_eq!(map.cells().iter().filter(|c| c.return_frac.is_some()).count(), 9);
+        assert_eq!(
+            map.cells()
+                .iter()
+                .filter(|c| c.return_frac.is_some())
+                .count(),
+            9
+        );
         let missing = map.cell(0, StrategyColumn::RsiRegime).expect("cell");
         assert_eq!(map.sign_class(missing), SignClass::Missing);
         assert!(map.intensity(missing).is_none());
@@ -401,7 +407,10 @@ mod tests {
         let mean = ma.mean_return.expect("measured column");
         assert!((mean - (0.03 - 0.025 + 0.005) / 3.0).abs() < 1e-12);
         let rsi = map.column_summary(StrategyColumn::RsiMeanReversion);
-        assert_eq!((rsi.positive_folds, rsi.flat_folds, rsi.negative_folds), (1, 1, 1));
+        assert_eq!(
+            (rsi.positive_folds, rsi.flat_folds, rsi.negative_folds),
+            (1, 1, 1)
+        );
     }
 
     #[test]
@@ -417,7 +426,10 @@ mod tests {
         assert!(!StrategyColumn::BuyAndHold.is_strategy());
         // Gate: MA compounds to about +0.93%; RSI to about -0.01%.
         assert_eq!(map.passes_gate(StrategyColumn::MaCrossover), Some(true));
-        assert_eq!(map.passes_gate(StrategyColumn::RsiMeanReversion), Some(false));
+        assert_eq!(
+            map.passes_gate(StrategyColumn::RsiMeanReversion),
+            Some(false)
+        );
         let empty = FoldHeatmap::from_entries(0, &[]);
         assert_eq!(empty.passes_gate(StrategyColumn::MaCrossover), None);
         assert_eq!(empty.cells().len(), 0);

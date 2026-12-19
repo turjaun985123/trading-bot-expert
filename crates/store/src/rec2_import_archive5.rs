@@ -230,9 +230,7 @@ fn validate_row(row: &Archive5Row) -> Result<(), Archive5Error> {
         row.taker_buy_quote_volume,
     ];
     if volumes.iter().any(|value| *value < 0.0) {
-        return Err(Archive5Error::InvalidCandle(
-            "volumes must not be negative",
-        ));
+        return Err(Archive5Error::InvalidCandle("volumes must not be negative"));
     }
     if exceeds_total(row.taker_buy_base_volume, row.volume)
         || exceeds_total(row.taker_buy_quote_volume, row.quote_volume)
@@ -431,8 +429,7 @@ mod tests {
             audit_archive5_sequence(&[first, third, third], INTERVAL_15M_US).expect("audit");
         assert_eq!(gapped.missing_bars, 1);
         assert_eq!(gapped.duplicate_pairs, 1);
-        let backwards =
-            audit_archive5_sequence(&[second, first], INTERVAL_15M_US).expect("audit");
+        let backwards = audit_archive5_sequence(&[second, first], INTERVAL_15M_US).expect("audit");
         assert_eq!(backwards.out_of_order_pairs, 1);
         assert_eq!(
             audit_archive5_sequence(&[first], 0),

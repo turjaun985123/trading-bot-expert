@@ -18,10 +18,16 @@ pub const STEP5_SYMBOL: &str = "BTCUSDT";
 pub const STEP5_INTERVAL: &str = "15m";
 
 /// First month of the Step 5 range: December 2025.
-pub const STEP5_FIRST_MONTH: YearMonth = YearMonth { year: 2025, month: 12 };
+pub const STEP5_FIRST_MONTH: YearMonth = YearMonth {
+    year: 2025,
+    month: 12,
+};
 
 /// Last month of the Step 5 range: November 2026.
-pub const STEP5_LAST_MONTH: YearMonth = YearMonth { year: 2026, month: 11 };
+pub const STEP5_LAST_MONTH: YearMonth = YearMonth {
+    year: 2026,
+    month: 11,
+};
 
 /// Number of months in the Step 5 range (Dec 2025..=Nov 2026).
 pub const STEP5_MONTH_COUNT: usize = 12;
@@ -161,7 +167,9 @@ impl MonthFileError {
     /// Stable, human-readable description of the failure.
     pub fn message(self) -> &'static str {
         match self {
-            MonthFileError::InvalidSymbol => "symbol must be non-empty uppercase ASCII alphanumeric",
+            MonthFileError::InvalidSymbol => {
+                "symbol must be non-empty uppercase ASCII alphanumeric"
+            }
             MonthFileError::UnknownInterval => "interval is not a known archive interval",
             MonthFileError::EndBeforeStart => "sequence end precedes its start",
             MonthFileError::SequenceTooLong => "month sequence exceeds the maximum length",
@@ -179,7 +187,10 @@ impl std::error::Error for MonthFileError {}
 
 /// Whether `symbol` is a plausible archive symbol such as `BTCUSDT`.
 pub fn is_valid_symbol(symbol: &str) -> bool {
-    !symbol.is_empty() && symbol.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+    !symbol.is_empty()
+        && symbol
+            .bytes()
+            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
 }
 
 /// Whether `interval` is one the archive publishes monthly files for.
@@ -339,7 +350,6 @@ mod tests {
         assert_eq!(ym(2026, 12).step5_index(), None);
     }
 
-
     #[test]
     fn archive_names_and_paths_follow_archive_layout() {
         let file = archive_file("BTCUSDT", "15m", ym(2025, 12)).expect("valid file");
@@ -408,7 +418,9 @@ mod tests {
     fn labels_parse_strictly() {
         assert_eq!(ym(2025, 12).label(), "2025-12");
         assert_eq!(YearMonth::parse_label("2026-11"), Some(ym(2026, 11)));
-        for bad in ["2026-1", "26-11", "2026-13", "2026-00", "2026/11", "abcd-ef"] {
+        for bad in [
+            "2026-1", "26-11", "2026-13", "2026-00", "2026/11", "abcd-ef",
+        ] {
             assert_eq!(YearMonth::parse_label(bad), None, "accepted {bad}");
         }
         assert_eq!(YearMonth::new(2026, 0), None);
@@ -448,5 +460,4 @@ mod tests {
         assert!(is_known_interval("15m"));
         assert!(!is_known_interval("15M"));
     }
-
 }

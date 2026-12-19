@@ -20,7 +20,10 @@ use std::collections::BTreeSet;
 use std::fmt;
 
 /// First month of the Step 5 twelve-month recorded window.
-pub const STEP5_FIRST_MONTH: MonthId5 = MonthId5 { year: 2025, month: 12 };
+pub const STEP5_FIRST_MONTH: MonthId5 = MonthId5 {
+    year: 2025,
+    month: 12,
+};
 /// Number of months in the Step 5 recorded window.
 pub const STEP5_MONTH_COUNT: u32 = 12;
 /// Candles per day at a 15-minute interval.

@@ -365,7 +365,10 @@ mod tests {
     #[test]
     fn default_sort_oos_descending_with_verdicts() {
         let table = build_cmp_table(&sample(), CmpSortState::new(CmpSortKey::OosReturn));
-        assert_eq!(names(&table), ["RSI + regime", "RSI", "Buy-and-hold", "MA crossover"]);
+        assert_eq!(
+            names(&table),
+            ["RSI + regime", "RSI", "Buy-and-hold", "MA crossover"]
+        );
         assert_eq!(table.rows[0].verdict, CmpVerdict::Pass);
         assert_eq!(table.rows[0].oos_label, "+2.50%");
         assert_eq!(table.rows[0].excess_label, "+12.50 pp");
@@ -398,7 +401,10 @@ mod tests {
         assert!(CmpSortKey::Drawdown.default_ascending());
         let mut table = build_cmp_table(&sample(), CmpSortState::new(CmpSortKey::OosReturn));
         table.resort(CmpSortState::new(CmpSortKey::Name));
-        assert_eq!(names(&table), ["Buy-and-hold", "MA crossover", "RSI", "RSI + regime"]);
+        assert_eq!(
+            names(&table),
+            ["Buy-and-hold", "MA crossover", "RSI", "RSI + regime"]
+        );
         table.resort(CmpSortState::new(CmpSortKey::Trades));
         assert_eq!(table.rows[0].name, "RSI");
         table.resort(CmpSortState::new(CmpSortKey::Verdict));
@@ -411,7 +417,10 @@ mod tests {
         let mut inputs = sample();
         inputs.push(input(CmpStrategyKind::RsiRegime, "Unmeasured", f64::NAN, 0));
         for ascending in [true, false] {
-            let sort = CmpSortState { key: CmpSortKey::OosReturn, ascending };
+            let sort = CmpSortState {
+                key: CmpSortKey::OosReturn,
+                ascending,
+            };
             let table = build_cmp_table(&inputs, sort);
             let last = table.rows.last().expect("row");
             assert_eq!(last.name, "Unmeasured");
