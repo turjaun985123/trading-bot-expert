@@ -404,12 +404,12 @@ mod tests {
         );
         assert_close(profit_factor_after_costs(&pnls, 0.0).expect("defined"), 2.0);
         // Costs can define a previously loss-free sample: 5 -> -5
-        // and 100 -> 95 after a cost of 10, ratio 19.
+        // and 100 -> 90 after a cost of 10, ratio 90 / 5 = 18.
         let small_win = [5.0, 100.0];
         assert!(profit_factor(&small_win).is_none());
         assert_close(
             profit_factor_after_costs(&small_win, 10.0).expect("defined"),
-            19.0,
+            18.0,
         );
         assert!(profit_factor_after_costs(&pnls, -1.0).is_none());
         assert!(profit_factor_after_costs(&[], 1.0).is_none());
