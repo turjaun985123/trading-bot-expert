@@ -201,6 +201,9 @@ impl CompareAuditLog {
         if self.expected_folds.is_some_and(|n| fold >= n) {
             return Err(E::FoldOutOfRange);
         }
+        if t < 0 || self.entries.last().is_some_and(|e| t < e.time_ms) {
+            return Err(E::NonMonotonicTime);
+        }
         if !self.seen_folds.insert((s, fold)) {
             return Err(E::DuplicateFold);
         }
