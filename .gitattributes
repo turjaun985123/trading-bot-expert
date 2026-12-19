@@ -1,0 +1,2 @@
+data/*.csv text eol=lf
+parity/*.txt text eol=lf
