@@ -138,7 +138,7 @@ pub fn days_in_year(year: i32) -> u32 {
 /// Returns how many candles of `interval_minutes` fit in one day, or
 /// `None` if the interval is zero or does not divide 1,440 evenly.
 pub fn candles_per_day(interval_minutes: u32) -> Option<u32> {
-    if interval_minutes == 0 || MINUTES_PER_DAY % interval_minutes != 0 {
+    if interval_minutes == 0 || !MINUTES_PER_DAY.is_multiple_of(interval_minutes) {
         return None;
     }
     Some(MINUTES_PER_DAY / interval_minutes)

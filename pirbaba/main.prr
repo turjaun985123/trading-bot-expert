@@ -24,132 +24,11 @@ kaj sma_cents_x100(a: &[songkhya; 60], b: &[songkhya; 60], period: songkhya, end
   ferot sum * 100 / period;
 }
 
-kaj mul() -> songkhya {
-  dhoro closes_a: [songkhya; 60] = [8664000, 8667673, 8671267, 8674709, 8677929, 8680866, 8683469, 8685699, 8687531, 8688955, 8689975, 8690608, 8690887, 8690853, 8690561, 8690072, 8689451, 8688768, 8688091, 8687484, 8687007, 8686711, 8686636, 8686810, 8687250, 8687956, 8688916, 8690105, 8691486, 8693010, 8694619, 8696252, 8697842, 8699320, 8700621, 8701685, 8702459, 8702898, 8702971, 8702658, 8701956, 8700872, 8699432, 8697671, 8695641, 8693402, 8691021, 8688573, 8686136, 8683788, 8681603, 8679652, 8677995, 8676686, 8675763, 8675252, 8675165, 8675499, 8676236, 8677345];
-  dhoro closes_b: [songkhya; 60] = [8678785, 8680500, 8682430, 8684507, 8686662, 8688825, 8690929, 8692912, 8694721, 8696312, 8697655, 8698730, 8699533, 8700073, 8700372, 8700466, 8700400, 8700228, 8700013, 8699819, 8699712, 8699759, 8700018, 8700545, 8701382, 8702564, 8704110, 8706027, 8708306, 8710925, 8713849, 8717029, 8720406, 8723913, 8727476, 8731018, 8734463, 8737735, 8740763, 8743487, 8745854, 8747823, 8749369, 8750479, 8751155, 8751414, 8751287, 8750816, 8750056, 8749068, 8747920, 8746684, 8745430, 8744229, 8743143, 8742228, 8741531, 8741087, 8740916, 8741027];
-  dhoro bodlano crosses: songkhya = 0;
-  dhoro bodlano prev: songkhya = 0;
-  dhoro bodlano i: songkhya = 20;
-  jotokkhon i < 120 {
-    dhoro fast: songkhya = sma_cents_x100(&closes_a, &closes_b, 9, i);
-    dhoro slow: songkhya = sma_cents_x100(&closes_a, &closes_b, 21, i);
-    dhoro bodlano cur: songkhya = 0;
-    jodi fast > slow {
-      cur = 1;
-    } nahole jodi fast < slow {
-      cur = 2;
-    }
-    jodi cur != 0 {
-      jodi prev != 0 {
-        jodi cur != prev {
-          crosses = crosses + 1;
-        }
-      }
-      prev = cur;
-    }
-    i = i + 1;
-  }
-  dhoro fast_last: songkhya = sma_cents_x100(&closes_a, &closes_b, 9, 119);
-  dhoro slow_last: songkhya = sma_cents_x100(&closes_a, &closes_b, 21, 119);
-  dhoro p: songkhya = chhapao_line("SYMBOL=BTCUSDT");
-  dhoro q: songkhya = chhapao_line("INTERVAL=15m");
-  dhoro r: songkhya = chhapao_line("CANDLES=120");
-  jodi fast_last > slow_last {
-    dhoro d: songkhya = chhapao_line("SIGNAL=LONG");
-  } nahole jodi fast_last < slow_last {
-    dhoro d: songkhya = chhapao_line("SIGNAL=SHORT");
-  } nahole {
-    dhoro d: songkhya = chhapao_line("SIGNAL=FLAT");
-  }
-  dhoro e: songkhya = chhapao("SMA_FAST_CENTS_X100=");
-  dhoro f: songkhya = songkhya_chhapao_line(fast_last);
-  dhoro g: songkhya = chhapao("SMA_SLOW_CENTS_X100=");
-  dhoro h: songkhya = songkhya_chhapao_line(slow_last);
-  dhoro j: songkhya = chhapao("CROSSES=");
-  dhoro k: songkhya = songkhya_chhapao_line(crosses);
+kaj rsi_regime_parity() -> songkhya {
   dhoro rec_open_0: [songkhya; 60] = [6006654, 6020530, 6075381, 6064040, 6063526, 6061238, 6039048, 6040751, 6045983, 6031964, 6032086, 6023557, 6023998, 5997533, 5971558, 5933954, 5950585, 5931801, 5949000, 5933727, 5940000, 5897065, 5933790, 5991575, 6001302, 6005929, 6002263, 6005737, 6018923, 6026122, 6003085, 5988311, 5992201, 5995812, 6010056, 6040281, 6041949, 6050551, 6029581, 6041195, 6043761, 6037699, 6025683, 6032391, 6033747, 6039676, 6026830, 6015511, 6010685, 6004277, 6008529, 6009599, 6007832, 6003278, 5989321, 5964462, 5970244, 5964139, 5950895, 5952962];
   dhoro rec_open_1: [songkhya; 60] = [5955820, 5930295, 5933975, 5928607, 5927130, 5952252, 5963567, 5965687, 5970000, 5970000, 5967624, 5964246, 5938476, 5932916, 5943041, 5941289, 5961279, 5966000, 5968674, 5930390, 5917056, 5898183, 5909601, 5942269, 5910172, 5887553, 5866472, 5890592, 5889466, 5916511, 5883741, 5875148, 5894670, 5910601, 5898288, 5904254, 5891801, 5856771, 5844090, 5843230, 5829062, 5832513, 5819839, 5814799, 5810400, 5803001, 5788881, 5829382, 5831552, 5877253, 5868823, 5888359, 5901161, 5913003, 5893093, 5898867, 5932990, 5965367, 5960081, 5976999];
   dhoro rec_close_0: [songkhya; 60] = [6020530, 6075381, 6064040, 6063526, 6061238, 6039048, 6040752, 6045982, 6031963, 6032087, 6023557, 6023998, 5997533, 5971589, 5933954, 5950586, 5931801, 5949000, 5933727, 5940000, 5897066, 5933790, 5991574, 6001302, 6005929, 6002263, 6005737, 6018924, 6026122, 6003086, 5988372, 5992201, 5995811, 6010110, 6040281, 6041949, 6050552, 6029581, 6041195, 6043761, 6037700, 6025683, 6032391, 6033746, 6039676, 6026830, 6015510, 6010686, 6004277, 6008529, 6009600, 6007831, 6003279, 5989321, 5964462, 5970245, 5964139, 5950896, 5952962, 5955821];
   dhoro rec_close_1: [songkhya; 60] = [5930296, 5933976, 5928608, 5927131, 5952252, 5963566, 5965686, 5970000, 5969999, 5967625, 5964246, 5938477, 5932916, 5943041, 5941288, 5961399, 5966000, 5968675, 5930390, 5917056, 5898184, 5909600, 5942270, 5910195, 5887554, 5866471, 5890592, 5889467, 5916512, 5883741, 5875148, 5894670, 5910520, 5898288, 5904250, 5891801, 5856513, 5844090, 5843310, 5829062, 5832513, 5819838, 5814800, 5810401, 5803001, 5788880, 5829383, 5831552, 5877253, 5868823, 5888366, 5901162, 5913003, 5893094, 5898830, 5932989, 5965368, 5960082, 5976999, 5961276];
-
-  dhoro bodlano rec_crosses: songkhya = 0;
-  dhoro bodlano rec_prev: songkhya = 0;
-  dhoro bodlano rec_entry: songkhya = 0;
-  dhoro bodlano rec_trades: songkhya = 0;
-  dhoro bodlano rec_sum_bps: songkhya = 0;
-  dhoro bodlano ri: songkhya = 20;
-  jotokkhon ri < 120 {
-    dhoro rfast: songkhya = sma_cents_x100(&rec_close_0, &rec_close_1, 9, ri);
-    dhoro rslow: songkhya = sma_cents_x100(&rec_close_0, &rec_close_1, 21, ri);
-    dhoro bodlano rcur: songkhya = 0;
-    jodi rfast > rslow {
-      rcur = 1;
-    } nahole jodi rfast < rslow {
-      rcur = 2;
-    }
-    jodi rcur != 0 {
-      jodi rec_prev != 0 {
-        jodi rcur != rec_prev {
-          rec_crosses = rec_crosses + 1;
-          jodi rcur == 1 {
-            jodi rec_entry == 0 {
-              jodi ri + 1 < 120 {
-                rec_entry = close_at(&rec_open_0, &rec_open_1, ri + 1) * 10015 / 10000;
-              }
-            }
-          }
-          jodi rcur == 2 {
-            jodi rec_entry != 0 {
-              jodi ri + 1 < 120 {
-                dhoro rexit: songkhya = close_at(&rec_open_0, &rec_open_1, ri + 1) * 9985 / 10000;
-                dhoro rdiff: songkhya = rexit - rec_entry;
-                jodi rdiff >= 0 {
-                  rec_sum_bps = rec_sum_bps + rdiff * 10000 / rec_entry;
-                } nahole {
-                  rec_sum_bps = rec_sum_bps - (0 - rdiff) * 10000 / rec_entry;
-                }
-                rec_trades = rec_trades + 1;
-                rec_entry = 0;
-              }
-            }
-          }
-        }
-      }
-      rec_prev = rcur;
-    }
-    ri = ri + 1;
-  }
-  jodi rec_entry != 0 {
-    dhoro fexit: songkhya = close_at(&rec_close_0, &rec_close_1, 119) * 9985 / 10000;
-    dhoro fdiff: songkhya = fexit - rec_entry;
-    jodi fdiff >= 0 {
-      rec_sum_bps = rec_sum_bps + fdiff * 10000 / rec_entry;
-    } nahole {
-      rec_sum_bps = rec_sum_bps - (0 - fdiff) * 10000 / rec_entry;
-    }
-    rec_trades = rec_trades + 1;
-    rec_entry = 0;
-  }
-  dhoro rec_fast_last: songkhya = sma_cents_x100(&rec_close_0, &rec_close_1, 9, 119);
-  dhoro rec_slow_last: songkhya = sma_cents_x100(&rec_close_0, &rec_close_1, 21, 119);
-  dhoro ra: songkhya = chhapao_line("RECORDED_CANDLES=120");
-  jodi rec_fast_last > rec_slow_last {
-    dhoro rb: songkhya = chhapao_line("REC_SIGNAL=LONG");
-  } nahole jodi rec_fast_last < rec_slow_last {
-    dhoro rb: songkhya = chhapao_line("REC_SIGNAL=SHORT");
-  } nahole {
-    dhoro rb: songkhya = chhapao_line("REC_SIGNAL=FLAT");
-  }
-  dhoro rc: songkhya = chhapao("REC_SMA_FAST_CENTS_X100=");
-  dhoro rd: songkhya = songkhya_chhapao_line(rec_fast_last);
-  dhoro re: songkhya = chhapao("REC_SMA_SLOW_CENTS_X100=");
-  dhoro rf: songkhya = songkhya_chhapao_line(rec_slow_last);
-  dhoro rg: songkhya = chhapao("REC_CROSSES=");
-  dhoro rh: songkhya = songkhya_chhapao_line(rec_crosses);
-  dhoro rj: songkhya = chhapao("REC_TRADES=");
-  dhoro rk: songkhya = songkhya_chhapao_line(rec_trades);
-  dhoro rl: songkhya = chhapao("REC_SUM_TRADE_BPS=");
-  dhoro rm: songkhya = songkhya_chhapao_line(rec_sum_bps);
   dhoro rec_high_0: [songkhya; 60] = [6021379, 6100000, 6086677, 6069698, 6072200, 6064984, 6048473, 6048596, 6054827, 6039637, 6033746, 6028363, 6023998, 5998116, 5971733, 5953967, 5957714, 5954744, 5950627, 5940000, 5946009, 5933790, 5996641, 6006305, 6014706, 6013000, 6011999, 6023972, 6026315, 6045600, 6003452, 6015489, 5999499, 6010801, 6052390, 6061361, 6051794, 6056652, 6042401, 6065201, 6054167, 6038911, 6036132, 6037679, 6063854, 6041199, 6026830, 6018593, 6010686, 6013201, 6020601, 6010001, 6010777, 6004640, 5990462, 5971999, 5985830, 5969956, 5957714, 5961137];
   dhoro rec_high_1: [songkhya; 60] = [5956165, 5945834, 5938756, 5938112, 5955400, 5971500, 5972074, 5973924, 5979200, 5977583, 5968819, 5967570, 5938476, 5944571, 5945828, 5992969, 5969116, 5973402, 5968674, 5934207, 5917151, 5909990, 5958530, 5953214, 5916984, 5909600, 5896601, 5900000, 5916512, 5925643, 5902117, 5899879, 5911288, 5945921, 5910547, 5905977, 5892166, 5864559, 5849391, 5850201, 5838914, 5834285, 5824658, 5821611, 5819470, 5810401, 5831649, 5839601, 5892000, 5877253, 5889550, 5902079, 5921064, 5946600, 5903038, 5937300, 5967997, 5980799, 5979999, 5976999];
   dhoro rec_low_0: [songkhya; 60] = [6000198, 6020201, 6052474, 6060000, 6059097, 6035336, 6035000, 6040324, 6030862, 6018201, 6022579, 6021398, 5973317, 5968150, 5923327, 5930695, 5920000, 5930085, 5933004, 5923952, 5876406, 5897065, 5933221, 5984883, 5989890, 5984934, 5993948, 5999201, 6001547, 5999140, 5964406, 5981732, 5982068, 5988600, 6007800, 6036104, 6040280, 6029058, 6029128, 6041195, 6037699, 6024199, 6021532, 6030070, 6033747, 6026829, 6003357, 6008473, 6000491, 5994759, 6006940, 6002200, 5997208, 5981295, 5950390, 5956994, 5961628, 5939134, 5948571, 5951521];
@@ -340,6 +219,136 @@ kaj mul() -> songkhya {
   } nahole {
     dhoro qk: songkhya = chhapao_line("RSI_REGIME_SIGNAL=FLAT");
   }
+  ferot 0;
+}
+
+kaj mul() -> songkhya {
+  dhoro closes_a: [songkhya; 60] = [8664000, 8667673, 8671267, 8674709, 8677929, 8680866, 8683469, 8685699, 8687531, 8688955, 8689975, 8690608, 8690887, 8690853, 8690561, 8690072, 8689451, 8688768, 8688091, 8687484, 8687007, 8686711, 8686636, 8686810, 8687250, 8687956, 8688916, 8690105, 8691486, 8693010, 8694619, 8696252, 8697842, 8699320, 8700621, 8701685, 8702459, 8702898, 8702971, 8702658, 8701956, 8700872, 8699432, 8697671, 8695641, 8693402, 8691021, 8688573, 8686136, 8683788, 8681603, 8679652, 8677995, 8676686, 8675763, 8675252, 8675165, 8675499, 8676236, 8677345];
+  dhoro closes_b: [songkhya; 60] = [8678785, 8680500, 8682430, 8684507, 8686662, 8688825, 8690929, 8692912, 8694721, 8696312, 8697655, 8698730, 8699533, 8700073, 8700372, 8700466, 8700400, 8700228, 8700013, 8699819, 8699712, 8699759, 8700018, 8700545, 8701382, 8702564, 8704110, 8706027, 8708306, 8710925, 8713849, 8717029, 8720406, 8723913, 8727476, 8731018, 8734463, 8737735, 8740763, 8743487, 8745854, 8747823, 8749369, 8750479, 8751155, 8751414, 8751287, 8750816, 8750056, 8749068, 8747920, 8746684, 8745430, 8744229, 8743143, 8742228, 8741531, 8741087, 8740916, 8741027];
+  dhoro bodlano crosses: songkhya = 0;
+  dhoro bodlano prev: songkhya = 0;
+  dhoro bodlano i: songkhya = 20;
+  jotokkhon i < 120 {
+    dhoro fast: songkhya = sma_cents_x100(&closes_a, &closes_b, 9, i);
+    dhoro slow: songkhya = sma_cents_x100(&closes_a, &closes_b, 21, i);
+    dhoro bodlano cur: songkhya = 0;
+    jodi fast > slow {
+      cur = 1;
+    } nahole jodi fast < slow {
+      cur = 2;
+    }
+    jodi cur != 0 {
+      jodi prev != 0 {
+        jodi cur != prev {
+          crosses = crosses + 1;
+        }
+      }
+      prev = cur;
+    }
+    i = i + 1;
+  }
+  dhoro fast_last: songkhya = sma_cents_x100(&closes_a, &closes_b, 9, 119);
+  dhoro slow_last: songkhya = sma_cents_x100(&closes_a, &closes_b, 21, 119);
+  dhoro p: songkhya = chhapao_line("SYMBOL=BTCUSDT");
+  dhoro q: songkhya = chhapao_line("INTERVAL=15m");
+  dhoro r: songkhya = chhapao_line("CANDLES=120");
+  jodi fast_last > slow_last {
+    dhoro d: songkhya = chhapao_line("SIGNAL=LONG");
+  } nahole jodi fast_last < slow_last {
+    dhoro d: songkhya = chhapao_line("SIGNAL=SHORT");
+  } nahole {
+    dhoro d: songkhya = chhapao_line("SIGNAL=FLAT");
+  }
+  dhoro e: songkhya = chhapao("SMA_FAST_CENTS_X100=");
+  dhoro f: songkhya = songkhya_chhapao_line(fast_last);
+  dhoro g: songkhya = chhapao("SMA_SLOW_CENTS_X100=");
+  dhoro h: songkhya = songkhya_chhapao_line(slow_last);
+  dhoro j: songkhya = chhapao("CROSSES=");
+  dhoro k: songkhya = songkhya_chhapao_line(crosses);
+  dhoro rec_open_0: [songkhya; 60] = [6006654, 6020530, 6075381, 6064040, 6063526, 6061238, 6039048, 6040751, 6045983, 6031964, 6032086, 6023557, 6023998, 5997533, 5971558, 5933954, 5950585, 5931801, 5949000, 5933727, 5940000, 5897065, 5933790, 5991575, 6001302, 6005929, 6002263, 6005737, 6018923, 6026122, 6003085, 5988311, 5992201, 5995812, 6010056, 6040281, 6041949, 6050551, 6029581, 6041195, 6043761, 6037699, 6025683, 6032391, 6033747, 6039676, 6026830, 6015511, 6010685, 6004277, 6008529, 6009599, 6007832, 6003278, 5989321, 5964462, 5970244, 5964139, 5950895, 5952962];
+  dhoro rec_open_1: [songkhya; 60] = [5955820, 5930295, 5933975, 5928607, 5927130, 5952252, 5963567, 5965687, 5970000, 5970000, 5967624, 5964246, 5938476, 5932916, 5943041, 5941289, 5961279, 5966000, 5968674, 5930390, 5917056, 5898183, 5909601, 5942269, 5910172, 5887553, 5866472, 5890592, 5889466, 5916511, 5883741, 5875148, 5894670, 5910601, 5898288, 5904254, 5891801, 5856771, 5844090, 5843230, 5829062, 5832513, 5819839, 5814799, 5810400, 5803001, 5788881, 5829382, 5831552, 5877253, 5868823, 5888359, 5901161, 5913003, 5893093, 5898867, 5932990, 5965367, 5960081, 5976999];
+  dhoro rec_close_0: [songkhya; 60] = [6020530, 6075381, 6064040, 6063526, 6061238, 6039048, 6040752, 6045982, 6031963, 6032087, 6023557, 6023998, 5997533, 5971589, 5933954, 5950586, 5931801, 5949000, 5933727, 5940000, 5897066, 5933790, 5991574, 6001302, 6005929, 6002263, 6005737, 6018924, 6026122, 6003086, 5988372, 5992201, 5995811, 6010110, 6040281, 6041949, 6050552, 6029581, 6041195, 6043761, 6037700, 6025683, 6032391, 6033746, 6039676, 6026830, 6015510, 6010686, 6004277, 6008529, 6009600, 6007831, 6003279, 5989321, 5964462, 5970245, 5964139, 5950896, 5952962, 5955821];
+  dhoro rec_close_1: [songkhya; 60] = [5930296, 5933976, 5928608, 5927131, 5952252, 5963566, 5965686, 5970000, 5969999, 5967625, 5964246, 5938477, 5932916, 5943041, 5941288, 5961399, 5966000, 5968675, 5930390, 5917056, 5898184, 5909600, 5942270, 5910195, 5887554, 5866471, 5890592, 5889467, 5916512, 5883741, 5875148, 5894670, 5910520, 5898288, 5904250, 5891801, 5856513, 5844090, 5843310, 5829062, 5832513, 5819838, 5814800, 5810401, 5803001, 5788880, 5829383, 5831552, 5877253, 5868823, 5888366, 5901162, 5913003, 5893094, 5898830, 5932989, 5965368, 5960082, 5976999, 5961276];
+
+  dhoro bodlano rec_crosses: songkhya = 0;
+  dhoro bodlano rec_prev: songkhya = 0;
+  dhoro bodlano rec_entry: songkhya = 0;
+  dhoro bodlano rec_trades: songkhya = 0;
+  dhoro bodlano rec_sum_bps: songkhya = 0;
+  dhoro bodlano ri: songkhya = 20;
+  jotokkhon ri < 120 {
+    dhoro rfast: songkhya = sma_cents_x100(&rec_close_0, &rec_close_1, 9, ri);
+    dhoro rslow: songkhya = sma_cents_x100(&rec_close_0, &rec_close_1, 21, ri);
+    dhoro bodlano rcur: songkhya = 0;
+    jodi rfast > rslow {
+      rcur = 1;
+    } nahole jodi rfast < rslow {
+      rcur = 2;
+    }
+    jodi rcur != 0 {
+      jodi rec_prev != 0 {
+        jodi rcur != rec_prev {
+          rec_crosses = rec_crosses + 1;
+          jodi rcur == 1 {
+            jodi rec_entry == 0 {
+              jodi ri + 1 < 120 {
+                rec_entry = close_at(&rec_open_0, &rec_open_1, ri + 1) * 10015 / 10000;
+              }
+            }
+          }
+          jodi rcur == 2 {
+            jodi rec_entry != 0 {
+              jodi ri + 1 < 120 {
+                dhoro rexit: songkhya = close_at(&rec_open_0, &rec_open_1, ri + 1) * 9985 / 10000;
+                dhoro rdiff: songkhya = rexit - rec_entry;
+                jodi rdiff >= 0 {
+                  rec_sum_bps = rec_sum_bps + rdiff * 10000 / rec_entry;
+                } nahole {
+                  rec_sum_bps = rec_sum_bps - (0 - rdiff) * 10000 / rec_entry;
+                }
+                rec_trades = rec_trades + 1;
+                rec_entry = 0;
+              }
+            }
+          }
+        }
+      }
+      rec_prev = rcur;
+    }
+    ri = ri + 1;
+  }
+  jodi rec_entry != 0 {
+    dhoro fexit: songkhya = close_at(&rec_close_0, &rec_close_1, 119) * 9985 / 10000;
+    dhoro fdiff: songkhya = fexit - rec_entry;
+    jodi fdiff >= 0 {
+      rec_sum_bps = rec_sum_bps + fdiff * 10000 / rec_entry;
+    } nahole {
+      rec_sum_bps = rec_sum_bps - (0 - fdiff) * 10000 / rec_entry;
+    }
+    rec_trades = rec_trades + 1;
+    rec_entry = 0;
+  }
+  dhoro rec_fast_last: songkhya = sma_cents_x100(&rec_close_0, &rec_close_1, 9, 119);
+  dhoro rec_slow_last: songkhya = sma_cents_x100(&rec_close_0, &rec_close_1, 21, 119);
+  dhoro ra: songkhya = chhapao_line("RECORDED_CANDLES=120");
+  jodi rec_fast_last > rec_slow_last {
+    dhoro rb: songkhya = chhapao_line("REC_SIGNAL=LONG");
+  } nahole jodi rec_fast_last < rec_slow_last {
+    dhoro rb: songkhya = chhapao_line("REC_SIGNAL=SHORT");
+  } nahole {
+    dhoro rb: songkhya = chhapao_line("REC_SIGNAL=FLAT");
+  }
+  dhoro rc: songkhya = chhapao("REC_SMA_FAST_CENTS_X100=");
+  dhoro rd: songkhya = songkhya_chhapao_line(rec_fast_last);
+  dhoro re: songkhya = chhapao("REC_SMA_SLOW_CENTS_X100=");
+  dhoro rf: songkhya = songkhya_chhapao_line(rec_slow_last);
+  dhoro rg: songkhya = chhapao("REC_CROSSES=");
+  dhoro rh: songkhya = songkhya_chhapao_line(rec_crosses);
+  dhoro rj: songkhya = chhapao("REC_TRADES=");
+  dhoro rk: songkhya = songkhya_chhapao_line(rec_trades);
+  dhoro rl: songkhya = chhapao("REC_SUM_TRADE_BPS=");
+  dhoro rm: songkhya = songkhya_chhapao_line(rec_sum_bps);
+  dhoro rr_done: songkhya = rsi_regime_parity();
   dhoro position: songkhya = 1;
   dhoro max_position: songkhya = 10;
   dhoro kill_switch: bul = mittha;

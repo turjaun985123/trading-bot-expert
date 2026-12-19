@@ -177,3 +177,11 @@ read its own dataset until P2 (JSON/CSV parsing help) lands.
 - Recommended agents: 20 (compiler bug) after 3-agent triage to
   bisect whether loop-local declarations, the name `atr`, or slot
   reuse across the two loops is the trigger.
+
+- Update (CI 50516908551): hoisting declarations and renaming did
+  NOT fix it — same `ATR_BPS_LAST=1397`. Next workaround: move the
+  whole RSI+regime parity computation into its own `kaj` function
+  (arrays embedded there), suspecting local-slot pressure/aliasing
+  in the large `mul()` (114 `dhoro` declarations). If that fixes
+  parity, the trigger is function size/local count, which the
+  20-agent fix wave should bisect.

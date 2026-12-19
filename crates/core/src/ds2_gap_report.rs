@@ -292,7 +292,7 @@ fn build_report(
     report.expected_slots = slot_index(end_ms).saturating_add(1);
     report.missing_slots = report.expected_slots.saturating_sub(report.present_slots);
     let mut locations: Vec<GapLocation> = Vec::new();
-    let mut push_gap = |first_missing_ms: i64,
+    let push_gap = |first_missing_ms: i64,
                         last_missing_ms: i64,
                         after_ms: Option<i64>,
                         before_ms: Option<i64>,
