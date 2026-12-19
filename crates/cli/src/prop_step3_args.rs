@@ -290,13 +290,15 @@ pub fn normalize_symbol(raw: &str) -> Option<String> {
     }
 }
 
-/// Normalises a raw timeframe to canonical lowercase form.
+/// Normalises a raw timeframe by trimming whitespace only.
 ///
-/// Returns `None` when the normalised form is unsupported.
+/// Case is significant: Binance `1M` means one month, `1m` one minute,
+/// so lowercasing would silently change the interval. Returns `None`
+/// when the trimmed form is unsupported.
 pub fn normalize_timeframe(raw: &str) -> Option<String> {
-    let lower = raw.trim().to_ascii_lowercase();
-    if validate_timeframe(&lower).is_ok() {
-        Some(lower)
+    let trimmed = raw.trim();
+    if validate_timeframe(trimmed).is_ok() {
+        Some(trimmed.to_string())
     } else {
         None
     }
@@ -809,13 +811,9 @@ mod tests {
             assert_eq!(parsed.timeframe, timeframe);
         }
         for timeframe in ["", "m", "15", "15M ", "2h", "1w", "1M", "60m"] {
-            // Note: "15M " trims and lowercases to a supported value.
+            // Case is significant: "15M"/"1M" are not minute intervals.
             let result = parse_args(&tokens(&["--timeframe", timeframe]));
-            if timeframe == "15M " {
-                assert_eq!(result.expect("trimmed timeframe").timeframe, "15m");
-            } else {
-                assert!(result.is_err(), "timeframe {timeframe:?} must fail");
-            }
+            assert!(result.is_err(), "timeframe {timeframe:?} must fail");
         }
     }
 

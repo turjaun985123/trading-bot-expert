@@ -299,9 +299,8 @@ pub const REPLAY_TOPIC: HelpTopic = HelpTopic {
     command: Step3Command::Replay,
     description: "Replays stored candles in timestamp order through the \
         MA-crossover strategy (fast 9 / slow 21 by default) and prints \
-        each signal as it would have occurred. Replay is deterministic: \
-        the same store contents always produce the same signals, and no \
-        candle is ever read before its close (no look-ahead).",
+        each signal as it would have occurred. No look-ahead: replay \
+        is deterministic and no candle is read before its close.",
     options: REPLAY_OPTIONS,
     examples: &[
         "trading-bot replay",

@@ -335,11 +335,6 @@ pub fn validate_testnet_url(url: &str) -> Result<(), CurlPlanError> {
     if url.contains('#') {
         return Err(CurlPlanError::HasFragment);
     }
-    for ch in url.chars() {
-        if !is_url_char(ch) {
-            return Err(CurlPlanError::InvalidCharacter { ch });
-        }
-    }
     let rest = url
         .strip_prefix("https://")
         .ok_or(CurlPlanError::NotHttps)?;
@@ -349,6 +344,11 @@ pub fn validate_testnet_url(url: &str) -> Result<(), CurlPlanError> {
     };
     if authority.contains('@') {
         return Err(CurlPlanError::HasCredentials);
+    }
+    for ch in url.chars() {
+        if !is_url_char(ch) {
+            return Err(CurlPlanError::InvalidCharacter { ch });
+        }
     }
     validate_authority(authority)?;
     let (path, query) = match tail.split_once('?') {

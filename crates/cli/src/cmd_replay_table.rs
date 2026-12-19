@@ -708,7 +708,7 @@ mod tests {
     #[test]
     fn timestamps_format_in_utc_including_pre_epoch() {
         assert_eq!(format_timestamp_ms(0), "1970-01-01 00:00:00");
-        assert_eq!(format_timestamp_ms(-1_000), "1969-12-31 23:59:00");
+        assert_eq!(format_timestamp_ms(-1_000), "1969-12-31 23:59:59");
         assert_eq!(
             format_timestamp_ms(1_704_067_200_000),
             "2024-01-01 00:00:00"
