@@ -40,7 +40,7 @@ jobs:
       - name: Rust parity output
         run: cargo run --quiet -p tbe-cli --bin parity -- parity/candles.csv > /tmp/rust-parity.txt
       - name: Pirbaba Banglish parity output
-        run: "$PIRBABA_BIN" chalao pirbaba/main.prr > /tmp/pirbaba-parity.txt
+        run: $PIRBABA_BIN chalao pirbaba/main.prr > /tmp/pirbaba-parity.txt
       - name: Parity must match expected, both variants
         run: |
           diff -u parity/expected.txt /tmp/rust-parity.txt
