@@ -655,7 +655,7 @@ mod tests {
 
     #[test]
     fn encoded_order_matches_logical_order() {
-        let mut keys = vec![
+        let mut keys = [
             key("BTCUSDT", CandleInterval::OneHour, 3_600_000),
             key("BTCUSDT", CandleInterval::OneMinute, 60_000),
             key("AAVEUSDT", CandleInterval::OneDay, 86_400_000),

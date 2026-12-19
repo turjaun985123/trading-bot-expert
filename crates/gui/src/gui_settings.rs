@@ -954,8 +954,10 @@ mod tests {
 
     #[test]
     fn validation_collects_multiple_errors() {
-        let mut settings = GuiSettings::default();
-        settings.refresh_interval_ms = 0;
+        let mut settings = GuiSettings {
+            refresh_interval_ms: 0,
+            ..GuiSettings::default()
+        };
         settings.font_scale = f32::NAN;
         settings.window_width = 10;
         settings.price_decimal_places = 99;
@@ -991,8 +993,10 @@ mod tests {
 
     #[test]
     fn normalized_repairs_symbols_numbers_and_safety_fields() {
-        let mut settings = GuiSettings::default();
-        settings.refresh_interval_ms = 0;
+        let mut settings = GuiSettings {
+            refresh_interval_ms: 0,
+            ..GuiSettings::default()
+        };
         settings.font_scale = f32::INFINITY;
         settings.window_width = 99_999;
         settings.default_symbol = "  ethusdt ".to_string();
@@ -1076,8 +1080,10 @@ mod tests {
 
     #[test]
     fn config_round_trip_preserves_settings() {
-        let mut settings = GuiSettings::default();
-        settings.theme = Theme::Light;
+        let mut settings = GuiSettings {
+            theme: Theme::Light,
+            ..GuiSettings::default()
+        };
         settings.density = Density::Compact;
         settings.timeframe = ChartTimeframe::FifteenMinutes;
         settings.refresh_interval_ms = 2_500;
