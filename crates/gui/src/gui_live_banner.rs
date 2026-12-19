@@ -421,11 +421,11 @@ pub fn sanitize_label(raw: &str, fallback: &str) -> String {
     let mut cleaned = String::new();
     let mut pending_space = false;
     for ch in raw.chars() {
-        if ch.is_control() {
-            continue;
-        }
         if ch.is_whitespace() {
             pending_space = !cleaned.is_empty();
+            continue;
+        }
+        if ch.is_control() {
             continue;
         }
         if pending_space {
