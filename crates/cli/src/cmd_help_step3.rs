@@ -594,7 +594,10 @@ pub fn render_topic(topic: HelpTopic, program: &str) -> String {
             }
         }
     }
-    out.push_str(&format!("\nAvailability: {}.\n", topic.command.availability().label()));
+    out.push_str(&format!(
+        "\nAvailability: {}.\n",
+        topic.command.availability().label()
+    ));
     out
 }
 
@@ -636,7 +639,11 @@ pub fn suggest_commands(query: &str, limit: usize) -> Vec<&'static str> {
         }
     }
     scored.sort();
-    scored.into_iter().take(limit).map(|(_, name)| name).collect()
+    scored
+        .into_iter()
+        .take(limit)
+        .map(|(_, name)| name)
+        .collect()
 }
 
 /// Levenshtein edit distance between two strings, by character.
@@ -710,7 +717,14 @@ mod tests {
         let names: Vec<&str> = Step3Command::ALL.iter().map(|c| c.name()).collect();
         assert_eq!(
             names,
-            vec!["fetch", "replay", "backtest-summary", "status", "live", "kill"]
+            vec![
+                "fetch",
+                "replay",
+                "backtest-summary",
+                "status",
+                "live",
+                "kill"
+            ]
         );
     }
 
@@ -718,8 +732,14 @@ mod tests {
     fn parses_names_aliases_and_rejects_junk() {
         assert_eq!(Step3Command::parse(" fetch "), Some(Step3Command::Fetch));
         assert_eq!(Step3Command::parse("REPLAY"), Some(Step3Command::Replay));
-        assert_eq!(Step3Command::parse("backtest_summary"), Some(Step3Command::BacktestSummary));
-        assert_eq!(Step3Command::parse("summary"), Some(Step3Command::BacktestSummary));
+        assert_eq!(
+            Step3Command::parse("backtest_summary"),
+            Some(Step3Command::BacktestSummary)
+        );
+        assert_eq!(
+            Step3Command::parse("summary"),
+            Some(Step3Command::BacktestSummary)
+        );
         assert_eq!(Step3Command::parse("stop"), Some(Step3Command::Kill));
         assert_eq!(Step3Command::parse(""), None);
         assert_eq!(Step3Command::parse("   "), None);

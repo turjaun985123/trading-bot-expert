@@ -450,7 +450,10 @@ mod tests {
         assert!(hint.explanation.contains("legal"));
         assert!(hint.actions.iter().any(|a| a.contains("fixture")));
         // The hint must never steer the user to a live endpoint or keys.
-        assert!(hint.actions.iter().any(|a| a.contains("Do not switch to a live")));
+        assert!(hint
+            .actions
+            .iter()
+            .any(|a| a.contains("Do not switch to a live")));
     }
 
     #[test]
@@ -475,17 +478,26 @@ mod tests {
             classify_message("curl: (6) Could not resolve host: testnet.binance.vision"),
             ErrorKind::NetworkFailure,
         );
-        assert_eq!(classify_message("connection timed out after 10s"), ErrorKind::NetworkFailure);
+        assert_eq!(
+            classify_message("connection timed out after 10s"),
+            ErrorKind::NetworkFailure
+        );
         assert_eq!(
             classify_message("failed to load fixture: invalid json at line 3"),
             ErrorKind::BadFixture,
         );
-        assert_eq!(classify_message("bash: curl: command not found"), ErrorKind::MissingCurl);
+        assert_eq!(
+            classify_message("bash: curl: command not found"),
+            ErrorKind::MissingCurl
+        );
         assert_eq!(
             classify_message("'curl' is not recognized as a command"),
             ErrorKind::MissingCurl,
         );
-        assert_eq!(classify_message("HTTP status 429 from testnet"), ErrorKind::HttpStatus(429));
+        assert_eq!(
+            classify_message("HTTP status 429 from testnet"),
+            ErrorKind::HttpStatus(429)
+        );
     }
 
     #[test]

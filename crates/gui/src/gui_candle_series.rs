@@ -423,7 +423,10 @@ impl CandleSeriesViewModel {
         if !point.is_valid() {
             return false;
         }
-        match self.points.binary_search_by_key(&point.timestamp_ms, |stored| stored.timestamp_ms) {
+        match self
+            .points
+            .binary_search_by_key(&point.timestamp_ms, |stored| stored.timestamp_ms)
+        {
             Ok(index) => {
                 if let Some(slot) = self.points.get_mut(index) {
                     *slot = point;
@@ -758,7 +761,10 @@ mod tests {
     }
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -786,7 +792,9 @@ mod tests {
         assert_close(model.max_price().unwrap_or(0.0), 125.0);
         assert_close(model.last_close().unwrap_or(0.0), 120.0);
         assert_close(model.first_open().unwrap_or(0.0), 100.0);
-        let range = model.price_range().unwrap_or(PriceRange { min: 0.0, max: 0.0 });
+        let range = model
+            .price_range()
+            .unwrap_or(PriceRange { min: 0.0, max: 0.0 });
         assert_close(range.span(), 30.0);
         assert_close(range.midpoint(), 110.0);
         assert!(range.contains(120.0));
@@ -860,7 +868,9 @@ mod tests {
         for value in normalized {
             assert_close(value, 0.5);
         }
-        let range = model.close_range().unwrap_or(PriceRange { min: 0.0, max: 0.0 });
+        let range = model
+            .close_range()
+            .unwrap_or(PriceRange { min: 0.0, max: 0.0 });
         assert!(range.is_flat());
         let padded = range.padded(0.1);
         assert!(padded.min < 100.0);

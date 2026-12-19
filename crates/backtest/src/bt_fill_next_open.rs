@@ -217,10 +217,9 @@ impl fmt::Display for FillError {
             FillError::NoNextCandle { signal_index } => {
                 write!(f, "no next candle after signal index {signal_index}")
             }
-            FillError::InvalidOpenPrice {
-                candle_index,
-                open,
-            } => write!(f, "invalid open price {open} at candle {candle_index}"),
+            FillError::InvalidOpenPrice { candle_index, open } => {
+                write!(f, "invalid open price {open} at candle {candle_index}")
+            }
             FillError::InvalidSlippageBps { slippage_bps } => {
                 write!(f, "invalid slippage {slippage_bps} bps")
             }
@@ -526,7 +525,10 @@ mod tests {
         let broken = vec![candle(0, 100.0), candle(900_000, f64::NAN)];
         assert!(matches!(
             fill_at_next_open(&broken, 0, Side::Buy, 10.0),
-            Err(FillError::InvalidOpenPrice { candle_index: 1, .. })
+            Err(FillError::InvalidOpenPrice {
+                candle_index: 1,
+                ..
+            })
         ));
         let zero = vec![candle(0, 100.0), candle(900_000, 0.0)];
         assert!(fill_at_next_open(&zero, 0, Side::Sell, 10.0).is_err());
@@ -597,6 +599,9 @@ mod tests {
         assert_eq!(Side::Sell.opposite(), Side::Buy);
         assert_eq!(Side::Buy.to_string(), "buy");
         assert_eq!(Side::Sell.to_string(), "sell");
-        assert_close(apply_slippage(200.0, Side::Sell, 50.0).expect("priced"), 199.0);
+        assert_close(
+            apply_slippage(200.0, Side::Sell, 50.0).expect("priced"),
+            199.0,
+        );
     }
 }

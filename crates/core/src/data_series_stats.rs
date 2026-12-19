@@ -157,7 +157,13 @@ impl SeriesStats {
 
     /// One-line human-readable summary, safe for an empty series.
     pub fn summary_line(&self) -> String {
-        match (self.count, self.min, self.max, self.mean, self.change_percent) {
+        match (
+            self.count,
+            self.min,
+            self.max,
+            self.mean,
+            self.change_percent,
+        ) {
             (0, _, _, _, _) => "closes: none".to_string(),
             (count, Some(min), Some(max), Some(mean), Some(change)) => {
                 format!(
@@ -344,7 +350,11 @@ pub fn change_percent(first: f64, last: f64) -> Option<f64> {
 /// close. A single non-zero close yields `Some(0.0)`.
 pub fn series_change_percent(closes: &[f64]) -> Option<f64> {
     let first = closes.iter().copied().find(|close| close.is_finite())?;
-    let last = closes.iter().rev().copied().find(|close| close.is_finite())?;
+    let last = closes
+        .iter()
+        .rev()
+        .copied()
+        .find(|close| close.is_finite())?;
     change_percent(first, last)
 }
 
@@ -475,7 +485,10 @@ mod tests {
 
     fn approx(actual: Option<f64>, expected: f64) {
         let value = actual.expect("expected a value");
-        assert!((value - expected).abs() < 1e-9, "expected {expected}, got {value}");
+        assert!(
+            (value - expected).abs() < 1e-9,
+            "expected {expected}, got {value}"
+        );
     }
 
     #[test]

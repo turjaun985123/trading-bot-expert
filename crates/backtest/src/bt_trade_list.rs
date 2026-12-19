@@ -512,7 +512,9 @@ pub fn close_with_exit(lots: &mut Vec<OpenLot>, exit: &Fill, report: &mut Pairin
             0.0
         };
         let exit_fee = finite_or_zero(exit.fee * (take / exit.qty));
-        report.trades.push(build_trade(&lot, exit, take, entry_fee, exit_fee));
+        report
+            .trades
+            .push(build_trade(&lot, exit, take, entry_fee, exit_fee));
 
         exit_remaining -= take;
         let updated = OpenLot {
@@ -571,7 +573,10 @@ mod tests {
     use super::*;
 
     pub fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]

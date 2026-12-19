@@ -129,7 +129,8 @@ impl MaxDrawdown {
 
     /// Input positions from peak to recovery, when recovered.
     pub fn recovery_points(&self) -> Option<usize> {
-        self.recovery_index.map(|recovery| recovery.saturating_sub(self.peak_index))
+        self.recovery_index
+            .map(|recovery| recovery.saturating_sub(self.peak_index))
     }
 }
 
@@ -436,7 +437,10 @@ mod tests {
     }
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]

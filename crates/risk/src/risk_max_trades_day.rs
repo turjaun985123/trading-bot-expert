@@ -48,7 +48,9 @@ pub fn utc_day_start_millis(day_index: i64) -> i64 {
 /// First millisecond of the day after UTC day `day_index` (exclusive end),
 /// saturating at the `i64` range.
 pub fn utc_day_end_millis_exclusive(day_index: i64) -> i64 {
-    day_index.saturating_add(1).saturating_mul(MILLIS_PER_UTC_DAY)
+    day_index
+        .saturating_add(1)
+        .saturating_mul(MILLIS_PER_UTC_DAY)
 }
 
 /// Milliseconds elapsed since the start of the UTC day containing
@@ -648,7 +650,10 @@ mod tests {
     fn changing_limit_and_resets() {
         let mut tracker = MaxTradesPerDayTracker::default();
         assert_eq!(tracker.max_trades_per_day, DEFAULT_MAX_TRADES_PER_DAY);
-        assert_eq!(tracker.set_max_trades_per_day(4), DEFAULT_MAX_TRADES_PER_DAY);
+        assert_eq!(
+            tracker.set_max_trades_per_day(4),
+            DEFAULT_MAX_TRADES_PER_DAY
+        );
         for step in 0..3 {
             assert!(tracker.try_record_trade(step * 1_000).is_allowed());
         }

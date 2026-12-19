@@ -23,8 +23,7 @@ pub const AUDIT_CSV_HEADER: &str =
 
 /// Timeframes accepted by [`normalize_timeframe`].
 pub const SUPPORTED_TIMEFRAMES: [&str; 15] = [
-    "1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d", "3d", "1w",
-    "1M",
+    "1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d", "3d", "1w", "1M",
 ];
 
 /// Maximum length, in characters, of a sanitized audit field value.
@@ -115,7 +114,13 @@ impl FetchOutcome {
 
     /// Every outcome, in declaration order.
     pub fn all() -> [Self; 5] {
-        [Self::Success, Self::Partial, Self::Empty, Self::Failed, Self::Refused]
+        [
+            Self::Success,
+            Self::Partial,
+            Self::Empty,
+            Self::Failed,
+            Self::Refused,
+        ]
     }
 
     /// True when at least some usable candles arrived.
@@ -246,9 +251,9 @@ impl AuditBuildError {
             Self::TimeRangeInverted {
                 first_open_time_ms,
                 last_open_time_ms,
-            } => format!(
-                "time range inverted: first={first_open_time_ms} last={last_open_time_ms}"
-            ),
+            } => {
+                format!("time range inverted: first={first_open_time_ms} last={last_open_time_ms}")
+            }
         }
     }
 }
@@ -944,7 +949,9 @@ pub fn escape_log_value(value: &str) -> String {
             _ => ch,
         })
         .collect();
-    let has_separator = flattened.chars().any(|ch| matches!(ch, ' ' | '=' | '"' | '\\'));
+    let has_separator = flattened
+        .chars()
+        .any(|ch| matches!(ch, ' ' | '=' | '"' | '\\'));
     let needs_quotes = flattened.is_empty() || has_separator;
     if !needs_quotes {
         return flattened;
@@ -962,7 +969,9 @@ pub fn escape_log_value(value: &str) -> String {
 
 /// Escape a value as one CSV cell, quoting when needed.
 pub fn escape_csv_field(value: &str) -> String {
-    let needs_quotes = value.chars().any(|ch| matches!(ch, ',' | '"' | '\n' | '\r'));
+    let needs_quotes = value
+        .chars()
+        .any(|ch| matches!(ch, ',' | '"' | '\n' | '\r'));
     if !needs_quotes {
         return value.to_string();
     }
@@ -1071,9 +1080,8 @@ pub fn build_fetch_record(
     let outcome = input.outcome.as_str();
     let requested = input.requested_limit;
     let received = input.received_count;
-    let summary = format!(
-        "fetch {symbol} {timeframe} {outcome} received={received} requested={requested}"
-    );
+    let summary =
+        format!("fetch {symbol} {timeframe} {outcome} received={received} requested={requested}");
 
     let mut record = AuditRecord {
         seq,
@@ -1096,8 +1104,14 @@ pub fn build_fetch_record(
     record.set_field("source", source);
     record.set_field("requested_limit", &requested.to_string());
     record.set_field("received_count", &received.to_string());
-    record.set_field("first_open_time_ms", &optional_i64_text(input.first_open_time_ms));
-    record.set_field("last_open_time_ms", &optional_i64_text(input.last_open_time_ms));
+    record.set_field(
+        "first_open_time_ms",
+        &optional_i64_text(input.first_open_time_ms),
+    );
+    record.set_field(
+        "last_open_time_ms",
+        &optional_i64_text(input.last_open_time_ms),
+    );
     if let Some(status) = input.http_status {
         record.set_field("http_status", &status.to_string());
     }
@@ -1194,8 +1208,14 @@ pub fn build_replay_record(
     record.set_field("slow_period", &slow.to_string());
     record.set_field("candle_count", &candles.to_string());
     record.set_field("signal_count", &signals.to_string());
-    record.set_field("first_open_time_ms", &optional_i64_text(input.first_open_time_ms));
-    record.set_field("last_open_time_ms", &optional_i64_text(input.last_open_time_ms));
+    record.set_field(
+        "first_open_time_ms",
+        &optional_i64_text(input.first_open_time_ms),
+    );
+    record.set_field(
+        "last_open_time_ms",
+        &optional_i64_text(input.last_open_time_ms),
+    );
     let rate = candles_per_second(candles, duration);
     record.set_field("candles_per_second", &format!("{rate:.3}"));
     let candle_count_i64 = i64::try_from(candles).unwrap_or(i64::MAX);
@@ -1313,7 +1333,9 @@ pub fn summarize_records(records: &[AuditRecord]) -> AuditSummary {
             }
             _ => {}
         }
-        let updated_total = summary.total_duration_ms.saturating_add(record.duration_ms.max(0));
+        let updated_total = summary
+            .total_duration_ms
+            .saturating_add(record.duration_ms.max(0));
         summary.total_duration_ms = updated_total;
         summary.max_duration_ms = summary.max_duration_ms.max(record.duration_ms);
     }
@@ -1322,7 +1344,10 @@ pub fn summarize_records(records: &[AuditRecord]) -> AuditSummary {
 
 /// Records of one kind, in original order.
 pub fn filter_by_kind<'a>(records: &'a [AuditRecord], kind: AuditKind) -> Vec<&'a AuditRecord> {
-    records.iter().filter(|record| record.kind == kind).collect()
+    records
+        .iter()
+        .filter(|record| record.kind == kind)
+        .collect()
 }
 
 /// Records for one symbol (compared case-insensitively), in original order.
@@ -1497,7 +1522,10 @@ mod tests {
             extract_log_value(&line, "note").as_deref(),
             Some("hello world = test")
         );
-        assert_eq!(extract_log_value(&line, "symbol").as_deref(), Some("BTCUSDT"));
+        assert_eq!(
+            extract_log_value(&line, "symbol").as_deref(),
+            Some("BTCUSDT")
+        );
         assert_eq!(extract_log_value(&line, "missing"), None);
         let json = record.to_json();
         assert!(json.starts_with("{\"seq\":1,"));

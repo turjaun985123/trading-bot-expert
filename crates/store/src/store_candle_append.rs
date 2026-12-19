@@ -188,7 +188,9 @@ impl MergeOutcome {
 
     /// Looks up a row by open time. Works on any row order.
     pub fn get(&self, open_time_ms: i64) -> Option<&CandleRow> {
-        self.rows.iter().find(|row| row.open_time_ms == open_time_ms)
+        self.rows
+            .iter()
+            .find(|row| row.open_time_ms == open_time_ms)
     }
 }
 
@@ -304,7 +306,8 @@ pub fn dedupe_sorted(rows: &[CandleRow]) -> Vec<CandleRow> {
 /// Whether `rows` is already sorted ascending by open time with no
 /// duplicate open times. Empty and single-row inputs count as sorted.
 pub fn is_sorted_unique(rows: &[CandleRow]) -> bool {
-    rows.windows(2).all(|pair| pair[0].open_time_ms < pair[1].open_time_ms)
+    rows.windows(2)
+        .all(|pair| pair[0].open_time_ms < pair[1].open_time_ms)
 }
 
 /// How many rows in `rows` repeat an open time seen earlier in the slice.
@@ -380,7 +383,10 @@ mod tests {
         let existing = [candle(2, 102.0), candle(0, 100.0), candle(1, 101.0)];
         let incoming = [candle(4, 104.0), candle(3, 103.0)];
         let outcome = append_candles(&existing, &incoming);
-        assert_eq!(outcome.open_times(), vec![0, STEP_MS, 2 * STEP_MS, 3 * STEP_MS, 4 * STEP_MS]);
+        assert_eq!(
+            outcome.open_times(),
+            vec![0, STEP_MS, 2 * STEP_MS, 3 * STEP_MS, 4 * STEP_MS]
+        );
         assert_eq!(outcome.len(), 5);
         assert!(!outcome.is_empty());
         assert_eq!(outcome.report.appended, 2);
@@ -485,7 +491,10 @@ mod tests {
         assert_eq!(outcome.report.appended, 3);
         assert_eq!(outcome.report.replaced, 1);
         assert_eq!(outcome.report.total, 4);
-        assert_close(outcome.get(2 * STEP_MS).map(|row| row.close).unwrap_or(0.0), 102.5);
+        assert_close(
+            outcome.get(2 * STEP_MS).map(|row| row.close).unwrap_or(0.0),
+            102.5,
+        );
     }
 
     #[test]

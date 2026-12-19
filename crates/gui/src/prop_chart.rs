@@ -238,7 +238,10 @@ impl ChartScale {
         };
         match Self::new(min, max) {
             Some(scale) => scale,
-            None => Self { min: low, max: high },
+            None => Self {
+                min: low,
+                max: high,
+            },
         }
     }
 
@@ -271,7 +274,10 @@ impl ChartScale {
             Some(scale) => scale,
             // Only reachable at the very edge of the f64 range, where
             // one side could not move; step inward on the other side.
-            None => Self { min: price - minimum_half, max: price },
+            None => Self {
+                min: price - minimum_half,
+                max: price,
+            },
         }
     }
 
@@ -341,13 +347,15 @@ impl ChartScale {
     /// Maps a price to its fraction from the top of the plot, as used
     /// by screen coordinates where `y` grows downward.
     pub fn fraction_from_top(self, price: f64) -> Option<f64> {
-        self.fraction_from_bottom(price).map(|fraction| 1.0 - fraction)
+        self.fraction_from_bottom(price)
+            .map(|fraction| 1.0 - fraction)
     }
 
     /// Maps a price to a bottom fraction clamped into `0.0..=1.0`, for
     /// drawing code that must never paint outside the plot area.
     pub fn clamped_fraction_from_bottom(self, price: f64) -> Option<f64> {
-        self.fraction_from_bottom(price).map(|fraction| fraction.clamp(0.0, 1.0))
+        self.fraction_from_bottom(price)
+            .map(|fraction| fraction.clamp(0.0, 1.0))
     }
 
     /// Inverse of [`ChartScale::fraction_from_bottom`]: the price at a
@@ -662,7 +670,12 @@ pub fn generate_candles(kind: SeriesKind, seed: u64, len: usize) -> Vec<Candle> 
         let close = prices.get(index + 1).copied().unwrap_or(open);
         let body_high = open.max(close);
         let body_low = open.min(close);
-        candles.push(Candle::new(open, body_high * 1.001, body_low * 0.999, close));
+        candles.push(Candle::new(
+            open,
+            body_high * 1.001,
+            body_low * 0.999,
+            close,
+        ));
     }
     candles
 }
@@ -715,7 +728,10 @@ impl PropertyReport {
 /// the scale in non-decreasing order. Violations are counted, never
 /// panicked on.
 pub fn check_scale_contains_all(prices: &[f64], pad_fraction: f64) -> PropertyReport {
-    let mut report = PropertyReport { cases: 1, ..PropertyReport::default() };
+    let mut report = PropertyReport {
+        cases: 1,
+        ..PropertyReport::default()
+    };
     let finite_count = prices.iter().filter(|price| price.is_finite()).count();
     report.prices_checked = finite_count;
     let scale = match ChartScale::from_prices(prices, pad_fraction) {
@@ -740,7 +756,9 @@ pub fn check_scale_contains_all(prices: &[f64], pad_fraction: f64) -> PropertyRe
     if !scale.is_valid() {
         report.violations = report.violations.saturating_add(1);
     }
-    report.violations = report.violations.saturating_add(count_outside(scale, prices));
+    report.violations = report
+        .violations
+        .saturating_add(count_outside(scale, prices));
     let span = scale.span();
     let tolerance = if span.is_finite() {
         span.abs() * EPSILON + EPSILON
@@ -1074,7 +1092,10 @@ mod tests {
         assert_eq!(merged.cases, 2);
         assert_eq!(merged.empty_cases, 1);
         assert!(merged.is_clean());
-        let mut huge = PropertyReport { cases: usize::MAX, ..PropertyReport::default() };
+        let mut huge = PropertyReport {
+            cases: usize::MAX,
+            ..PropertyReport::default()
+        };
         huge.absorb(left);
         assert_eq!(huge.cases, usize::MAX);
     }

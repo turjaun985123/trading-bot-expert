@@ -210,8 +210,7 @@ impl ReplayTableConfig {
         if self.fast_period > 0 && self.slow_period > 0 && self.fast_period >= self.slow_period {
             problems.push(format!(
                 "fast period {} should be smaller than slow period {}",
-                self.fast_period,
-                self.slow_period
+                self.fast_period, self.slow_period
             ));
         }
         if self.price_decimals > MAX_PRICE_DECIMALS {
@@ -439,7 +438,15 @@ impl FormattedReplayRow {
 
 /// Column headers for the replay table, in display order.
 pub fn table_headers() -> [&'static str; 7] {
-    ["#", "Time (UTC)", "Close", "Fast MA", "Slow MA", "Spread", "Signal"]
+    [
+        "#",
+        "Time (UTC)",
+        "Close",
+        "Fast MA",
+        "Slow MA",
+        "Spread",
+        "Signal",
+    ]
 }
 
 /// Whether each column is right-aligned (numeric columns) or left-aligned.
@@ -498,10 +505,7 @@ pub fn render_separator(widths: &[usize]) -> String {
 pub fn format_summary(summary: &ReplaySummary, price_decimals: usize) -> String {
     let mut line = format!(
         "Summary: {} rows | buy {} | sell {} | hold {}",
-        summary.total,
-        summary.buy,
-        summary.sell,
-        summary.hold
+        summary.total, summary.buy, summary.sell, summary.hold
     );
     if let (Some(first), Some(last)) = (summary.first_close, summary.last_close) {
         line.push_str(&format!(
@@ -531,10 +535,7 @@ pub fn format_replay_table(rows: &[ReplayRow], config: &ReplayTableConfig) -> St
     let mut out = String::new();
     out.push_str(&format!(
         "{} {} replay - MA crossover (fast {} / slow {})\n",
-        config.symbol,
-        config.timeframe,
-        config.fast_period,
-        config.slow_period
+        config.symbol, config.timeframe, config.fast_period, config.slow_period
     ));
     out.push_str("Replay only: signals are shown for review; no orders are placed.\n");
 
@@ -708,8 +709,14 @@ mod tests {
     fn timestamps_format_in_utc_including_pre_epoch() {
         assert_eq!(format_timestamp_ms(0), "1970-01-01 00:00:00");
         assert_eq!(format_timestamp_ms(-1_000), "1969-12-31 23:59:00");
-        assert_eq!(format_timestamp_ms(1_704_067_200_000), "2024-01-01 00:00:00");
-        assert_eq!(format_timestamp_ms(1_704_153_599_000), "2024-01-01 23:59:59");
+        assert_eq!(
+            format_timestamp_ms(1_704_067_200_000),
+            "2024-01-01 00:00:00"
+        );
+        assert_eq!(
+            format_timestamp_ms(1_704_153_599_000),
+            "2024-01-01 23:59:59"
+        );
     }
 
     #[test]

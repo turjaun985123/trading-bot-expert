@@ -228,7 +228,9 @@ impl ParsedKlines {
 
     /// Total number of fields across all rows, saturating on overflow.
     pub fn total_fields(&self) -> usize {
-        self.rows.iter().fold(0usize, |acc, row| acc.saturating_add(row.len()))
+        self.rows
+            .iter()
+            .fold(0usize, |acc, row| acc.saturating_add(row.len()))
     }
 
     /// Whether every row has the same number of fields.
@@ -454,8 +456,7 @@ impl KlinesJsonParser {
         let first = self.parse_hex4(u_pos)?;
         if (0xD800..0xDC00).contains(&first) {
             // High surrogate: a "\uXXXX" low surrogate must follow.
-            if self.peek() == Some('\\')
-                && self.chars.get(self.pos.saturating_add(1)) == Some(&'u')
+            if self.peek() == Some('\\') && self.chars.get(self.pos.saturating_add(1)) == Some(&'u')
             {
                 self.advance();
                 self.advance();
@@ -612,7 +613,10 @@ mod tests {
     fn preserves_number_text_and_literals() {
         let input = "[[-0,1e3,-2.50E-2,true,false,null]]";
         let rows = parse_klines_rows(input).expect("numbers and literals");
-        assert_eq!(rows[0], vec!["-0", "1e3", "-2.50E-2", "true", "false", "null"]);
+        assert_eq!(
+            rows[0],
+            vec!["-0", "1e3", "-2.50E-2", "true", "false", "null"]
+        );
     }
 
     #[test]

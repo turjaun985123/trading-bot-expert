@@ -136,7 +136,8 @@ impl ReplayArgs {
 
     /// Returns `true` when the fixture path ends in `.json` (any case).
     pub fn is_json_fixture(&self) -> bool {
-        self.fixture_extension().is_some_and(|extension| extension.eq_ignore_ascii_case("json"))
+        self.fixture_extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("json"))
     }
 }
 
@@ -201,7 +202,11 @@ impl fmt::Display for ReplayArgsError {
             Self::DuplicateFlag(flag) => {
                 write!(f, "flag {flag} was supplied more than once")
             }
-            Self::InvalidPeriod { flag, value, reason } => {
+            Self::InvalidPeriod {
+                flag,
+                value,
+                reason,
+            } => {
                 write!(f, "invalid value {value:?} for {flag}: {reason}")
             }
             Self::FastNotLessThanSlow { fast, slow } => {
@@ -511,10 +516,7 @@ mod tests {
         let equal = parse_replay_args_from_strs(&["a.json", "--fast", "21"]);
         assert_eq!(
             equal,
-            Err(ReplayArgsError::FastNotLessThanSlow {
-                fast: 21,
-                slow: 21,
-            })
+            Err(ReplayArgsError::FastNotLessThanSlow { fast: 21, slow: 21 })
         );
         let inverted = parse_replay_args_from_strs(&["a.json", "--fast=30", "--slow=10"]);
         assert!(matches!(
@@ -525,7 +527,16 @@ mod tests {
 
     #[test]
     fn invalid_periods_are_rejected_with_reasons() {
-        for value in ["0", "-3", "9.5", "nine", "", "  ", "5001", "99999999999999999999"] {
+        for value in [
+            "0",
+            "-3",
+            "9.5",
+            "nine",
+            "",
+            "  ",
+            "5001",
+            "99999999999999999999",
+        ] {
             let result = parse_period("--fast", value);
             assert!(
                 matches!(result, Err(ReplayArgsError::InvalidPeriod { .. })),

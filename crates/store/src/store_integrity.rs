@@ -536,6 +536,9 @@ mod tests {
         assert_eq!(parse_checksum_hex("not-hex!"), None);
         assert_eq!(parse_checksum_hex("123456789abcdef01"), None);
         let manifest = IntegrityManifest::from_lines(&["x"]);
-        assert_eq!(parse_checksum_hex(&manifest.checksum_hex()), Some(manifest.whole_checksum));
+        assert_eq!(
+            parse_checksum_hex(&manifest.checksum_hex()),
+            Some(manifest.whole_checksum)
+        );
     }
 }

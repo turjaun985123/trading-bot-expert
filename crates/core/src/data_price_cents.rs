@@ -450,7 +450,10 @@ mod tests {
     #[test]
     fn parses_to_scaled_1e8() {
         assert_eq!(parse_price_to_scaled_1e8("12.34"), Ok(1_234_000_000));
-        assert_eq!(parse_price_to_scaled_1e8("67234.12000000"), Ok(6_723_412_000_000));
+        assert_eq!(
+            parse_price_to_scaled_1e8("67234.12000000"),
+            Ok(6_723_412_000_000)
+        );
         assert_eq!(parse_price_to_scaled_1e8("0.00000001"), Ok(1));
         assert_eq!(parse_price_to_scaled_1e8("-0.00000001"), Ok(-1));
         assert_eq!(parse_price_to_scaled_1e8("0"), Ok(0));
@@ -467,51 +470,114 @@ mod tests {
 
     #[test]
     fn reject_mode_refuses_excess_precision_but_not_trailing_zeros() {
-        assert_eq!(parse_price_to_cents("1.234"), Err(PriceParseError::ExcessPrecision));
+        assert_eq!(
+            parse_price_to_cents("1.234"),
+            Err(PriceParseError::ExcessPrecision)
+        );
         assert_eq!(parse_price_to_cents("1.230"), Ok(123));
-        assert_eq!(parse_price_to_scaled_1e8("1.000000001"), Err(PriceParseError::ExcessPrecision));
+        assert_eq!(
+            parse_price_to_scaled_1e8("1.000000001"),
+            Err(PriceParseError::ExcessPrecision)
+        );
         assert_eq!(parse_price_to_scaled_1e8("1.100000000"), Ok(110_000_000));
     }
 
     #[test]
     fn rounding_modes_behave_on_ties_and_negatives() {
-        assert_eq!(parse_price_to_cents_with("1.239", RoundingMode::Truncate), Ok(123));
-        assert_eq!(parse_price_to_cents_with("-1.239", RoundingMode::Truncate), Ok(-123));
-        assert_eq!(parse_price_to_cents_with("1.235", RoundingMode::HalfUp), Ok(124));
-        assert_eq!(parse_price_to_cents_with("-1.235", RoundingMode::HalfUp), Ok(-124));
-        assert_eq!(parse_price_to_cents_with("1.234", RoundingMode::HalfUp), Ok(123));
+        assert_eq!(
+            parse_price_to_cents_with("1.239", RoundingMode::Truncate),
+            Ok(123)
+        );
+        assert_eq!(
+            parse_price_to_cents_with("-1.239", RoundingMode::Truncate),
+            Ok(-123)
+        );
+        assert_eq!(
+            parse_price_to_cents_with("1.235", RoundingMode::HalfUp),
+            Ok(124)
+        );
+        assert_eq!(
+            parse_price_to_cents_with("-1.235", RoundingMode::HalfUp),
+            Ok(-124)
+        );
+        assert_eq!(
+            parse_price_to_cents_with("1.234", RoundingMode::HalfUp),
+            Ok(123)
+        );
         // Half-even: 1.225 ties to even 122, 1.235 ties to even 124.
-        assert_eq!(parse_price_to_cents_with("1.225", RoundingMode::HalfEven), Ok(122));
-        assert_eq!(parse_price_to_cents_with("1.235", RoundingMode::HalfEven), Ok(124));
-        assert_eq!(parse_price_to_cents_with("1.2251", RoundingMode::HalfEven), Ok(123));
+        assert_eq!(
+            parse_price_to_cents_with("1.225", RoundingMode::HalfEven),
+            Ok(122)
+        );
+        assert_eq!(
+            parse_price_to_cents_with("1.235", RoundingMode::HalfEven),
+            Ok(124)
+        );
+        assert_eq!(
+            parse_price_to_cents_with("1.2251", RoundingMode::HalfEven),
+            Ok(123)
+        );
         // Rounding can carry into the integer part.
-        assert_eq!(parse_price_to_cents_with("9.999", RoundingMode::HalfUp), Ok(1000));
+        assert_eq!(
+            parse_price_to_cents_with("9.999", RoundingMode::HalfUp),
+            Ok(1000)
+        );
     }
 
     #[test]
     fn malformed_input_is_rejected_without_panicking() {
         assert_eq!(parse_price_to_cents(""), Err(PriceParseError::Empty));
         assert_eq!(parse_price_to_cents("   "), Err(PriceParseError::Empty));
-        assert_eq!(parse_price_to_cents("-"), Err(PriceParseError::MissingDigits));
-        assert_eq!(parse_price_to_cents("."), Err(PriceParseError::MissingDigits));
-        assert_eq!(parse_price_to_cents("1.2.3"), Err(PriceParseError::MultipleDecimalPoints));
-        assert_eq!(parse_price_to_cents("12a"), Err(PriceParseError::InvalidCharacter('a')));
-        assert_eq!(parse_price_to_cents("1,000.00"), Err(PriceParseError::InvalidCharacter(',')));
-        assert_eq!(parse_price_to_cents("1e3"), Err(PriceParseError::InvalidCharacter('e')));
-        assert_eq!(parse_price_to_cents("--1"), Err(PriceParseError::InvalidCharacter('-')));
+        assert_eq!(
+            parse_price_to_cents("-"),
+            Err(PriceParseError::MissingDigits)
+        );
+        assert_eq!(
+            parse_price_to_cents("."),
+            Err(PriceParseError::MissingDigits)
+        );
+        assert_eq!(
+            parse_price_to_cents("1.2.3"),
+            Err(PriceParseError::MultipleDecimalPoints)
+        );
+        assert_eq!(
+            parse_price_to_cents("12a"),
+            Err(PriceParseError::InvalidCharacter('a'))
+        );
+        assert_eq!(
+            parse_price_to_cents("1,000.00"),
+            Err(PriceParseError::InvalidCharacter(','))
+        );
+        assert_eq!(
+            parse_price_to_cents("1e3"),
+            Err(PriceParseError::InvalidCharacter('e'))
+        );
+        assert_eq!(
+            parse_price_to_cents("--1"),
+            Err(PriceParseError::InvalidCharacter('-'))
+        );
         assert!(!is_parseable_price("nope"));
         assert!(is_parseable_price("123.456"));
     }
 
     #[test]
     fn overflow_is_reported_not_wrapped() {
-        assert_eq!(parse_price_to_cents("99999999999999999999999"), Err(PriceParseError::Overflow));
-        assert_eq!(parse_price_to_scaled_1e8("92233720368.54775807"), Ok(i64::MAX));
+        assert_eq!(
+            parse_price_to_cents("99999999999999999999999"),
+            Err(PriceParseError::Overflow)
+        );
+        assert_eq!(
+            parse_price_to_scaled_1e8("92233720368.54775807"),
+            Ok(i64::MAX)
+        );
         assert_eq!(
             parse_price_to_scaled_1e8("92233720368.54775808"),
             Err(PriceParseError::Overflow)
         );
-        assert_eq!(parse_price_to_scaled_1e8("-92233720368.54775808"), Ok(i64::MIN));
+        assert_eq!(
+            parse_price_to_scaled_1e8("-92233720368.54775808"),
+            Ok(i64::MIN)
+        );
         assert_eq!(
             parse_decimal_scaled("1.5", MAX_FRACTIONAL_DIGITS + 1, RoundingMode::Reject),
             Err(PriceParseError::InvalidScale(MAX_FRACTIONAL_DIGITS + 1))
@@ -541,8 +607,14 @@ mod tests {
             assert_eq!(parse_price_to_cents(&format_cents(cents)), Ok(cents));
         }
         for scaled in [0_i64, 1, -1, 1_234_567_891, -6_723_412_000_000] {
-        assert_eq!(parse_price_to_scaled_1e8(&format_scaled_1e8(scaled)), Ok(scaled));
-        assert_eq!(parse_price_to_scaled_1e8(&format_scaled_1e8_trimmed(scaled)), Ok(scaled));
+            assert_eq!(
+                parse_price_to_scaled_1e8(&format_scaled_1e8(scaled)),
+                Ok(scaled)
+            );
+            assert_eq!(
+                parse_price_to_scaled_1e8(&format_scaled_1e8_trimmed(scaled)),
+                Ok(scaled)
+            );
         }
     }
 
@@ -550,18 +622,42 @@ mod tests {
     fn converts_between_cents_and_scaled() {
         assert_eq!(cents_to_scaled_1e8(1234), Some(1_234_000_000));
         assert_eq!(cents_to_scaled_1e8(i64::MAX), None);
-        assert_eq!(scaled_1e8_to_cents(1_234_000_000, RoundingMode::Reject), Some(1234));
-        assert_eq!(scaled_1e8_to_cents(1_234_500_000, RoundingMode::Reject), None);
-        assert_eq!(scaled_1e8_to_cents(1_234_500_000, RoundingMode::HalfUp), Some(1235));
-        assert_eq!(scaled_1e8_to_cents(-1_234_500_000, RoundingMode::HalfUp), Some(-1235));
-        assert_eq!(scaled_1e8_to_cents(122_500_000, RoundingMode::HalfEven), Some(122));
-        assert_eq!(scaled_1e8_to_cents(123_999_999, RoundingMode::Truncate), Some(123));
+        assert_eq!(
+            scaled_1e8_to_cents(1_234_000_000, RoundingMode::Reject),
+            Some(1234)
+        );
+        assert_eq!(
+            scaled_1e8_to_cents(1_234_500_000, RoundingMode::Reject),
+            None
+        );
+        assert_eq!(
+            scaled_1e8_to_cents(1_234_500_000, RoundingMode::HalfUp),
+            Some(1235)
+        );
+        assert_eq!(
+            scaled_1e8_to_cents(-1_234_500_000, RoundingMode::HalfUp),
+            Some(-1235)
+        );
+        assert_eq!(
+            scaled_1e8_to_cents(122_500_000, RoundingMode::HalfEven),
+            Some(122)
+        );
+        assert_eq!(
+            scaled_1e8_to_cents(123_999_999, RoundingMode::Truncate),
+            Some(123)
+        );
     }
 
     #[test]
     fn price_parts_and_price_struct_agree() {
         let parts = parse_price_parts("12.34", RoundingMode::Reject);
-        assert_eq!(parts, Ok(PriceParts { cents: 1234, scaled_1e8: 1_234_000_000 }));
+        assert_eq!(
+            parts,
+            Ok(PriceParts {
+                cents: 1234,
+                scaled_1e8: 1_234_000_000
+            })
+        );
         assert_eq!(
             parse_price_parts("12.345", RoundingMode::Reject),
             Err(PriceParseError::ExcessPrecision)
@@ -581,7 +677,10 @@ mod tests {
         assert_eq!(Price::from_cents(1234), Some(Price::new(1_234_000_000)));
         assert_eq!("12.34".parse::<Price>(), Ok(Price::new(1_234_000_000)));
         assert_eq!(Price::new(i64::MAX).checked_add(Price::new(1)), None);
-        assert_eq!(Price::new(5).checked_sub(Price::new(8)), Some(Price::new(-3)));
+        assert_eq!(
+            Price::new(5).checked_sub(Price::new(8)),
+            Some(Price::new(-3))
+        );
     }
 
     #[test]

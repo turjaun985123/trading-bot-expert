@@ -254,7 +254,11 @@ pub fn clipped_spans_for_side(
 /// Merges overlapping or touching spans into disjoint spans sorted by
 /// start. Malformed spans are dropped.
 pub fn merge_time_spans(spans: &[TimeSpan]) -> Vec<TimeSpan> {
-    let mut sorted: Vec<TimeSpan> = spans.iter().copied().filter(|span| span.is_valid()).collect();
+    let mut sorted: Vec<TimeSpan> = spans
+        .iter()
+        .copied()
+        .filter(|span| span.is_valid())
+        .collect();
     sorted.sort_by_key(|span| (span.start_ms, span.end_ms));
     let mut merged: Vec<TimeSpan> = Vec::new();
     for span in sorted {
@@ -283,19 +287,32 @@ pub fn total_span_ms(spans: &[TimeSpan]) -> i64 {
 /// itself is the union and never exceeds the window.
 pub fn exposure_report(intervals: &[PositionInterval], window: ExposureWindow) -> ExposureReport {
     let window_ms = window.duration_ms();
-    let invalid_interval_count = intervals.iter().filter(|interval| !interval.is_valid()).count();
+    let invalid_interval_count = intervals
+        .iter()
+        .filter(|interval| !interval.is_valid())
+        .count();
     let merged = merge_time_spans(&clipped_spans(intervals, window));
     let exposed_ms = merged
         .iter()
         .fold(0i64, |total, span| total.saturating_add(span.duration_ms()))
         .min(window_ms);
-    let long_ms =
-        total_span_ms(&clipped_spans_for_side(intervals, window, PositionSide::Long))
-            .min(window_ms);
-    let short_ms =
-        total_span_ms(&clipped_spans_for_side(intervals, window, PositionSide::Short))
-            .min(window_ms);
-    let longest_interval_ms = merged.iter().map(|span| span.duration_ms()).max().unwrap_or(0);
+    let long_ms = total_span_ms(&clipped_spans_for_side(
+        intervals,
+        window,
+        PositionSide::Long,
+    ))
+    .min(window_ms);
+    let short_ms = total_span_ms(&clipped_spans_for_side(
+        intervals,
+        window,
+        PositionSide::Short,
+    ))
+    .min(window_ms);
+    let longest_interval_ms = merged
+        .iter()
+        .map(|span| span.duration_ms())
+        .max()
+        .unwrap_or(0);
     let average_interval_ms = if merged.is_empty() {
         0.0
     } else {
@@ -360,7 +377,10 @@ mod tests {
     use super::*;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -393,7 +413,10 @@ mod tests {
     #[test]
     fn overlapping_intervals_are_not_double_counted() {
         let window = ExposureWindow::new(0, 1_000);
-        let intervals = [PositionInterval::long(0, 600), PositionInterval::long(400, 1_000)];
+        let intervals = [
+            PositionInterval::long(0, 600),
+            PositionInterval::long(400, 1_000),
+        ];
         let report = exposure_report(&intervals, window);
         assert_eq!(report.exposed_ms, 1_000);
         assert_eq!(report.merged_interval_count, 1);
@@ -439,7 +462,10 @@ mod tests {
     #[test]
     fn long_and_short_breakdown_with_simultaneous_sides() {
         let window = ExposureWindow::new(0, 1_000);
-        let intervals = [PositionInterval::long(0, 500), PositionInterval::short(250, 750)];
+        let intervals = [
+            PositionInterval::long(0, 500),
+            PositionInterval::short(250, 750),
+        ];
         let report = exposure_report(&intervals, window);
         assert_eq!(report.long_ms, 500);
         assert_eq!(report.short_ms, 500);
@@ -483,6 +509,9 @@ mod tests {
         assert_close(percent_of(-10, 1_000), 0.0);
         assert_close(percent_of(2_000, 1_000), 100.0);
         assert_close(fraction_of(250, 1_000), 0.25);
-        assert_eq!(total_span_ms(&[TimeSpan::new(0, 10), TimeSpan::new(5, 15)]), 15);
+        assert_eq!(
+            total_span_ms(&[TimeSpan::new(0, 10), TimeSpan::new(5, 15)]),
+            15
+        );
     }
 }

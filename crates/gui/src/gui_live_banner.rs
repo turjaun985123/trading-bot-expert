@@ -103,7 +103,11 @@ impl BannerSeverity {
 
     /// The more severe of two severities.
     pub fn max_of(self, other: Self) -> Self {
-        if other > self { other } else { self }
+        if other > self {
+            other
+        } else {
+            self
+        }
     }
 }
 
@@ -239,7 +243,10 @@ impl BannerContext {
     /// A context for `environment` with the default symbol/timeframe
     /// and every risk flag cleared.
     pub fn new(environment: TradingEnvironment) -> Self {
-        Self { environment, ..Self::default() }
+        Self {
+            environment,
+            ..Self::default()
+        }
     }
 
     /// Sets the symbol and timeframe labels.
@@ -308,7 +315,9 @@ impl BannerContext {
     pub fn severity(&self) -> BannerSeverity {
         self.reasons()
             .iter()
-            .fold(BannerSeverity::Info, |acc, reason| acc.max_of(reason.severity()))
+            .fold(BannerSeverity::Info, |acc, reason| {
+                acc.max_of(reason.severity())
+            })
     }
 }
 
@@ -714,8 +723,13 @@ mod tests {
     fn severity_ordering_and_escalation() {
         assert!(BannerSeverity::Info < BannerSeverity::Warning);
         assert!(BannerSeverity::Warning < BannerSeverity::Critical);
-        assert_eq!(BannerSeverity::Info.max_of(BannerSeverity::Warning), BannerSeverity::Warning);
-        let escalated = LiveBanner::default().dismiss().escalated_to(BannerSeverity::Critical);
+        assert_eq!(
+            BannerSeverity::Info.max_of(BannerSeverity::Warning),
+            BannerSeverity::Warning
+        );
+        let escalated = LiveBanner::default()
+            .dismiss()
+            .escalated_to(BannerSeverity::Critical);
         assert_eq!(escalated.severity, BannerSeverity::Critical);
         assert!(escalated.is_visible());
         assert!(!escalated.dismissible);

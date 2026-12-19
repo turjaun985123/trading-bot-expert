@@ -86,7 +86,11 @@ impl SafeDataPath {
         let base = validate_base_path(base)?;
         let relative = normalize_relative_path(relative)?;
         let joined = join_normalized(&base, &relative);
-        Ok(Self { base, relative, joined })
+        Ok(Self {
+            base,
+            relative,
+            joined,
+        })
     }
 
     /// The normalized base directory.
@@ -125,7 +129,9 @@ pub struct StorePathGuard {
 impl StorePathGuard {
     /// Creates a guard for `base`, rejecting empty or traversing bases.
     pub fn new(base: &str) -> Result<Self, StorePathError> {
-        Ok(Self { base: validate_base_path(base)? })
+        Ok(Self {
+            base: validate_base_path(base)?,
+        })
     }
 
     /// The normalized base directory.
@@ -209,7 +215,10 @@ pub fn validate_segment(segment: &str) -> Result<(), StorePathError> {
     if segment.chars().any(|ch| ch.is_control()) {
         return Err(StorePathError::ControlCharacter);
     }
-    if segment.chars().any(|ch| matches!(ch, '<' | '>' | ':' | '"' | '|' | '?' | '*')) {
+    if segment
+        .chars()
+        .any(|ch| matches!(ch, '<' | '>' | ':' | '"' | '|' | '?' | '*'))
+    {
         return Err(StorePathError::InvalidSegment);
     }
     if segment.ends_with('.') || segment.ends_with(' ') {
@@ -373,7 +382,10 @@ mod tests {
             join_data_path("/var/lib/bot", "candles/btcusdt-15m.json"),
             Ok(String::from("/var/lib/bot/candles/btcusdt-15m.json"))
         );
-        assert_eq!(join_data_path("data", "state.json"), Ok(String::from("data/state.json")));
+        assert_eq!(
+            join_data_path("data", "state.json"),
+            Ok(String::from("data/state.json"))
+        );
     }
 
     #[test]
@@ -398,7 +410,12 @@ mod tests {
 
     #[test]
     fn rejects_absolute_and_drive_escapes() {
-        for hostile in ["/etc/passwd", "\\windows\\system32", "C:\\data\\x", "c:/data/x"] {
+        for hostile in [
+            "/etc/passwd",
+            "\\windows\\system32",
+            "C:\\data\\x",
+            "c:/data/x",
+        ] {
             assert_eq!(
                 join_data_path("/var/lib/bot", hostile),
                 Err(StorePathError::AbsolutePath),
@@ -438,20 +455,44 @@ mod tests {
     #[test]
     fn rejects_empty_control_and_hostile_segments() {
         assert_eq!(join_data_path("", "x.txt"), Err(StorePathError::EmptyBase));
-        assert_eq!(join_data_path("data", ""), Err(StorePathError::EmptyRelative));
-        assert_eq!(join_data_path("data", "."), Err(StorePathError::EmptyRelative));
-        assert_eq!(join_data_path("data", "x\0y"), Err(StorePathError::ControlCharacter));
-        assert_eq!(join_data_path("data", "file.txt:stream"), Err(StorePathError::InvalidSegment));
-        assert_eq!(join_data_path("data", "name."), Err(StorePathError::InvalidSegment));
-        assert_eq!(join_data_path("data", "CON.txt"), Err(StorePathError::ReservedName));
+        assert_eq!(
+            join_data_path("data", ""),
+            Err(StorePathError::EmptyRelative)
+        );
+        assert_eq!(
+            join_data_path("data", "."),
+            Err(StorePathError::EmptyRelative)
+        );
+        assert_eq!(
+            join_data_path("data", "x\0y"),
+            Err(StorePathError::ControlCharacter)
+        );
+        assert_eq!(
+            join_data_path("data", "file.txt:stream"),
+            Err(StorePathError::InvalidSegment)
+        );
+        assert_eq!(
+            join_data_path("data", "name."),
+            Err(StorePathError::InvalidSegment)
+        );
+        assert_eq!(
+            join_data_path("data", "CON.txt"),
+            Err(StorePathError::ReservedName)
+        );
         assert!(is_reserved_windows_name("lpt1.log"));
         assert!(!is_reserved_windows_name("console.log"));
     }
 
     #[test]
     fn rejects_traversing_base() {
-        assert_eq!(join_data_path("../outside", "x.txt"), Err(StorePathError::ParentTraversal));
-        assert_eq!(StorePathGuard::new("data/../../outside"), Err(StorePathError::ParentTraversal));
+        assert_eq!(
+            join_data_path("../outside", "x.txt"),
+            Err(StorePathError::ParentTraversal)
+        );
+        assert_eq!(
+            StorePathGuard::new("data/../../outside"),
+            Err(StorePathError::ParentTraversal)
+        );
     }
 
     #[test]
@@ -472,8 +513,14 @@ mod tests {
             ensure_within_base("/var/lib/bot", "/var/lib/bot/../secret"),
             Err(StorePathError::ParentTraversal)
         );
-        assert_eq!(ensure_within_base(".", "candles/x.json"), Ok(String::from("candles/x.json")));
-        assert_eq!(ensure_within_base(".", "/etc/passwd"), Err(StorePathError::EscapesBase));
+        assert_eq!(
+            ensure_within_base(".", "candles/x.json"),
+            Ok(String::from("candles/x.json"))
+        );
+        assert_eq!(
+            ensure_within_base(".", "/etc/passwd"),
+            Err(StorePathError::EscapesBase)
+        );
     }
 
     #[test]
@@ -485,7 +532,10 @@ mod tests {
         assert_eq!(joined.relative(), "candles/x.json");
         assert_eq!(joined.as_str(), "data/candles/x.json");
         assert_eq!(joined.into_joined(), "data/candles/x.json");
-        assert_eq!(guard.join_str("state.json"), Ok(String::from("data/state.json")));
+        assert_eq!(
+            guard.join_str("state.json"),
+            Ok(String::from("data/state.json"))
+        );
         assert!(guard.join("../escape").is_err());
         assert!(is_safe_relative_path("candles/btcusdt-15m.json"));
     }

@@ -176,7 +176,11 @@ impl GateInputs {
     /// Healthy inputs for the given equity: switch off, no exposure, a
     /// small proposed order, no losses, and unit leverage.
     pub fn healthy(equity: f64) -> Self {
-        let safe_equity = if equity.is_finite() && equity > 0.0 { equity } else { 0.0 };
+        let safe_equity = if equity.is_finite() && equity > 0.0 {
+            equity
+        } else {
+            0.0
+        };
         Self {
             kill_switch_on: false,
             equity: safe_equity,
@@ -276,7 +280,11 @@ impl PropGateRng {
 
     /// Next pseudo-random 64-bit value.
     pub fn next_u64(&mut self) -> u64 {
-        let mut x = if self.state == 0 { FALLBACK_SEED } else { self.state };
+        let mut x = if self.state == 0 {
+            FALLBACK_SEED
+        } else {
+            self.state
+        };
         x ^= x >> 12;
         x ^= x << 25;
         x ^= x >> 27;
@@ -606,7 +614,10 @@ mod tests {
                 approvals_seen = approvals_seen.saturating_add(1);
             }
             inputs.kill_switch_on = true;
-            assert_eq!(evaluate(&limits, &inputs), GateDecision::Deny(DenyReason::KillSwitch));
+            assert_eq!(
+                evaluate(&limits, &inputs),
+                GateDecision::Deny(DenyReason::KillSwitch)
+            );
         }
         assert!(approvals_seen > 0, "sweep never approved; test is vacuous");
     }

@@ -128,7 +128,11 @@ pub struct DeterministicRng {
 impl DeterministicRng {
     /// Creates a generator from `seed`, remapping zero to a fixed value.
     pub fn new(seed: u64) -> Self {
-        let state = if seed == 0 { 0x9e37_79b9_7f4a_7c15 } else { seed };
+        let state = if seed == 0 {
+            0x9e37_79b9_7f4a_7c15
+        } else {
+            seed
+        };
         Self { state }
     }
 
@@ -369,7 +373,14 @@ pub fn merge_bucket(bucket: &[Candle]) -> Option<Candle> {
     if !volume.is_finite() {
         return None;
     }
-    Some(Candle::new(first.open_time_ms, first.open, high, low, last.close, volume))
+    Some(Candle::new(
+        first.open_time_ms,
+        first.open,
+        high,
+        low,
+        last.close,
+        volume,
+    ))
 }
 
 /// Resamples `candles` by grouping `factor` consecutive candles per bucket.
@@ -589,7 +600,12 @@ pub fn check_resample_invariants(candles: &[Candle], factor: usize) -> Invariant
         .iter()
         .map(|candle| candle.low)
         .fold(f64::INFINITY, f64::min);
-    let endpoints_match = match (candles.first(), candles.last(), merged.first(), merged.last()) {
+    let endpoints_match = match (
+        candles.first(),
+        candles.last(),
+        merged.first(),
+        merged.last(),
+    ) {
         (Some(first_in), Some(last_in), Some(first_out), Some(last_out)) => {
             approx_eq_default(first_out.open, first_in.open)
                 && approx_eq_default(last_out.close, last_in.close)
@@ -608,11 +624,13 @@ pub fn check_resample_invariants(candles: &[Candle], factor: usize) -> Invariant
         ),
         InvariantCheck::new(
             "global_extremes_preserved",
-            approx_eq_default(output_high, input_high)
-                && approx_eq_default(output_low, input_low),
+            approx_eq_default(output_high, input_high) && approx_eq_default(output_low, input_low),
         ),
         InvariantCheck::new("endpoints_preserved", endpoints_match),
-        InvariantCheck::new("output_times_increasing", open_times_strictly_increasing(&merged)),
+        InvariantCheck::new(
+            "output_times_increasing",
+            open_times_strictly_increasing(&merged),
+        ),
         InvariantCheck::new("output_all_valid", all_valid(&merged)),
     ])
 }
@@ -631,7 +649,10 @@ pub fn run_property_sweep() -> InvariantReport {
         for len in lengths {
             let series = generate_series(seed, len, 67_000.0);
             let stats_report = check_stats_invariants(&series);
-            checks.push(InvariantCheck::new("sweep_stats_invariants", stats_report.all_passed()));
+            checks.push(InvariantCheck::new(
+                "sweep_stats_invariants",
+                stats_report.all_passed(),
+            ));
             for factor in factors {
                 let resample_report = check_resample_invariants(&series, factor);
                 checks.push(InvariantCheck::new(

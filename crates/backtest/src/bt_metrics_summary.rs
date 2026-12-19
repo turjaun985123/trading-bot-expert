@@ -287,18 +287,48 @@ impl BacktestSummary {
             format!("wins={}", clean.wins),
             format!("losses={}", clean.losses),
             format!("breakeven={}", clean.breakeven),
-            format!("starting_equity={}", format_float(clean.starting_equity, precision)),
-            format!("ending_equity={}", format_float(clean.ending_equity, precision)),
+            format!(
+                "starting_equity={}",
+                format_float(clean.starting_equity, precision)
+            ),
+            format!(
+                "ending_equity={}",
+                format_float(clean.ending_equity, precision)
+            ),
             format!("net_change={}", format_float(clean.net_change(), precision)),
-            format!("total_return_pct={}", format_float(clean.total_return_pct, precision)),
-            format!("max_drawdown_pct={}", format_float(clean.max_drawdown_pct, precision)),
-            format!("win_rate_pct={}", format_optional(clean.win_rate_pct, precision)),
-            format!("profit_factor={}", format_optional(clean.profit_factor, precision)),
-            format!("sharpe_ratio={}", format_optional(clean.sharpe_ratio, precision)),
+            format!(
+                "total_return_pct={}",
+                format_float(clean.total_return_pct, precision)
+            ),
+            format!(
+                "max_drawdown_pct={}",
+                format_float(clean.max_drawdown_pct, precision)
+            ),
+            format!(
+                "win_rate_pct={}",
+                format_optional(clean.win_rate_pct, precision)
+            ),
+            format!(
+                "profit_factor={}",
+                format_optional(clean.profit_factor, precision)
+            ),
+            format!(
+                "sharpe_ratio={}",
+                format_optional(clean.sharpe_ratio, precision)
+            ),
             format!("fees_paid={}", format_float(clean.fees_paid, precision)),
-            format!("slippage_cost={}", format_float(clean.slippage_cost, precision)),
-            format!("total_costs={}", format_float(clean.total_costs(), precision)),
-            format!("exposure_pct={}", format_float(clean.exposure_pct, precision)),
+            format!(
+                "slippage_cost={}",
+                format_float(clean.slippage_cost, precision)
+            ),
+            format!(
+                "total_costs={}",
+                format_float(clean.total_costs(), precision)
+            ),
+            format!(
+                "exposure_pct={}",
+                format_float(clean.exposure_pct, precision)
+            ),
         ];
         if format.include_note {
             lines.push(format!("note={NO_PROFIT_CLAIM_NOTE}"));
@@ -635,7 +665,10 @@ mod tests {
         assert!(close(empty.net_change(), 0.0));
         let summary = sample();
         assert!(close(summary.net_change(), -150.0));
-        assert!(close(summary.computed_return_pct().expect("return defined"), -1.5));
+        assert!(close(
+            summary.computed_return_pct().expect("return defined"),
+            -1.5
+        ));
         let win_rate = summary.computed_win_rate_pct().expect("win rate defined");
         assert!((win_rate - (5.0 / 12.0 * 100.0)).abs() < 1e-9);
     }
@@ -650,10 +683,9 @@ mod tests {
         let issues = broken.validate();
         assert!(issues.contains(&SummaryIssue::EmptySymbol));
         assert!(issues.contains(&SummaryIssue::DrawdownOutOfRange));
-        assert!(issues.iter().any(|issue| matches!(
-            issue,
-            SummaryIssue::TradeCountMismatch { trades: 12, .. }
-        )));
+        assert!(issues
+            .iter()
+            .any(|issue| matches!(issue, SummaryIssue::TradeCountMismatch { trades: 12, .. })));
     }
 
     #[test]

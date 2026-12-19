@@ -100,7 +100,10 @@ impl fmt::Display for PaginationError {
                 requested_windows,
                 max_windows,
             } => {
-                write!(f, "range needs {requested_windows} windows, cap is {max_windows}")
+                write!(
+                    f,
+                    "range needs {requested_windows} windows, cap is {max_windows}"
+                )
             }
             PaginationError::Overflow => write!(f, "timestamp arithmetic overflowed"),
         }
@@ -366,12 +369,15 @@ impl PaginationPlan {
 
     /// Sum of per-window limits: the most candles the plan could return.
     pub fn total_limit_capacity(&self) -> u64 {
-        self.windows.iter().fold(0_u64, |acc, window| acc.saturating_add(u64::from(window.limit)))
+        self.windows.iter().fold(0_u64, |acc, window| {
+            acc.saturating_add(u64::from(window.limit))
+        })
     }
 
     /// Capacity left unused because the final window is partial.
     pub fn unused_capacity(&self) -> u64 {
-        self.total_limit_capacity().saturating_sub(self.total_expected_candles)
+        self.total_limit_capacity()
+            .saturating_sub(self.total_expected_candles)
     }
 }
 
@@ -398,8 +404,8 @@ pub fn plan_windows(request: PaginationRequest) -> Result<PaginationPlan, Pagina
     for index in 0..windows_needed {
         let expected_candles = remaining.min(limit);
         let window_start = i128::from(start_ms) + i128::from(index) * i128::from(limit) * interval;
-        let window_end = (window_start + i128::from(expected_candles) * interval)
-            .min(i128::from(end_ms));
+        let window_end =
+            (window_start + i128::from(expected_candles) * interval).min(i128::from(end_ms));
         windows.push(KlineWindow {
             index: usize::try_from(index).map_err(|_| PaginationError::Overflow)?,
             start_ms: i64::try_from(window_start).map_err(|_| PaginationError::Overflow)?,
@@ -428,7 +434,9 @@ pub fn plan_last_n(
     limit: u32,
 ) -> Result<PaginationPlan, PaginationError> {
     if candle_count == 0 {
-        return Err(PaginationError::InvalidCandleCount { count: candle_count });
+        return Err(PaginationError::InvalidCandleCount {
+            count: candle_count,
+        });
     }
     if interval_ms <= 0 {
         return Err(PaginationError::InvalidInterval { interval_ms });
@@ -436,7 +444,12 @@ pub fn plan_last_n(
     let span = i128::from(candle_count) * i128::from(interval_ms);
     let start = i128::from(end_ms_exclusive) - span;
     let start_ms = i64::try_from(start).map_err(|_| PaginationError::Overflow)?;
-    plan_windows(PaginationRequest::new(start_ms, end_ms_exclusive, interval_ms, limit))
+    plan_windows(PaginationRequest::new(
+        start_ms,
+        end_ms_exclusive,
+        interval_ms,
+        limit,
+    ))
 }
 
 /// [`plan_last_n`] for the 15-minute timeframe.
@@ -456,7 +469,9 @@ pub fn windows_overlap(a: &KlineWindow, b: &KlineWindow) -> bool {
 /// Whether windows tile contiguously: each starts where the previous ended,
 /// with no gap and no overlap. Empty and single-window slices are contiguous.
 pub fn windows_are_contiguous(windows: &[KlineWindow]) -> bool {
-    windows.windows(2).all(|pair| pair[0].end_ms_exclusive == pair[1].start_ms)
+    windows
+        .windows(2)
+        .all(|pair| pair[0].end_ms_exclusive == pair[1].start_ms)
 }
 
 /// The next candle open time after `last_open_ms`, for resuming a fetch
@@ -543,7 +558,7 @@ impl PaginationCursor {
         }
         let end = (i128::from(self.next_start_ms)
             + i128::from(expected_candles) * i128::from(self.interval_ms))
-            .min(i128::from(self.end_ms));
+        .min(i128::from(self.end_ms));
         Some(KlineWindow {
             index: self.next_index,
             start_ms: self.next_start_ms,
@@ -592,8 +607,8 @@ mod tests {
 
     #[test]
     fn exact_multiple_splits_into_full_windows() {
-        let plan = plan_windows(PaginationRequest::new(0, 2_000 * M15, M15, 1000))
-            .expect("valid request");
+        let plan =
+            plan_windows(PaginationRequest::new(0, 2_000 * M15, M15, 1000)).expect("valid request");
         assert_eq!(plan.len(), 2);
         assert!(!plan.is_empty());
         assert_eq!(plan.total_expected_candles, 2_000);
@@ -611,8 +626,8 @@ mod tests {
 
     #[test]
     fn partial_final_window_carries_the_remainder() {
-        let plan = plan_windows(PaginationRequest::new(0, 2_500 * M15, M15, 1000))
-            .expect("valid request");
+        let plan =
+            plan_windows(PaginationRequest::new(0, 2_500 * M15, M15, 1000)).expect("valid request");
         assert_eq!(plan.len(), 3);
         let last = plan.last().expect("last window");
         assert_eq!(last.index, 2);
@@ -629,8 +644,8 @@ mod tests {
         // open time is inside the range.
         let end_ms = 10 * M15 + 1;
         assert_eq!(estimate_candle_count(0, end_ms, M15), Ok(11));
-        let plan = plan_windows(PaginationRequest::new(0, end_ms, M15, 1000))
-            .expect("valid request");
+        let plan =
+            plan_windows(PaginationRequest::new(0, end_ms, M15, 1000)).expect("valid request");
         assert_eq!(plan.len(), 1);
         assert_eq!(plan.total_expected_candles, 11);
         assert_eq!(plan.windows[0].end_ms_exclusive, end_ms);
@@ -724,8 +739,8 @@ mod tests {
 
     #[test]
     fn cursor_resumes_after_last_received_candle() {
-        let mut cursor = PaginationCursor::from_range(0, 100 * M15, M15, 1000)
-            .expect("valid cursor");
+        let mut cursor =
+            PaginationCursor::from_range(0, 100 * M15, M15, 1000).expect("valid cursor");
         // A batch returned candles up to open time 41 intervals in.
         assert!(cursor.advance_past_open_time(41 * M15));
         assert_eq!(cursor.next_start_ms, 42 * M15);
@@ -775,8 +790,8 @@ mod tests {
 
     #[test]
     fn window_open_times_step_by_interval() {
-        let plan = plan_windows(PaginationRequest::new(0, 4 * M15, M15, 1000))
-            .expect("valid request");
+        let plan =
+            plan_windows(PaginationRequest::new(0, 4 * M15, M15, 1000)).expect("valid request");
         let window = plan.first().expect("window");
         assert_eq!(window.open_times(M15), vec![0, M15, 2 * M15, 3 * M15]);
         assert!(window.open_times(0).is_empty());

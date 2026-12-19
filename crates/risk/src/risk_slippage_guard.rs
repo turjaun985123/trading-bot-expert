@@ -413,7 +413,11 @@ pub fn invalid_decision(
         adverse_slippage_bps: 0.0,
         excess_bps: 0.0,
         cap_bps: config.max_slippage_bps,
-        limit_price: limit_price(attempt.side, attempt.reference_price, config.max_slippage_bps),
+        limit_price: limit_price(
+            attempt.side,
+            attempt.reference_price,
+            config.max_slippage_bps,
+        ),
         adverse_price_diff: 0.0,
         adverse_cost: 0.0,
     }
@@ -446,7 +450,10 @@ pub fn check_attempt(config: &SlippageConfig, attempt: &FillAttempt) -> Slippage
     let (verdict, reason) = if adverse > cap + CAP_EPSILON_BPS {
         (SlippageVerdict::Rejected, SlippageReason::ExceedsCap)
     } else if config.reject_favourable_beyond_cap && signed < -(cap + CAP_EPSILON_BPS) {
-        (SlippageVerdict::Rejected, SlippageReason::FavourableBeyondCap)
+        (
+            SlippageVerdict::Rejected,
+            SlippageReason::FavourableBeyondCap,
+        )
     } else if config.warn_slippage_bps != 0
         && adverse + CAP_EPSILON_BPS >= f64::from(config.warn_slippage_bps)
     {
@@ -467,8 +474,16 @@ pub fn check_attempt(config: &SlippageConfig, attempt: &FillAttempt) -> Slippage
         adverse_slippage_bps: adverse,
         excess_bps: (adverse - cap).max(0.0),
         cap_bps: config.max_slippage_bps,
-        limit_price: limit_price(attempt.side, attempt.reference_price, config.max_slippage_bps),
-        adverse_price_diff: if adverse_diff.is_finite() { adverse_diff } else { f64::MAX },
+        limit_price: limit_price(
+            attempt.side,
+            attempt.reference_price,
+            config.max_slippage_bps,
+        ),
+        adverse_price_diff: if adverse_diff.is_finite() {
+            adverse_diff
+        } else {
+            f64::MAX
+        },
         adverse_cost: if cost.is_finite() { cost } else { f64::MAX },
     }
 }
@@ -611,14 +626,20 @@ pub fn check_fill_scaled(
     let (verdict, reason) = if scaled_diff > cap_limit {
         (SlippageVerdict::Rejected, SlippageReason::ExceedsCap)
     } else if config.reject_favourable_beyond_cap && scaled_diff < -cap_limit {
-        (SlippageVerdict::Rejected, SlippageReason::FavourableBeyondCap)
+        (
+            SlippageVerdict::Rejected,
+            SlippageReason::FavourableBeyondCap,
+        )
     } else if config.warn_slippage_bps != 0 && scaled_diff >= warn_limit {
         (SlippageVerdict::Warning, SlippageReason::NearCap)
     } else {
         (SlippageVerdict::Accepted, SlippageReason::WithinCap)
     };
     let excess_bps = signed_bps
-        .map(|bps| bps.saturating_sub(i64::from(config.max_slippage_bps)).max(0))
+        .map(|bps| {
+            bps.saturating_sub(i64::from(config.max_slippage_bps))
+                .max(0)
+        })
         .unwrap_or(0);
 
     ScaledSlippageDecision {
@@ -834,7 +855,10 @@ mod tests {
     }
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-6, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-6,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -1055,13 +1079,19 @@ mod tests {
     fn config_validation_sanitizing_and_cap_update() {
         let mut bad = test_config();
         bad.max_slippage_bps = MAX_CAP_BPS + 1;
-        assert_eq!(SlippageGuard::try_new(bad).unwrap_err(), SlippageConfigError::CapTooLarge);
+        assert_eq!(
+            SlippageGuard::try_new(bad).unwrap_err(),
+            SlippageConfigError::CapTooLarge
+        );
         let guard = SlippageGuard::new(bad);
         assert_eq!(guard.config.max_slippage_bps, MAX_CAP_BPS);
 
         let mut warn_above = test_config();
         warn_above.warn_slippage_bps = 51;
-        assert_eq!(warn_above.validate(), Err(SlippageConfigError::WarnAboveCap));
+        assert_eq!(
+            warn_above.validate(),
+            Err(SlippageConfigError::WarnAboveCap)
+        );
         assert_eq!(warn_above.sanitized().warn_slippage_bps, 50);
 
         let mut guard = SlippageGuard::default();
@@ -1069,7 +1099,10 @@ mod tests {
         assert!(guard.set_cap_bps(10).is_ok());
         assert_eq!(guard.config.warn_slippage_bps, 10);
         assert!(guard.preview(Side::Buy, 100.0, 100.20).is_rejected());
-        assert_eq!(guard.set_cap_bps(MAX_CAP_BPS + 1), Err(SlippageConfigError::CapTooLarge));
+        assert_eq!(
+            guard.set_cap_bps(MAX_CAP_BPS + 1),
+            Err(SlippageConfigError::CapTooLarge)
+        );
         assert_eq!(guard.config.max_slippage_bps, 10);
     }
 

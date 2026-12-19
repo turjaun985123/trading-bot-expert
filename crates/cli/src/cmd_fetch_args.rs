@@ -283,7 +283,10 @@ impl fmt::Display for FetchArgs {
         let interval = &self.interval;
         let limit = self.limit;
         let out = self.effective_out_path();
-        write!(f, "symbol={symbol} interval={interval} limit={limit} out={out}")
+        write!(
+            f,
+            "symbol={symbol} interval={interval} limit={limit} out={out}"
+        )
     }
 }
 
@@ -439,7 +442,10 @@ pub fn normalize_interval(raw: &str) -> Result<String, FetchArgsError> {
     }
 
     let lower = trimmed.to_ascii_lowercase();
-    let digit_len = lower.bytes().take_while(|byte| byte.is_ascii_digit()).count();
+    let digit_len = lower
+        .bytes()
+        .take_while(|byte| byte.is_ascii_digit())
+        .count();
     if digit_len > 0 && digit_len < lower.len() {
         // Leading ASCII digits end on a char boundary, so this split is safe.
         let (number, unit) = lower.split_at(digit_len);
@@ -575,7 +581,10 @@ mod tests {
         assert_eq!(args.limit, 250);
         assert_eq!(args.out.as_deref(), Some("data/eth.json"));
         assert_eq!(args.effective_out_path(), "data/eth.json");
-        assert_eq!(args.summary(), "symbol=ETHUSDT interval=1h limit=250 out=data/eth.json");
+        assert_eq!(
+            args.summary(),
+            "symbol=ETHUSDT interval=1h limit=250 out=data/eth.json"
+        );
     }
 
     #[test]
@@ -611,7 +620,10 @@ mod tests {
         assert_eq!(after_terminator.symbol, "BTCUSDT");
 
         let extra = FetchArgs::parse_slice(&["BTCUSDT", "ETHUSDT"]).unwrap_err();
-        assert_eq!(extra, FetchArgsError::UnexpectedPositional("ETHUSDT".to_owned()));
+        assert_eq!(
+            extra,
+            FetchArgsError::UnexpectedPositional("ETHUSDT".to_owned())
+        );
     }
 
     #[test]
@@ -623,7 +635,10 @@ mod tests {
         assert!(usage().contains("15m"));
 
         let with_value = FetchArgs::parse_slice(&["--help=true"]).unwrap_err();
-        assert_eq!(with_value, FetchArgsError::UnexpectedValue("--help".to_owned()));
+        assert_eq!(
+            with_value,
+            FetchArgsError::UnexpectedValue("--help".to_owned())
+        );
     }
 
     #[test]
@@ -684,9 +699,23 @@ mod tests {
         assert_eq!(parse_limit("1").expect("min"), MIN_LIMIT);
         assert_eq!(parse_limit("1000").expect("max"), MAX_LIMIT);
         assert_eq!(parse_limit(" 0500 ").expect("leading zeros"), 500);
-        assert_eq!(parse_limit("0").unwrap_err(), FetchArgsError::LimitOutOfRange(0));
-        assert_eq!(parse_limit("1001").unwrap_err(), FetchArgsError::LimitOutOfRange(1001));
-        for bad in ["", "-5", "+5", "5.5", "1,000", "many", "99999999999999999999999"] {
+        assert_eq!(
+            parse_limit("0").unwrap_err(),
+            FetchArgsError::LimitOutOfRange(0)
+        );
+        assert_eq!(
+            parse_limit("1001").unwrap_err(),
+            FetchArgsError::LimitOutOfRange(1001)
+        );
+        for bad in [
+            "",
+            "-5",
+            "+5",
+            "5.5",
+            "1,000",
+            "many",
+            "99999999999999999999999",
+        ] {
             assert!(
                 matches!(parse_limit(bad), Err(FetchArgsError::InvalidLimit(_))),
                 "limit {bad:?} must be rejected"
@@ -745,7 +774,10 @@ mod tests {
         ));
         manual.symbol = DEFAULT_SYMBOL.to_owned();
         manual.limit = 0;
-        assert_eq!(manual.validate().unwrap_err(), FetchArgsError::LimitOutOfRange(0));
+        assert_eq!(
+            manual.validate().unwrap_err(),
+            FetchArgsError::LimitOutOfRange(0)
+        );
     }
 
     #[test]

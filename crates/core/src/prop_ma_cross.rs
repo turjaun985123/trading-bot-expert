@@ -262,7 +262,11 @@ impl Lcg {
     /// Seed the generator; a zero seed is nudged to a fixed non-zero one.
     pub fn new(seed: u64) -> Self {
         Lcg {
-            state: if seed == 0 { 0x9E37_79B9_7F4A_7C15 } else { seed },
+            state: if seed == 0 {
+                0x9E37_79B9_7F4A_7C15
+            } else {
+                seed
+            },
         }
     }
 
@@ -464,7 +468,10 @@ mod tests {
         assert_eq!(CrossEvent::Bullish.opposite(), CrossEvent::Bearish);
         // Warmup checker rejects an early index and non-increasing ones.
         let config = MaCrossConfig::default();
-        let early = CrossSignal { index: 5, ..bullish };
+        let early = CrossSignal {
+            index: 5,
+            ..bullish
+        };
         assert!(!respects_warmup(&[early], config));
         assert!(!respects_warmup(&[bearish, bullish], config));
         assert!(respects_warmup(&[bullish, bearish], config));

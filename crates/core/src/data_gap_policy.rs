@@ -1115,7 +1115,10 @@ mod tests {
         assert!(empty.is_empty());
         assert!((empty.completeness_percent - 0.0).abs() < 1e-9);
         assert_eq!(empty.verdict(&config()), GapVerdict::Empty);
-        assert_eq!(empty.rejection_reasons(&config()), vec![GapRejectionReason::EmptySeries]);
+        assert_eq!(
+            empty.rejection_reasons(&config()),
+            vec![GapRejectionReason::EmptySeries]
+        );
         assert!(mark_missing_bars(&[], &config())
             .expect("valid config")
             .is_empty());
@@ -1164,7 +1167,12 @@ mod tests {
 
     #[test]
     fn leading_and_trailing_gaps_come_from_invalid_endpoints() {
-        let bars = [bar(0, 0.0), bar(1, 101.0), bar(2, 102.0), bar(4, f64::INFINITY)];
+        let bars = [
+            bar(0, 0.0),
+            bar(1, 101.0),
+            bar(2, 102.0),
+            bar(4, f64::INFINITY),
+        ];
         let report = analyze_bars(&bars, &config()).expect("valid config");
         assert_eq!(report.expected_bars, 5);
         assert_eq!(report.present_bars, 2);
@@ -1220,12 +1228,21 @@ mod tests {
 
     #[test]
     fn segments_and_warmup_never_span_a_gap() {
-        let bars = [bar(0, 1.0), bar(1, 2.0), bar(3, 4.0), bar(4, 5.0), bar(5, 6.0)];
+        let bars = [
+            bar(0, 1.0),
+            bar(1, 2.0),
+            bar(3, 4.0),
+            bar(4, 5.0),
+            bar(5, 6.0),
+        ];
         let marked = mark_missing_bars(&bars, &config()).expect("valid config");
         let segments = contiguous_segments(&marked);
         assert_eq!(segments.len(), 2);
         assert_eq!(segments[0], ContiguousSegment::new(0, 2, 0, INTERVAL));
-        assert_eq!(segments[1], ContiguousSegment::new(3, 3, 3 * INTERVAL, 5 * INTERVAL));
+        assert_eq!(
+            segments[1],
+            ContiguousSegment::new(3, 3, 3 * INTERVAL, 5 * INTERVAL)
+        );
         assert_eq!(segments[1].len(), 3);
         assert!(!segments[1].is_empty());
         assert!(segments[1].contains_index(5));

@@ -311,7 +311,10 @@ impl TestnetGuard {
                 "URL is empty".to_string(),
             ));
         }
-        if trimmed.chars().any(|c| c.is_control() || c == ' ' || c == '\\') {
+        if trimmed
+            .chars()
+            .any(|c| c.is_control() || c == ' ' || c == '\\')
+        {
             return Err(GuardRejection::new(
                 RejectionKind::MalformedUrl,
                 None,
@@ -436,10 +439,10 @@ impl TestnetGuard {
     }
 
     /// Split `host[:port]`, enforcing the port policy.
-    pub fn split_authority_port(
+    pub fn split_authority_port<'a>(
         &self,
-        authority: &str,
-    ) -> Result<(&str, Option<u16>), GuardRejection> {
+        authority: &'a str,
+    ) -> Result<(&'a str, Option<u16>), GuardRejection> {
         let colon = match authority.rfind(':') {
             Some(index) => index,
             None => return Ok((authority, None)),
@@ -569,9 +572,8 @@ pub fn is_ip_literal_host(raw: &str) -> bool {
     }
     let mut label_count: usize = 0;
     for label in trimmed.split('.') {
-        let label_is_numeric = !label.is_empty()
-            && label.len() <= 3
-            && label.chars().all(|c| c.is_ascii_digit());
+        let label_is_numeric =
+            !label.is_empty() && label.len() <= 3 && label.chars().all(|c| c.is_ascii_digit());
         if !label_is_numeric {
             return false;
         }
@@ -758,7 +760,10 @@ pub fn validate_query(query: &str) -> Result<(), GuardRejection> {
             return Err(invalid("query contains an empty key".to_string()));
         }
         let lowered_key = key.to_ascii_lowercase();
-        if FORBIDDEN_QUERY_KEYS.iter().any(|forbidden| *forbidden == lowered_key) {
+        if FORBIDDEN_QUERY_KEYS
+            .iter()
+            .any(|forbidden| *forbidden == lowered_key)
+        {
             return Err(invalid(format!(
                 "query key {lowered_key} is refused; this build uses no API keys"
             )));
@@ -824,7 +829,10 @@ mod tests {
 
     #[test]
     fn exact_testnet_host_is_allowed_and_normalised() {
-        assert_eq!(classify_host(ALLOWED_TESTNET_HOST), HostClass::AllowedTestnet);
+        assert_eq!(
+            classify_host(ALLOWED_TESTNET_HOST),
+            HostClass::AllowedTestnet
+        );
         assert!(classify_host(ALLOWED_TESTNET_HOST).is_allowed());
         let normalised = validate_host("Testnet.Binance.Vision.").expect("testnet host");
         assert_eq!(normalised, ALLOWED_TESTNET_HOST);
@@ -846,8 +854,14 @@ mod tests {
             );
         }
         // An unlisted live subdomain is still classified as live.
-        assert_eq!(classify_host("api9.binance.com"), HostClass::KnownLiveBinance);
-        assert_eq!(classify_host("other.binance.vision"), HostClass::KnownLiveBinance);
+        assert_eq!(
+            classify_host("api9.binance.com"),
+            HostClass::KnownLiveBinance
+        );
+        assert_eq!(
+            classify_host("other.binance.vision"),
+            HostClass::KnownLiveBinance
+        );
     }
 
     #[test]
@@ -879,10 +893,16 @@ mod tests {
         assert_eq!(endpoint.host, ALLOWED_TESTNET_HOST);
         assert_eq!(endpoint.port, None);
         assert_eq!(endpoint.path, "/api/v3/klines");
-        assert_eq!(endpoint.query.as_deref(), Some("symbol=BTCUSDT&interval=15m"));
+        assert_eq!(
+            endpoint.query.as_deref(),
+            Some("symbol=BTCUSDT&interval=15m")
+        );
         assert_eq!(endpoint.url, raw);
         assert_eq!(endpoint.base_url(), ALLOWED_TESTNET_BASE_URL);
-        assert_eq!(endpoint.path_and_query(), "/api/v3/klines?symbol=BTCUSDT&interval=15m");
+        assert_eq!(
+            endpoint.path_and_query(),
+            "/api/v3/klines?symbol=BTCUSDT&interval=15m"
+        );
     }
 
     #[test]
@@ -934,10 +954,7 @@ mod tests {
             "https://testnet.binance.vision:/api/v3/ping",
             "https://testnet.binance.vision:99999/api/v3/ping",
         ] {
-            assert_eq!(
-                endpoint_rejection(raw).kind,
-                RejectionKind::UnsupportedPort
-            );
+            assert_eq!(endpoint_rejection(raw).kind, RejectionKind::UnsupportedPort);
         }
         let strict = TestnetGuard::with_explicit_port_443_allowed(false);
         let refused = strict.validate_endpoint_url("https://testnet.binance.vision:443/");
@@ -987,13 +1004,19 @@ mod tests {
                 RejectionKind::EmptyInput | RejectionKind::MalformedUrl
             ));
         }
-        assert_eq!(classify_host("testnet..binance.vision"), HostClass::Malformed);
+        assert_eq!(
+            classify_host("testnet..binance.vision"),
+            HostClass::Malformed
+        );
         assert_eq!(
             endpoint_rejection("https://testnet..binance.vision/").kind,
             RejectionKind::MalformedHost
         );
         let homograph = "https://testnet.binance.visi\u{00f3}n/";
-        assert_eq!(endpoint_rejection(homograph).kind, RejectionKind::MalformedHost);
+        assert_eq!(
+            endpoint_rejection(homograph).kind,
+            RejectionKind::MalformedHost
+        );
         assert_eq!(classify_host("127.0.0.1"), HostClass::IpLiteral);
         assert!(is_ip_literal_host("[::1]"));
         assert_eq!(
@@ -1021,7 +1044,12 @@ mod tests {
             build_testnet_url("/api/v3/ping", None).expect("built ping url"),
             "https://testnet.binance.vision/api/v3/ping"
         );
-        for path in ["api/v3/klines", "/api/../secret", "//evil.example/x", "/a b"] {
+        for path in [
+            "api/v3/klines",
+            "/api/../secret",
+            "//evil.example/x",
+            "/a b",
+        ] {
             match build_testnet_url(path, None) {
                 Ok(url) => panic!("expected refusal, got {url}"),
                 Err(rejection) => {

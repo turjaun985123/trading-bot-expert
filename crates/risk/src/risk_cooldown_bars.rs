@@ -177,7 +177,10 @@ impl CooldownConfig {
             ("stop_loss_extra_bars", self.stop_loss_extra_bars),
             ("risk_halt_extra_bars", self.risk_halt_extra_bars),
             ("manual_extra_bars", self.manual_extra_bars),
-            ("loss_streak_extra_bars_per_loss", self.loss_streak_extra_bars_per_loss),
+            (
+                "loss_streak_extra_bars_per_loss",
+                self.loss_streak_extra_bars_per_loss,
+            ),
             ("max_bars", self.max_bars),
         ];
         for (field, value) in fields {

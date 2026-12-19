@@ -273,9 +273,7 @@ impl CrossoverEvent {
     #[must_use]
     pub fn spread(&self) -> Option<f64> {
         match (self.fast_value, self.slow_value) {
-            (Some(fast), Some(slow)) if fast.is_finite() && slow.is_finite() => {
-                Some(fast - slow)
-            }
+            (Some(fast), Some(slow)) if fast.is_finite() && slow.is_finite() => Some(fast - slow),
             _ => None,
         }
     }
@@ -587,7 +585,10 @@ impl SignalMarkers {
         if start > end {
             return Vec::new();
         }
-        self.markers.iter().filter(|marker| marker.index >= start && marker.index <= end).collect()
+        self.markers
+            .iter()
+            .filter(|marker| marker.index >= start && marker.index <= end)
+            .collect()
     }
 
     /// Markers visible in a window of `count` bars starting at `start`.
@@ -603,7 +604,10 @@ impl SignalMarkers {
     /// Markers anchored exactly at `index`.
     #[must_use]
     pub fn markers_at(&self, index: usize) -> Vec<&SignalMarker> {
-        self.markers.iter().filter(|marker| marker.index == index).collect()
+        self.markers
+            .iter()
+            .filter(|marker| marker.index == index)
+            .collect()
     }
 
     /// Marker closest to `index` in bars; ties go to the earlier bar.
@@ -631,7 +635,9 @@ impl SignalMarkers {
     /// Empty and single-marker collections count as alternating.
     #[must_use]
     pub fn is_alternating(&self) -> bool {
-        self.markers.windows(2).all(|pair| pair[0].side != pair[1].side)
+        self.markers
+            .windows(2)
+            .all(|pair| pair[0].side != pair[1].side)
     }
 
     /// `(min, max)` over finite marker prices, if any exist.
@@ -690,7 +696,9 @@ impl SignalMarkers {
         if !event.is_valid() {
             return false;
         }
-        let position = self.markers.partition_point(|marker| marker.index < event.index);
+        let position = self
+            .markers
+            .partition_point(|marker| marker.index < event.index);
         let neighbours = [
             position.checked_sub(1).and_then(|i| self.markers.get(i)),
             self.markers.get(position),
@@ -703,15 +711,19 @@ impl SignalMarkers {
                 return false;
             }
         }
-        self.markers.insert(position, SignalMarker::from_event(event, position, config));
+        self.markers
+            .insert(position, SignalMarker::from_event(event, position, config));
         trim_to_recent(&mut self.markers, config.max_markers);
         resequence(&mut self.markers);
-        self.markers.iter().any(|m| m.index == event.index && m.side == event.side)
+        self.markers
+            .iter()
+            .any(|m| m.index == event.index && m.side == event.side)
     }
 
     /// Drops markers outside `start..=end`; an inverted range clears all.
     pub fn retain_range(&mut self, start: usize, end: usize) {
-        self.markers.retain(|marker| start <= end && marker.index >= start && marker.index <= end);
+        self.markers
+            .retain(|marker| start <= end && marker.index >= start && marker.index <= end);
         resequence(&mut self.markers);
     }
 
@@ -798,7 +810,11 @@ pub fn format_price(price: f64, decimals: u8) -> String {
 pub fn marker_label(side: SignalSide, price: f64, config: MarkerConfig) -> String {
     let config = config.sanitized();
     if config.show_labels {
-        format!("{} @ {}", side.label(), format_price(price, config.price_decimals))
+        format!(
+            "{} @ {}",
+            side.label(),
+            format_price(price, config.price_decimals)
+        )
     } else {
         side.short_label().to_string()
     }
@@ -905,7 +921,10 @@ mod tests {
         assert!(approx(MarkerPlacement::Above.offset_sign(), -1.0));
         assert_eq!(format_price(f64::INFINITY, 2), "n/a");
         assert_eq!(format_price(1.5, 200), "1.50000000");
-        let compact = MarkerConfig { show_labels: false, ..MarkerConfig::default() };
+        let compact = MarkerConfig {
+            show_labels: false,
+            ..MarkerConfig::default()
+        };
         assert_eq!(marker_label(SignalSide::Sell, 10.0, compact), "S");
     }
 

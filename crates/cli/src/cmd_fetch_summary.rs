@@ -475,7 +475,9 @@ mod tests {
             summary.format_one_line("BTCUSDT", "15m"),
             "BTCUSDT 15m: 0 candles (no data)"
         );
-        assert!(summary.format_block("BTCUSDT", "15m").contains("first: none"));
+        assert!(summary
+            .format_block("BTCUSDT", "15m")
+            .contains("first: none"));
     }
 
     #[test]
@@ -599,9 +601,7 @@ mod tests {
         assert_eq!(summary.format_gap_lines(0).len(), 1);
         let rendered = format_fetch_summary("BTCUSDT", "15m", &times, step);
         assert!(rendered.contains("gaps 3 (missing 6)"));
-        assert!(
-            format_fetch_summary_block("BTCUSDT", "15m", &times, step)
-                .contains("gaps: 3 (missing 6)")
-        );
+        assert!(format_fetch_summary_block("BTCUSDT", "15m", &times, step)
+            .contains("gaps: 3 (missing 6)"));
     }
 }

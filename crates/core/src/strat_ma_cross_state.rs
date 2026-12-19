@@ -622,7 +622,10 @@ mod tests {
     use super::*;
 
     fn approx(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1.0e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1.0e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -638,8 +641,14 @@ mod tests {
 
     #[test]
     fn invalid_periods_are_rejected() {
-        assert_eq!(MaCrossState::with_periods(0, 21).unwrap_err(), ConfigError::FastPeriodZero);
-        assert_eq!(MaCrossState::with_periods(9, 0).unwrap_err(), ConfigError::SlowPeriodZero);
+        assert_eq!(
+            MaCrossState::with_periods(0, 21).unwrap_err(),
+            ConfigError::FastPeriodZero
+        );
+        assert_eq!(
+            MaCrossState::with_periods(9, 0).unwrap_err(),
+            ConfigError::SlowPeriodZero
+        );
         assert!(matches!(
             MaCrossState::with_periods(21, 21),
             Err(ConfigError::FastNotBelowSlow { .. })
@@ -655,7 +664,10 @@ mod tests {
         let mut state = MaCrossState::new();
         for i in 0..20_i64 {
             let outcome = state.on_closed_candle(i * 900_000, 100.0 + i as f64);
-            assert!(matches!(outcome, MaCrossOutcome::WarmingUp { needed: 21, .. }));
+            assert!(matches!(
+                outcome,
+                MaCrossOutcome::WarmingUp { needed: 21, .. }
+            ));
         }
         assert!(!state.is_warm());
         assert!(state.slow_ma().is_none());
@@ -671,11 +683,23 @@ mod tests {
     #[test]
     fn bullish_cross_fires_once_on_closed_candle() {
         let mut state = MaCrossState::with_periods(2, 3).unwrap();
-        assert!(matches!(state.on_closed_candle(0, 10.0), MaCrossOutcome::WarmingUp { .. }));
-        assert!(matches!(state.on_closed_candle(1, 9.0), MaCrossOutcome::WarmingUp { .. }));
+        assert!(matches!(
+            state.on_closed_candle(0, 10.0),
+            MaCrossOutcome::WarmingUp { .. }
+        ));
+        assert!(matches!(
+            state.on_closed_candle(1, 9.0),
+            MaCrossOutcome::WarmingUp { .. }
+        ));
         // Warm: fast 8.5, slow 9.0, relation Below, no event yet.
         let warm = state.on_closed_candle(2, 8.0);
-        assert!(matches!(warm, MaCrossOutcome::NoCross { relation: Relation::Below, .. }));
+        assert!(matches!(
+            warm,
+            MaCrossOutcome::NoCross {
+                relation: Relation::Below,
+                ..
+            }
+        ));
         // Jump: fast 14.0, slow 12.333..., diff flips positive.
         let outcome = state.on_closed_candle(3, 20.0);
         let event = outcome.event().expect("bullish cross expected");
@@ -688,7 +712,13 @@ mod tests {
         assert!(event.diff > 0.0);
         // Staying above emits no repeat event.
         let next = state.on_closed_candle(4, 21.0);
-        assert!(matches!(next, MaCrossOutcome::NoCross { relation: Relation::Above, .. }));
+        assert!(matches!(
+            next,
+            MaCrossOutcome::NoCross {
+                relation: Relation::Above,
+                ..
+            }
+        ));
         assert_eq!(state.crosses_emitted, 1);
     }
 
@@ -698,7 +728,13 @@ mod tests {
         state.on_closed_candle(0, 8.0);
         state.on_closed_candle(1, 9.0);
         let warm = state.on_closed_candle(2, 10.0);
-        assert!(matches!(warm, MaCrossOutcome::NoCross { relation: Relation::Above, .. }));
+        assert!(matches!(
+            warm,
+            MaCrossOutcome::NoCross {
+                relation: Relation::Above,
+                ..
+            }
+        ));
         let outcome = state.on_closed_candle(3, 1.0);
         let event = outcome.event().expect("bearish cross expected");
         assert_eq!(event.direction, CrossDirection::Bearish);
@@ -755,7 +791,13 @@ mod tests {
         state.on_closed_candle(0, 10.0);
         state.on_closed_candle(1, 10.0);
         let warm = state.on_closed_candle(2, 10.0);
-        assert!(matches!(warm, MaCrossOutcome::NoCross { relation: Relation::Equal, .. }));
+        assert!(matches!(
+            warm,
+            MaCrossOutcome::NoCross {
+                relation: Relation::Equal,
+                ..
+            }
+        ));
         let outcome = state.on_closed_candle(3, 13.0);
         let event = outcome.event().expect("cross from equal expected");
         assert_eq!(event.direction, CrossDirection::Bullish);

@@ -212,7 +212,12 @@ impl Default for FixtureBanner {
     /// candles loaded yet. Synthetic is the safe default because it makes
     /// the weakest claim about the data.
     fn default() -> Self {
-        Self::new(FixtureSourceKind::Synthetic, DEFAULT_SYMBOL, DEFAULT_TIMEFRAME, 0)
+        Self::new(
+            FixtureSourceKind::Synthetic,
+            DEFAULT_SYMBOL,
+            DEFAULT_TIMEFRAME,
+            0,
+        )
     }
 }
 
@@ -236,7 +241,12 @@ impl FixtureBanner {
     /// Banner for the Step 3 synthetic fixture: BTCUSDT on the 15m
     /// timeframe, generated locally and labelled as such.
     pub fn synthetic_btcusdt_15m(candle_count: usize) -> Self {
-        Self::new(FixtureSourceKind::Synthetic, DEFAULT_SYMBOL, DEFAULT_TIMEFRAME, candle_count)
+        Self::new(
+            FixtureSourceKind::Synthetic,
+            DEFAULT_SYMBOL,
+            DEFAULT_TIMEFRAME,
+            candle_count,
+        )
     }
 
     /// Banner for a recorded fixture replayed offline.
@@ -316,7 +326,12 @@ impl FixtureBanner {
 
     /// Headline naming the source kind, symbol, and timeframe.
     pub fn headline(&self) -> String {
-        format!("{} data - {} {}", self.kind.badge_label(), self.symbol, self.timeframe)
+        format!(
+            "{} data - {} {}",
+            self.kind.badge_label(),
+            self.symbol,
+            self.timeframe
+        )
     }
 
     /// Full honesty statement: what the data is, what it is not, and the
@@ -327,7 +342,12 @@ impl FixtureBanner {
 
     /// Compact detail line: symbol, timeframe, and candle count.
     pub fn detail_line(&self) -> String {
-        format!("{} | {} | {}", self.symbol, self.timeframe, self.candle_count_label())
+        format!(
+            "{} | {} | {}",
+            self.symbol,
+            self.timeframe,
+            self.candle_count_label()
+        )
     }
 
     /// The banner as display lines: headline, honesty text, detail line,
@@ -367,7 +387,9 @@ mod tests {
         assert_eq!(banner.badge_label(), "SYNTHETIC FIXTURE");
         assert_eq!(banner.headline(), "SYNTHETIC FIXTURE data - BTCUSDT 15m");
         assert!(banner.honesty_text().contains("not live market data"));
-        assert!(banner.honesty_text().contains("not recorded market history"));
+        assert!(banner
+            .honesty_text()
+            .contains("not recorded market history"));
         assert!(banner.honesty_text().contains(NO_ORDERS_NOTE));
         assert!(!banner.may_be_described_as_live());
         assert!(!banner.may_be_described_as_recorded());
@@ -428,8 +450,14 @@ mod tests {
 
     #[test]
     fn candle_count_wording_and_saturating_growth() {
-        assert_eq!(FixtureBanner::synthetic_btcusdt_15m(0).candle_count_label(), "0 candles");
-        assert_eq!(FixtureBanner::synthetic_btcusdt_15m(1).candle_count_label(), "1 candle");
+        assert_eq!(
+            FixtureBanner::synthetic_btcusdt_15m(0).candle_count_label(),
+            "0 candles"
+        );
+        assert_eq!(
+            FixtureBanner::synthetic_btcusdt_15m(1).candle_count_label(),
+            "1 candle"
+        );
         assert_eq!(
             FixtureBanner::synthetic_btcusdt_15m(2).detail_line(),
             "BTCUSDT | 15m | 2 candles",
@@ -461,6 +489,8 @@ mod tests {
         assert_eq!(banner.symbol, DEFAULT_SYMBOL);
         assert_eq!(banner.timeframe, DEFAULT_TIMEFRAME);
         assert_eq!(banner.candle_count, 0);
-        assert!(banner.accessibility_label().starts_with("synthetic fixture, BTCUSDT, 15m:"));
+        assert!(banner
+            .accessibility_label()
+            .starts_with("synthetic fixture, BTCUSDT, 15m:"));
     }
 }

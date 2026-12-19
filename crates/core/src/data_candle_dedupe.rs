@@ -259,7 +259,11 @@ mod tests {
 
     #[test]
     fn keep_first_drops_later_copies() {
-        let input = [candle(1_000, 10.0), candle(2_000, 20.0), candle(1_000, 99.0)];
+        let input = [
+            candle(1_000, 10.0),
+            candle(2_000, 20.0),
+            candle(1_000, 99.0),
+        ];
         let output = dedupe_candles(&input, DedupePolicy::KeepFirst);
         assert_closes(&output, &[10.0, 20.0]);
         assert_eq!(output[0].open_time, 1_000);
@@ -305,7 +309,11 @@ mod tests {
 
     #[test]
     fn clean_input_reports_no_duplicates() {
-        let input = [candle(1_000, 10.0), candle(2_000, 20.0), candle(3_000, 30.0)];
+        let input = [
+            candle(1_000, 10.0),
+            candle(2_000, 20.0),
+            candle(3_000, 30.0),
+        ];
         let (output, report) = dedupe_with_report(&input, DedupePolicy::KeepFirst);
         assert_closes(&output, &[10.0, 20.0, 30.0]);
         assert!(report.is_clean());
@@ -352,7 +360,11 @@ mod tests {
 
     #[test]
     fn surviving_at_follows_policy_and_handles_missing() {
-        let input = [candle(1_000, 10.0), candle(2_000, 20.0), candle(1_000, 15.0)];
+        let input = [
+            candle(1_000, 10.0),
+            candle(2_000, 20.0),
+            candle(1_000, 15.0),
+        ];
         let first = surviving_at(&input, 1_000, DedupePolicy::KeepFirst);
         let last = surviving_at(&input, 1_000, DedupePolicy::KeepLast);
         assert!(first.is_some());

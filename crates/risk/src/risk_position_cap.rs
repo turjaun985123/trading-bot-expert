@@ -344,10 +344,8 @@ impl PositionCap {
             0.0
         };
         let resulting_quantity = self.existing_quantity + allowed_quantity;
-        let resulting_notional = ensure_finite(
-            "resulting_notional",
-            resulting_quantity * self.price,
-        )?;
+        let resulting_notional =
+            ensure_finite("resulting_notional", resulting_quantity * self.price)?;
         let resulting_equity_percent = ensure_finite(
             "resulting_equity_percent",
             resulting_notional / self.equity * 100.0,
@@ -463,10 +461,14 @@ pub fn validate_optional_positive(
 /// Validates an equity percent, which must lie in `(0, 100]`.
 pub fn validate_equity_percent(equity_percent: f64) -> Result<(), PositionCapError> {
     if !equity_percent.is_finite() {
-        return Err(PositionCapError::NonFinite { field: "equity_percent" });
+        return Err(PositionCapError::NonFinite {
+            field: "equity_percent",
+        });
     }
     if equity_percent <= 0.0 || equity_percent > MAX_EQUITY_PERCENT {
-        return Err(PositionCapError::EquityPercentOutOfRange { value: equity_percent });
+        return Err(PositionCapError::EquityPercentOutOfRange {
+            value: equity_percent,
+        });
     }
     Ok(())
 }
@@ -578,7 +580,10 @@ pub fn position_cap(request: &PositionCapRequest) -> Result<PositionCap, Positio
         let minimum = request
             .min_quantity
             .unwrap_or_else(|| request.quantity_step.unwrap_or(0.0));
-        return Err(PositionCapError::QuantityBelowMinimum { quantity: max_quantity, minimum });
+        return Err(PositionCapError::QuantityBelowMinimum {
+            quantity: max_quantity,
+            minimum,
+        });
     }
     if let Some(min_quantity) = request.min_quantity {
         if max_quantity < min_quantity {
@@ -590,7 +595,10 @@ pub fn position_cap(request: &PositionCapRequest) -> Result<PositionCap, Positio
     }
     if max_notional <= 0.0 {
         let minimum = request.min_notional.unwrap_or(0.0);
-        return Err(PositionCapError::NotionalBelowMinimum { notional: max_notional, minimum });
+        return Err(PositionCapError::NotionalBelowMinimum {
+            notional: max_notional,
+            minimum,
+        });
     }
     if let Some(min_notional) = request.min_notional {
         if max_notional < min_notional {
@@ -691,12 +699,30 @@ mod tests {
 
     #[test]
     fn helpers_agree_with_the_full_calculation() {
-        assert_close(max_notional_from_equity(10_000.0, 25.0).expect("notional"), 2_500.0);
-        assert_close(max_quantity_from_equity(10_000.0, 25.0, 50.0).expect("quantity"), 50.0);
-        assert_close(quantity_for_notional(2_500.0, 50.0).expect("quantity"), 50.0);
-        assert_close(notional_for_quantity(50.0, 50.0).expect("notional"), 2_500.0);
-        assert_close(equity_percent_for_notional(10_000.0, 2_500.0).expect("percent"), 25.0);
-        assert_close(equity_percent_for_quantity(10_000.0, 50.0, 50.0).expect("percent"), 25.0);
+        assert_close(
+            max_notional_from_equity(10_000.0, 25.0).expect("notional"),
+            2_500.0,
+        );
+        assert_close(
+            max_quantity_from_equity(10_000.0, 25.0, 50.0).expect("quantity"),
+            50.0,
+        );
+        assert_close(
+            quantity_for_notional(2_500.0, 50.0).expect("quantity"),
+            50.0,
+        );
+        assert_close(
+            notional_for_quantity(50.0, 50.0).expect("notional"),
+            2_500.0,
+        );
+        assert_close(
+            equity_percent_for_notional(10_000.0, 2_500.0).expect("percent"),
+            25.0,
+        );
+        assert_close(
+            equity_percent_for_quantity(10_000.0, 50.0, 50.0).expect("percent"),
+            25.0,
+        );
         assert_close(round_down_to_step(3.37, 0.25).expect("rounded"), 3.25);
         assert_close(round_down_to_step(0.0, 0.25).expect("zero"), 0.0);
     }
@@ -760,15 +786,15 @@ mod tests {
 
     #[test]
     fn absolute_caps_only_tighten_the_equity_percent_cap() {
-        let request = PositionCapRequest::new(10_000.0, 25.0, 50.0)
-            .with_absolute_max_notional(1_000.0);
+        let request =
+            PositionCapRequest::new(10_000.0, 25.0, 50.0).with_absolute_max_notional(1_000.0);
         let by_notional = position_cap(&request).expect("notional-capped");
         assert_close(by_notional.max_notional, 1_000.0);
         assert_close(by_notional.max_quantity, 20.0);
         assert_eq!(by_notional.binding, CapBinding::AbsoluteNotional);
 
-        let request = PositionCapRequest::new(10_000.0, 25.0, 50.0)
-            .with_absolute_max_quantity(10.0);
+        let request =
+            PositionCapRequest::new(10_000.0, 25.0, 50.0).with_absolute_max_quantity(10.0);
         let by_quantity = position_cap(&request).expect("quantity-capped");
         assert_close(by_quantity.max_quantity, 10.0);
         assert_close(by_quantity.max_notional, 500.0);
@@ -841,7 +867,10 @@ mod tests {
     fn invalid_inputs_are_errors_not_panics() {
         assert!(matches!(
             position_cap_simple(0.0, 25.0, 50.0),
-            Err(PositionCapError::NonPositive { field: "equity", .. })
+            Err(PositionCapError::NonPositive {
+                field: "equity",
+                ..
+            })
         ));
         assert!(matches!(
             position_cap_simple(10_000.0, 0.0, 50.0),
@@ -867,19 +896,28 @@ mod tests {
         let request = PositionCapRequest::new(10_000.0, 25.0, 50.0).with_existing_quantity(-1.0);
         assert!(matches!(
             position_cap(&request),
-            Err(PositionCapError::Negative { field: "existing_quantity", .. })
+            Err(PositionCapError::Negative {
+                field: "existing_quantity",
+                ..
+            })
         ));
 
         let request = PositionCapRequest::new(10_000.0, 25.0, 50.0).with_quantity_step(0.0);
         assert!(matches!(
             position_cap(&request),
-            Err(PositionCapError::NonPositive { field: "quantity_step", .. })
+            Err(PositionCapError::NonPositive {
+                field: "quantity_step",
+                ..
+            })
         ));
 
         let cap = position_cap_simple(10_000.0, 25.0, 50.0).expect("valid cap");
         assert!(matches!(
             cap.check_quantity(-1.0),
-            Err(PositionCapError::Negative { field: "requested_quantity", .. })
+            Err(PositionCapError::Negative {
+                field: "requested_quantity",
+                ..
+            })
         ));
 
         let message = PositionCapError::EquityPercentOutOfRange { value: 101.0 }.to_string();

@@ -42,9 +42,7 @@ fn main() -> ExitCode {
         }
         "paper" => Err("paper trading lands in its named step".to_string()),
         "live" => {
-            eprintln!(
-                "live trading is disabled: testnet/paper only until explicit owner approval"
-            );
+            eprintln!("live trading is disabled: testnet/paper only until explicit owner approval");
             return ExitCode::from(2);
         }
         _ => {
@@ -163,8 +161,7 @@ fn cross_events(candles: &[CandleRow], fast: usize, slow: usize) -> Vec<(usize, 
     let mut events = Vec::new();
     let mut previous: Option<bool> = None;
     for index in 0..closes.len() {
-        let (Some(fast_ma), Some(slow_ma)) =
-            (sma(&closes, fast, index), sma(&closes, slow, index))
+        let (Some(fast_ma), Some(slow_ma)) = (sma(&closes, fast, index), sma(&closes, slow, index))
         else {
             continue;
         };
@@ -279,9 +276,7 @@ fn cmd_backtest(args: &[String]) -> Result<(), String> {
         candles.len()
     );
     println!("trades={trades} wins={wins} total_fees={total_fees:.2}");
-    println!(
-        "start_equity={start_equity:.2} final_equity={final_equity:.2} net_pct={net_pct:.4}"
-    );
+    println!("start_equity={start_equity:.2} final_equity={final_equity:.2} net_pct={net_pct:.4}");
     println!("max_drawdown_pct={max_drawdown_pct:.4} open_position_qty={qty:.8}");
     println!("note=fixture result only; no profit or accuracy claim");
     append_audit(&format!(

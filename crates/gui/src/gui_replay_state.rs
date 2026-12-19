@@ -731,7 +731,10 @@ mod tests {
     use super::*;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -927,8 +930,14 @@ mod tests {
         let mut state = ReplayState::with_speed(10, PlaybackSpeed::Half, f64::NAN);
         assert_close(state.base_bars_per_second(), DEFAULT_BASE_BARS_PER_SECOND);
         assert_close(state.effective_bars_per_second(), 1.0);
-        assert_close(state.set_base_bars_per_second(0.0), MIN_BASE_BARS_PER_SECOND);
-        assert_close(state.set_base_bars_per_second(1_000.0), MAX_BASE_BARS_PER_SECOND);
+        assert_close(
+            state.set_base_bars_per_second(0.0),
+            MIN_BASE_BARS_PER_SECOND,
+        );
+        assert_close(
+            state.set_base_bars_per_second(1_000.0),
+            MAX_BASE_BARS_PER_SECOND,
+        );
         assert_close(
             state.set_base_bars_per_second(f64::INFINITY),
             DEFAULT_BASE_BARS_PER_SECOND,

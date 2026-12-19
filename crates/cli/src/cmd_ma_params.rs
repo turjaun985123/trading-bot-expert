@@ -147,13 +147,22 @@ impl fmt::Display for MaParamsError {
                 write!(f, "{which} period {token:?} is not a plain integer")
             }
             Self::PeriodTooSmall { which, value } => {
-                write!(f, "{which} period {value} is below the minimum of {MIN_PERIOD}")
+                write!(
+                    f,
+                    "{which} period {value} is below the minimum of {MIN_PERIOD}"
+                )
             }
             Self::PeriodTooLarge { which, value } => {
-                write!(f, "{which} period {value} exceeds the maximum of {MAX_PERIOD}")
+                write!(
+                    f,
+                    "{which} period {value} exceeds the maximum of {MAX_PERIOD}"
+                )
             }
             Self::FastNotBelowSlow { fast, slow } => {
-                write!(f, "fast period {fast} must be strictly below slow period {slow}")
+                write!(
+                    f,
+                    "fast period {fast} must be strictly below slow period {slow}"
+                )
             }
             Self::MalformedPair { text } => {
                 write!(f, "MA pair {text:?} must look like \"9/21\"")
@@ -168,7 +177,10 @@ impl fmt::Display for MaParamsError {
                 write!(f, "unrecognised moving-average argument {argument:?}")
             }
             Self::InsufficientBars { needed, available } => {
-                write!(f, "need at least {needed} bars for the slow average, have {available}")
+                write!(
+                    f,
+                    "need at least {needed} bars for the slow average, have {available}"
+                )
             }
         }
     }
@@ -197,7 +209,10 @@ impl MaParams {
         check_period("fast", self.fast)?;
         check_period("slow", self.slow)?;
         if self.fast >= self.slow {
-            return Err(MaParamsError::FastNotBelowSlow { fast: self.fast, slow: self.slow });
+            return Err(MaParamsError::FastNotBelowSlow {
+                fast: self.fast,
+                slow: self.slow,
+            });
         }
         Ok(())
     }
@@ -255,7 +270,10 @@ impl MaParams {
     /// `"MA crossover fast=9 slow=21 (default)"`.
     pub fn describe(&self) -> String {
         if self.is_default() {
-            format!("MA crossover fast={} slow={} (default)", self.fast, self.slow)
+            format!(
+                "MA crossover fast={} slow={} (default)",
+                self.fast, self.slow
+            )
         } else {
             format!("MA crossover fast={} slow={}", self.fast, self.slow)
         }
@@ -272,13 +290,17 @@ impl MaParams {
         for (index, ch) in trimmed.char_indices() {
             if matches!(ch, '/' | ',' | 'x' | 'X' | ':') {
                 if split_at.is_some() {
-                    return Err(MaParamsError::MalformedPair { text: text.to_string() });
+                    return Err(MaParamsError::MalformedPair {
+                        text: text.to_string(),
+                    });
                 }
                 split_at = Some(index);
             }
         }
         let Some(index) = split_at else {
-            return Err(MaParamsError::MalformedPair { text: text.to_string() });
+            return Err(MaParamsError::MalformedPair {
+                text: text.to_string(),
+            });
         };
         let (fast_text, rest) = trimmed.split_at(index);
         // Every accepted separator is one ASCII byte, so skipping one
@@ -328,7 +350,9 @@ impl MaParams {
                     set_once(&mut slow, "slow", pair.slow)?;
                 }
                 _ => {
-                    return Err(MaParamsError::UnknownArgument { argument: argument.clone() });
+                    return Err(MaParamsError::UnknownArgument {
+                        argument: argument.clone(),
+                    });
                 }
             }
             index = index.saturating_add(1);
@@ -368,15 +392,24 @@ pub fn parse_period(which: &'static str, token: &str) -> MaParamsResult<usize> {
         return Err(MaParamsError::EmptyPeriod { which });
     }
     if !trimmed.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err(MaParamsError::NotANumber { which, token: token.to_string() });
+        return Err(MaParamsError::NotANumber {
+            which,
+            token: token.to_string(),
+        });
     }
     let mut value: usize = 0;
     for byte in trimmed.bytes() {
         let digit = usize::from(byte - b'0');
-        value = match value.checked_mul(10).and_then(|scaled| scaled.checked_add(digit)) {
+        value = match value
+            .checked_mul(10)
+            .and_then(|scaled| scaled.checked_add(digit))
+        {
             Some(next) => next,
             None => {
-                return Err(MaParamsError::PeriodTooLarge { which, value: usize::MAX });
+                return Err(MaParamsError::PeriodTooLarge {
+                    which,
+                    value: usize::MAX,
+                });
             }
         };
     }
@@ -430,7 +463,9 @@ fn take_value(
             *index = next;
             Ok(value.clone())
         }
-        _ => Err(MaParamsError::MissingValue { flag: flag.to_string() }),
+        _ => Err(MaParamsError::MissingValue {
+            flag: flag.to_string(),
+        }),
     }
 }
 
@@ -479,11 +514,17 @@ mod tests {
     fn new_enforces_period_bounds() {
         assert_eq!(
             MaParams::new(0, 21),
-            Err(MaParamsError::PeriodTooSmall { which: "fast", value: 0 })
+            Err(MaParamsError::PeriodTooSmall {
+                which: "fast",
+                value: 0
+            })
         );
         assert_eq!(
             MaParams::new(9, MAX_PERIOD + 1),
-            Err(MaParamsError::PeriodTooLarge { which: "slow", value: MAX_PERIOD + 1 })
+            Err(MaParamsError::PeriodTooLarge {
+                which: "slow",
+                value: MAX_PERIOD + 1
+            })
         );
         assert!(MaParams::new(1, MAX_PERIOD).is_ok());
     }
@@ -515,10 +556,16 @@ mod tests {
         for token in ["-9", "+9", "9.0", "1e2", "9 bars", "0x9"] {
             assert!(parse_period("fast", token).is_err(), "input {token:?}");
         }
-        assert_eq!(parse_period("fast", "  "), Err(MaParamsError::EmptyPeriod { which: "fast" }));
+        assert_eq!(
+            parse_period("fast", "  "),
+            Err(MaParamsError::EmptyPeriod { which: "fast" })
+        );
         assert_eq!(
             parse_period("slow", "99999999999999999999999999"),
-            Err(MaParamsError::PeriodTooLarge { which: "slow", value: usize::MAX })
+            Err(MaParamsError::PeriodTooLarge {
+                which: "slow",
+                value: usize::MAX
+            })
         );
         assert_eq!(parse_period("fast", " 12 "), Ok(12));
     }
@@ -544,11 +591,15 @@ mod tests {
     fn parse_args_rejects_bad_flag_use() {
         assert_eq!(
             MaParams::parse_args(&args(&["--fast"])),
-            Err(MaParamsError::MissingValue { flag: "--fast".to_string() })
+            Err(MaParamsError::MissingValue {
+                flag: "--fast".to_string()
+            })
         );
         assert_eq!(
             MaParams::parse_args(&args(&["--fast", "--slow", "30"])),
-            Err(MaParamsError::MissingValue { flag: "--fast".to_string() })
+            Err(MaParamsError::MissingValue {
+                flag: "--fast".to_string()
+            })
         );
         assert_eq!(
             MaParams::parse_args(&args(&["--fast", "5", "--fast=6"])),
@@ -570,7 +621,10 @@ mod tests {
         assert!(params.check_bar_count(21).is_ok());
         assert_eq!(
             params.check_bar_count(20),
-            Err(MaParamsError::InsufficientBars { needed: 21, available: 20 })
+            Err(MaParamsError::InsufficientBars {
+                needed: 21,
+                available: 20
+            })
         );
         assert_eq!(params.usable_bars(21), 1);
         assert_eq!(params.usable_bars(100), 80);

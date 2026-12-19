@@ -205,7 +205,10 @@ impl MaLine {
 
     /// How many points carry a value.
     pub fn defined_count(&self) -> usize {
-        self.points.iter().filter(|point| point.is_defined()).count()
+        self.points
+            .iter()
+            .filter(|point| point.is_defined())
+            .count()
     }
 
     /// How many points are gaps (warmup or bad data).
@@ -583,7 +586,14 @@ mod tests {
     fn segments_split_at_gaps_and_keep_candle_indices() {
         let line = MaLine::from_values(
             2,
-            &[None, Some(1.0), Some(2.0), None, Some(f64::INFINITY), Some(3.0)],
+            &[
+                None,
+                Some(1.0),
+                Some(2.0),
+                None,
+                Some(f64::INFINITY),
+                Some(3.0),
+            ],
         );
 
         let segments = line.segments();

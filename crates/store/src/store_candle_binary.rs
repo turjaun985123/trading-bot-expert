@@ -185,26 +185,41 @@ impl fmt::Display for BinaryError {
         match self {
             BinaryError::EmptyInput => write!(f, "empty input, expected a candle record"),
             BinaryError::TooShort { expected, actual } => {
-                write!(f, "record too short: expected {expected} bytes, got {actual}")
+                write!(
+                    f,
+                    "record too short: expected {expected} bytes, got {actual}"
+                )
             }
             BinaryError::TrailingBytes { expected, actual } => {
                 write!(f, "trailing bytes: expected {expected} bytes, got {actual}")
             }
             BinaryError::UnsupportedVersion { found, supported } => {
-                write!(f, "unsupported record version {found}, supported is {supported}")
+                write!(
+                    f,
+                    "unsupported record version {found}, supported is {supported}"
+                )
             }
             BinaryError::InvalidFlags { flags } => {
                 write!(f, "invalid record flags {flags:#010b}")
             }
             BinaryError::ChecksumMismatch { stored, computed } => {
-                write!(f, "checksum mismatch: stored {stored:#06x}, computed {computed:#06x}")
+                write!(
+                    f,
+                    "checksum mismatch: stored {stored:#06x}, computed {computed:#06x}"
+                )
             }
             BinaryError::InvalidField { field } => write!(f, "invalid candle field: {field}"),
             BinaryError::OutputTooSmall { expected, actual } => {
-                write!(f, "output too small: expected {expected} bytes, got {actual}")
+                write!(
+                    f,
+                    "output too small: expected {expected} bytes, got {actual}"
+                )
             }
             BinaryError::LengthNotMultiple { record_len, actual } => {
-                write!(f, "length {actual} is not a multiple of record size {record_len}")
+                write!(
+                    f,
+                    "length {actual} is not a multiple of record size {record_len}"
+                )
             }
             BinaryError::CapacityOverflow => write!(f, "batch capacity overflow"),
         }
@@ -542,7 +557,10 @@ mod tests {
         assert_eq!(left.volume.to_bits(), right.volume.to_bits());
         assert_eq!(left.quote_volume.to_bits(), right.quote_volume.to_bits());
         assert_eq!(left.trades, right.trades);
-        assert_eq!(left.taker_buy_base.to_bits(), right.taker_buy_base.to_bits());
+        assert_eq!(
+            left.taker_buy_base.to_bits(),
+            right.taker_buy_base.to_bits()
+        );
         assert_eq!(
             left.taker_buy_quote.to_bits(),
             right.taker_buy_quote.to_bits()
@@ -606,9 +624,7 @@ mod tests {
         record[OFFSET_FLAGS] = 0b1000_0000;
         assert_eq!(
             decode(&record),
-            Err(BinaryError::InvalidFlags {
-                flags: 0b1000_0000,
-            })
+            Err(BinaryError::InvalidFlags { flags: 0b1000_0000 })
         );
     }
 

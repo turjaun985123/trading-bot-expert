@@ -751,9 +751,15 @@ mod tests {
         let report = validate_candle_15m(&candle);
         assert!(!report.is_valid());
         assert_eq!(report.count_tag("misaligned_open_time"), 1);
-        assert_eq!(alignment_offset_ms(candle.open_time_ms, INTERVAL_15M_MS), Some(60_000));
+        assert_eq!(
+            alignment_offset_ms(candle.open_time_ms, INTERVAL_15M_MS),
+            Some(60_000)
+        );
         assert_eq!(align_down_15m(candle.open_time_ms), Some(INTERVAL_15M_MS));
-        assert_eq!(align_up(candle.open_time_ms, INTERVAL_15M_MS), Some(2 * INTERVAL_15M_MS));
+        assert_eq!(
+            align_up(candle.open_time_ms, INTERVAL_15M_MS),
+            Some(2 * INTERVAL_15M_MS)
+        );
         let relaxed = SanityConfig::fifteen_minutes().with_alignment(false);
         assert!(validate_candle(&candle, &relaxed).is_valid());
     }
@@ -826,8 +832,14 @@ mod tests {
         assert_eq!(report.count_tag("duplicate_open_time"), 1);
         assert_eq!(report.count_tag("out_of_order"), 1);
         assert_eq!(report.count_tag("gap"), 1);
-        assert_eq!(missing_intervals_between(0, 3 * INTERVAL_15M_MS, INTERVAL_15M_MS), Some(2));
-        assert_eq!(missing_intervals_between(0, INTERVAL_15M_MS, INTERVAL_15M_MS), Some(0));
+        assert_eq!(
+            missing_intervals_between(0, 3 * INTERVAL_15M_MS, INTERVAL_15M_MS),
+            Some(2)
+        );
+        assert_eq!(
+            missing_intervals_between(0, INTERVAL_15M_MS, INTERVAL_15M_MS),
+            Some(0)
+        );
         assert_eq!(missing_intervals_between(0, 1, INTERVAL_15M_MS), None);
     }
 

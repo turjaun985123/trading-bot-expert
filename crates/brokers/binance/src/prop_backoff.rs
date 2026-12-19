@@ -116,7 +116,9 @@ impl BackoffPolicy {
     /// entry is at most `max_ms`.
     pub fn sequence(&self, attempts: u32) -> Vec<u64> {
         let count = attempts.min(MAX_SEQUENCE_LEN);
-        (0..count).map(|attempt| self.delay_for_attempt(attempt)).collect()
+        (0..count)
+            .map(|attempt| self.delay_for_attempt(attempt))
+            .collect()
     }
 
     /// Checks the monotonic-and-capped property over `attempts`
@@ -201,7 +203,8 @@ impl BackoffState {
 
     /// Retries still available, or `None` when unbounded.
     pub fn remaining(&self) -> Option<u32> {
-        self.max_attempts.map(|limit| limit.saturating_sub(self.attempt))
+        self.max_attempts
+            .map(|limit| limit.saturating_sub(self.attempt))
     }
 
     /// The delay the next retry would wait, without consuming it.
@@ -210,7 +213,10 @@ impl BackoffState {
         if self.is_exhausted() {
             None
         } else {
-            Some(self.policy.delay_with_retry_after(self.attempt, retry_after_ms))
+            Some(
+                self.policy
+                    .delay_with_retry_after(self.attempt, retry_after_ms),
+            )
         }
     }
 
@@ -296,7 +302,10 @@ mod tests {
     #[test]
     fn known_sequence_doubles_until_capped() {
         let policy = BackoffPolicy::new(100, 1_000, 2);
-        assert_eq!(policy.sequence(7), vec![100, 200, 400, 800, 1_000, 1_000, 1_000]);
+        assert_eq!(
+            policy.sequence(7),
+            vec![100, 200, 400, 800, 1_000, 1_000, 1_000]
+        );
         assert_eq!(policy.delay_for_attempt(0), 100);
         assert_eq!(policy.delay_for_attempt(u32::MAX), 1_000);
     }
@@ -320,7 +329,10 @@ mod tests {
         for _ in 0..500 {
             let policy = rng.policy();
             let delays = policy.sequence(64);
-            assert!(check_monotonic_capped(&delays, policy.max_ms()), "{policy:?}");
+            assert!(
+                check_monotonic_capped(&delays, policy.max_ms()),
+                "{policy:?}"
+            );
             assert!(policy.is_monotonic_capped(64), "{policy:?}");
             for pair in delays.windows(2) {
                 assert!(pair[0] <= pair[1], "{policy:?}");
@@ -353,7 +365,10 @@ mod tests {
         for _ in 0..500 {
             let policy = rng.policy();
             let hint = rng.below(200_000);
-            assert!(policy.retry_after_respected(48, hint), "{policy:?} hint {hint}");
+            assert!(
+                policy.retry_after_respected(48, hint),
+                "{policy:?} hint {hint}"
+            );
             for attempt in 0..48_u32 {
                 let effective = policy.delay_with_retry_after(attempt, Some(hint));
                 assert!(effective >= hint, "{policy:?} attempt {attempt}");

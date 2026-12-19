@@ -410,11 +410,7 @@ impl LossStreakGuard {
     ///
     /// If a halt is active and its cooldown has elapsed by `now_unix_secs`,
     /// the halt and streak are cleared before this trade is recorded.
-    pub fn record_outcome_at(
-        &mut self,
-        outcome: TradeOutcome,
-        now_unix_secs: u64,
-    ) -> RecordResult {
+    pub fn record_outcome_at(&mut self, outcome: TradeOutcome, now_unix_secs: u64) -> RecordResult {
         self.maybe_expire_halt(now_unix_secs);
         self.record_inner(outcome, Some(now_unix_secs))
     }
@@ -776,8 +772,14 @@ mod tests {
     #[test]
     fn checked_recording_rejects_non_finite_pnl() {
         let mut g = guard(2);
-        assert_eq!(g.record_pnl_checked(f64::NAN), Err(LossStreakError::NonFinitePnl));
-        assert_eq!(g.record_pnl_checked(f64::NEG_INFINITY), Err(LossStreakError::NonFinitePnl));
+        assert_eq!(
+            g.record_pnl_checked(f64::NAN),
+            Err(LossStreakError::NonFinitePnl)
+        );
+        assert_eq!(
+            g.record_pnl_checked(f64::NEG_INFINITY),
+            Err(LossStreakError::NonFinitePnl)
+        );
         assert_eq!(g.snapshot().total_trades(), 0);
         assert!(g.record_pnl_checked(-2.0).is_ok());
         assert_eq!(g.current_streak(), 1);
@@ -821,7 +823,10 @@ mod tests {
 
         let history = [Loss, Loss, Win, Loss, Breakeven, Loss];
         assert_eq!(trailing_loss_streak(&history, ResetRule::OnWin), 2);
-        assert_eq!(trailing_loss_streak(&history, ResetRule::OnWinOrBreakeven), 1);
+        assert_eq!(
+            trailing_loss_streak(&history, ResetRule::OnWinOrBreakeven),
+            1
+        );
         assert_eq!(longest_loss_streak(&history, ResetRule::OnWin), 2);
         assert!(would_halt(LossStreakConfig::new(2), &history));
         assert!(!would_halt(LossStreakConfig::new(3), &history));

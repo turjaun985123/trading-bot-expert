@@ -78,7 +78,11 @@ impl PanelRow {
         tone: RowTone,
     ) -> Self {
         let detail = detail.into();
-        let detail = if detail.trim().is_empty() { None } else { Some(detail) };
+        let detail = if detail.trim().is_empty() {
+            None
+        } else {
+            Some(detail)
+        };
         Self {
             label: label.into(),
             value: value.into(),
@@ -302,7 +306,11 @@ impl BacktestPanel {
 /// at 64 characters (counted as Unicode scalar values) with an ellipsis.
 pub fn clean_label(raw: &str, fallback: &str) -> String {
     let trimmed = raw.trim();
-    let chosen = if trimmed.is_empty() { fallback.trim() } else { trimmed };
+    let chosen = if trimmed.is_empty() {
+        fallback.trim()
+    } else {
+        trimmed
+    };
     if chosen.chars().count() <= 64 {
         chosen.to_string()
     } else {
@@ -424,7 +432,10 @@ pub fn build_backtest_panel(
 
     let strategy = clean_label(&metrics.strategy_label, "Backtest");
     let subtitle = if metrics.fast_period > 0 && metrics.slow_period > 0 {
-        format!("{strategy} (fast {} / slow {})", metrics.fast_period, metrics.slow_period)
+        format!(
+            "{strategy} (fast {} / slow {})",
+            metrics.fast_period, metrics.slow_period
+        )
     } else {
         strategy
     };
@@ -436,7 +447,11 @@ pub fn build_backtest_panel(
     let mut rows: Vec<PanelRow> = Vec::new();
 
     rows.push(PanelRow::new("Overview", "", RowTone::Header));
-    rows.push(PanelRow::new("Bars", format_count(metrics.bars), RowTone::Neutral));
+    rows.push(PanelRow::new(
+        "Bars",
+        format_count(metrics.bars),
+        RowTone::Neutral,
+    ));
     rows.push(PanelRow::with_detail(
         "Trades",
         format_count(metrics.trades),
@@ -473,7 +488,9 @@ pub fn build_backtest_panel(
             Some(pct) => format_percent(pct, percent_decimals, true),
             None => "n/a".to_string(),
         },
-        metrics.return_pct().map_or(RowTone::Neutral, tone_for_signed),
+        metrics
+            .return_pct()
+            .map_or(RowTone::Neutral, tone_for_signed),
     ));
     rows.push(PanelRow::new(
         "Final equity",
@@ -486,7 +503,9 @@ pub fn build_backtest_panel(
             Some(avg) => format_signed_money(avg, currency, money_decimals),
             None => "n/a".to_string(),
         },
-        metrics.average_trade_pnl().map_or(RowTone::Neutral, tone_for_signed),
+        metrics
+            .average_trade_pnl()
+            .map_or(RowTone::Neutral, tone_for_signed),
     ));
     rows.push(PanelRow::new(
         "Profit factor",
@@ -541,7 +560,9 @@ pub fn build_backtest_panel(
         rows.push(PanelRow::new(
             "Sharpe ratio",
             format_ratio(metrics.sharpe_ratio),
-            metrics.sharpe_ratio.map_or(RowTone::Neutral, tone_for_signed),
+            metrics
+                .sharpe_ratio
+                .map_or(RowTone::Neutral, tone_for_signed),
         ));
     }
 
@@ -658,7 +679,10 @@ mod tests {
         metrics.gross_profit = 300.0;
         metrics.gross_loss = 800.0;
         let panel = build_backtest_panel(&metrics, &BacktestPanelConfig::default());
-        assert_eq!(panel.row("Net P&L").map(|row| row.tone), Some(RowTone::Negative));
+        assert_eq!(
+            panel.row("Net P&L").map(|row| row.tone),
+            Some(RowTone::Negative)
+        );
         assert_eq!(
             panel.row("Profit factor").map(|row| row.tone),
             Some(RowTone::Negative)
@@ -675,8 +699,14 @@ mod tests {
         let panel = build_backtest_panel(&metrics, &BacktestPanelConfig::new());
         assert_eq!(panel.title, "—");
         assert_eq!(panel.subtitle, "Backtest");
-        assert_eq!(panel.row("Win rate").map(|row| row.value.as_str()), Some("n/a"));
-        assert_eq!(panel.row("Return").map(|row| row.value.as_str()), Some("n/a"));
+        assert_eq!(
+            panel.row("Win rate").map(|row| row.value.as_str()),
+            Some("n/a")
+        );
+        assert_eq!(
+            panel.row("Return").map(|row| row.value.as_str()),
+            Some("n/a")
+        );
         assert!(panel.row("Sharpe ratio").is_none());
 
         let mut weird = sample_metrics();
@@ -687,7 +717,10 @@ mod tests {
         let rate = weird.win_rate_pct().unwrap_or(0.0);
         assert!(rate <= 100.0);
         let panel = build_backtest_panel(&weird, &BacktestPanelConfig::default());
-        assert_eq!(panel.row("Net P&L").map(|row| row.value.as_str()), Some("n/a"));
+        assert_eq!(
+            panel.row("Net P&L").map(|row| row.value.as_str()),
+            Some("n/a")
+        );
     }
 
     #[test]
@@ -719,7 +752,9 @@ mod tests {
         let lines = panel.to_lines();
         assert_eq!(lines.first().map(String::as_str), Some("BTCUSDT · 15m"));
         assert!(lines.iter().any(|line| line.starts_with("Net P&L: +")));
-        assert!(lines.last().is_some_and(|line| line.contains("do not predict")));
+        assert!(lines
+            .last()
+            .is_some_and(|line| line.contains("do not predict")));
         assert_eq!(RowTone::Warning.as_str(), "warning");
     }
 }

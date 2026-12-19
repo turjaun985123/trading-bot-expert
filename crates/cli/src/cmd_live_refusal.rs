@@ -440,7 +440,14 @@ pub fn is_live_endpoint_value(value: &str) -> bool {
 pub fn flag_takes_separate_value(normalized_key: &str) -> bool {
     matches!(
         normalized_key,
-        "env" | "environment" | "mode" | "network" | "venue" | "endpoint" | "host" | "base-url"
+        "env"
+            | "environment"
+            | "mode"
+            | "network"
+            | "venue"
+            | "endpoint"
+            | "host"
+            | "base-url"
             | "url"
     )
 }
@@ -620,8 +627,8 @@ mod tests {
 
     #[test]
     fn credential_values_are_never_echoed() {
-        let refusal = classify_args(&["fetch", "--api-secret=hunter2value"])
-            .expect("credentials refused");
+        let refusal =
+            classify_args(&["fetch", "--api-secret=hunter2value"]).expect("credentials refused");
         assert_eq!(refusal.trigger, "--api-secret=<redacted>");
         assert!(!refusal.message().contains("hunter2value"));
         assert!(!refusal.to_json().contains("hunter2value"));
@@ -640,7 +647,9 @@ mod tests {
     #[test]
     fn endpoint_classification_is_fail_closed() {
         assert!(is_live_endpoint_value("https://example.invalid/mainnet"));
-        assert!(is_live_endpoint_value("wss://stream.example.invalid/binance"));
+        assert!(is_live_endpoint_value(
+            "wss://stream.example.invalid/binance"
+        ));
         assert!(!is_live_endpoint_value("https://testnet.example.invalid"));
         assert!(!is_live_endpoint_value("fixtures/btcusdt-15m.json"));
         let args = ["fetch", "--endpoint", "https://example.invalid/mainnet"];

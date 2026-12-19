@@ -318,10 +318,7 @@ pub fn redact_claims(text: &str) -> String {
         }
         out.push_str(&text[cursor..hit.byte_offset]);
         out.push_str("[claim removed]");
-        cursor = hit
-            .byte_offset
-            .saturating_add(hit.byte_len)
-            .min(text.len());
+        cursor = hit.byte_offset.saturating_add(hit.byte_len).min(text.len());
     }
     out.push_str(&text[cursor..]);
     out
@@ -493,7 +490,13 @@ pub fn scan_phrase(
             && !is_negated_before(lower, start)
             && !is_disclaimed_after(lower, end)
         {
-            hits.push(build_hit(text, phrase.to_string(), start, phrase.len(), severity));
+            hits.push(build_hit(
+                text,
+                phrase.to_string(),
+                start,
+                phrase.len(),
+                severity,
+            ));
         }
         pos = start.saturating_add(step);
     }
@@ -517,7 +520,10 @@ pub fn scan_guarantee_words(text: &str, lower: &str, hits: &mut Vec<ClaimHit>) {
             end += 1;
         }
         let word = &lower[start..end];
-        let known = matches!(word, "guarantee" | "guaranteed" | "guarantees" | "guaranteeing");
+        let known = matches!(
+            word,
+            "guarantee" | "guaranteed" | "guarantees" | "guaranteeing"
+        );
         if known
             && has_word_boundaries(lower, start, end)
             && !is_negated_before(lower, start)
@@ -531,7 +537,13 @@ pub fn scan_guarantee_words(text: &str, lower: &str, hits: &mut Vec<ClaimHit>) {
             } else {
                 ClaimSeverity::Suspicious
             };
-            hits.push(build_hit(text, word.to_string(), start, end - start, severity));
+            hits.push(build_hit(
+                text,
+                word.to_string(),
+                start,
+                end - start,
+                severity,
+            ));
         }
         pos = end.max(start.saturating_add(1));
     }
@@ -539,7 +551,14 @@ pub fn scan_guarantee_words(text: &str, lower: &str, hits: &mut Vec<ClaimHit>) {
 
 /// Flag "100%" when accuracy or winning wording follows it closely.
 pub fn scan_percent_claims(text: &str, lower: &str, hits: &mut Vec<ClaimHit>) {
-    const CLAIM_WORDS: &[&str] = &["accurate", "accuracy", "win", "profit", "success", "guarantee"];
+    const CLAIM_WORDS: &[&str] = &[
+        "accurate",
+        "accuracy",
+        "win",
+        "profit",
+        "success",
+        "guarantee",
+    ];
     let mut pos = 0usize;
     while pos < lower.len() {
         let Some(rel) = lower[pos..].find("100%") else {
@@ -597,7 +616,10 @@ mod tests {
     fn matching_is_case_insensitive() {
         let scan = scan_report_text("RISK-FREE Returns and a 100% Accurate signal!");
         assert_eq!(scan.forbidden_count(), 2);
-        assert!(scan.hits.iter().any(|hit| hit.phrase == "risk-free returns"));
+        assert!(scan
+            .hits
+            .iter()
+            .any(|hit| hit.phrase == "risk-free returns"));
         assert!(scan.hits.iter().any(|hit| hit.phrase == "100% accurate"));
     }
 
@@ -628,7 +650,9 @@ mod tests {
 
     #[test]
     fn percent_claim_needs_claim_wording() {
-        assert!(is_claim_clean("The bot scanned 100% of the fixture candles."));
+        assert!(is_claim_clean(
+            "The bot scanned 100% of the fixture candles."
+        ));
         assert!(!is_claim_clean("A 100% success rate on every signal."));
         assert!(is_claim_clean("It is not 100% accurate, losses happen."));
     }
@@ -642,7 +666,9 @@ mod tests {
 
     #[test]
     fn word_boundaries_avoid_false_positives() {
-        assert!(is_claim_clean("Notes on risk-freedom and sure things in life."));
+        assert!(is_claim_clean(
+            "Notes on risk-freedom and sure things in life."
+        ));
         assert!(!is_claim_clean("You cannot lose with this setup."));
     }
 

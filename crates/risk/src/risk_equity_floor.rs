@@ -546,7 +546,10 @@ mod tests {
     use super::*;
 
     fn approx(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     fn guard() -> EquityFloorGuard {
@@ -592,7 +595,10 @@ mod tests {
         let breached = guard.evaluate(7_999.99);
         assert_eq!(breached.decision, EquityFloorDecision::Halt);
         assert!(breached.decision.is_halt());
-        assert_eq!(breached.halt_reason, Some(EquityFloorHaltReason::BelowFloor));
+        assert_eq!(
+            breached.halt_reason,
+            Some(EquityFloorHaltReason::BelowFloor)
+        );
         assert!(guard.is_halted());
     }
 
@@ -607,7 +613,10 @@ mod tests {
 
         guard.reset();
         assert!(!guard.is_halted());
-        assert_eq!(guard.evaluate(11_000.0).decision, EquityFloorDecision::Allow);
+        assert_eq!(
+            guard.evaluate(11_000.0).decision,
+            EquityFloorDecision::Allow
+        );
     }
 
     #[test]
@@ -636,8 +645,14 @@ mod tests {
         assert_eq!(guard.evaluate(8_100.0).decision, EquityFloorDecision::Warn);
         assert_eq!(guard.breach_streak, 0);
 
-        assert_eq!(guard.evaluate(7_900.0).decision, EquityFloorDecision::PendingHalt);
-        assert_eq!(guard.evaluate(7_800.0).decision, EquityFloorDecision::PendingHalt);
+        assert_eq!(
+            guard.evaluate(7_900.0).decision,
+            EquityFloorDecision::PendingHalt
+        );
+        assert_eq!(
+            guard.evaluate(7_800.0).decision,
+            EquityFloorDecision::PendingHalt
+        );
         let third = guard.evaluate(7_700.0);
         assert_eq!(third.decision, EquityFloorDecision::Halt);
         assert_eq!(third.breach_streak, 3);
@@ -649,14 +664,20 @@ mod tests {
             let mut guard = guard();
             let result = guard.evaluate(equity);
             assert_eq!(result.decision, EquityFloorDecision::Halt);
-            assert_eq!(result.halt_reason, Some(EquityFloorHaltReason::InvalidEquity));
+            assert_eq!(
+                result.halt_reason,
+                Some(EquityFloorHaltReason::InvalidEquity)
+            );
             assert!(result.snapshot.below_floor);
         }
         for equity in [0.0, -250.0] {
             let mut guard = guard();
             let result = guard.evaluate(equity);
             assert_eq!(result.decision, EquityFloorDecision::Halt);
-            assert_eq!(result.halt_reason, Some(EquityFloorHaltReason::NonPositiveEquity));
+            assert_eq!(
+                result.halt_reason,
+                Some(EquityFloorHaltReason::NonPositiveEquity)
+            );
         }
         assert!(is_below_floor(f64::NAN, 10_000.0, 80.0));
         assert!(is_below_floor(9_000.0, 0.0, 80.0));
@@ -696,7 +717,10 @@ mod tests {
         );
         let mut guard = EquityFloorGuard::new(bad);
         assert!(guard.is_halted());
-        assert_eq!(guard.evaluate(50_000.0).decision, EquityFloorDecision::AlreadyHalted);
+        assert_eq!(
+            guard.evaluate(50_000.0).decision,
+            EquityFloorDecision::AlreadyHalted
+        );
         guard.reset();
         assert!(guard.is_halted(), "invalid config must stay halted");
     }
@@ -737,7 +761,9 @@ mod tests {
         approx(guard.min_equity.expect("observed"), 9_200.0);
         approx(guard.current_snapshot().equity, 9_800.0);
 
-        guard.reset_with_starting_equity(5_000.0).expect("valid new start");
+        guard
+            .reset_with_starting_equity(5_000.0)
+            .expect("valid new start");
         approx(guard.floor_value(), 4_000.0);
         assert_eq!(guard.checks, 0);
         assert_eq!(guard.last_equity, None);

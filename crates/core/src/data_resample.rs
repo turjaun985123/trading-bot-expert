@@ -387,7 +387,10 @@ pub fn resample_fifteen_minutes_to_hourly(candles: &[Candle]) -> Vec<ResampledCa
 pub fn resample_fifteen_minutes_to_hourly_complete_only(
     candles: &[Candle],
 ) -> Vec<ResampledCandle> {
-    resample(candles, ResampleConfig::fifteen_minutes_to_hourly().complete_only())
+    resample(
+        candles,
+        ResampleConfig::fifteen_minutes_to_hourly().complete_only(),
+    )
 }
 
 /// Lists aligned bucket starts that are missing between the first and
@@ -400,7 +403,10 @@ pub fn missing_bucket_starts(buckets: &[ResampledCandle], bucket_ms: i64) -> Vec
     if bucket_ms <= 0 || buckets.len() < 2 {
         return Vec::new();
     }
-    let mut starts: Vec<i64> = buckets.iter().map(|bucket| bucket.candle.open_time_ms).collect();
+    let mut starts: Vec<i64> = buckets
+        .iter()
+        .map(|bucket| bucket.candle.open_time_ms)
+        .collect();
     starts.sort_unstable();
     starts.dedup();
 
@@ -453,14 +459,24 @@ mod tests {
     }
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     fn full_hour(start: i64) -> Vec<Candle> {
         vec![
             candle(start, 100.0, 110.0, 95.0, 105.0, 10.0),
             candle(start + FIFTEEN_MINUTES_MS, 105.0, 120.0, 100.0, 115.0, 20.0),
-            candle(start + 2 * FIFTEEN_MINUTES_MS, 115.0, 118.0, 90.0, 92.0, 30.0),
+            candle(
+                start + 2 * FIFTEEN_MINUTES_MS,
+                115.0,
+                118.0,
+                90.0,
+                92.0,
+                30.0,
+            ),
             candle(start + 3 * FIFTEEN_MINUTES_MS, 92.0, 99.0, 91.0, 98.0, 40.0),
         ]
     }
@@ -582,7 +598,10 @@ mod tests {
     #[test]
     fn bucket_alignment_handles_negative_timestamps() {
         assert_eq!(bucket_start_ms(0, ONE_HOUR_MS), Some(0));
-        assert_eq!(bucket_start_ms(ONE_HOUR_MS + 1, ONE_HOUR_MS), Some(ONE_HOUR_MS));
+        assert_eq!(
+            bucket_start_ms(ONE_HOUR_MS + 1, ONE_HOUR_MS),
+            Some(ONE_HOUR_MS)
+        );
         assert_eq!(bucket_start_ms(-1, ONE_HOUR_MS), Some(-ONE_HOUR_MS));
         assert_eq!(bucket_start_ms(123, 0), None);
         assert!(is_bucket_aligned(2 * ONE_HOUR_MS, ONE_HOUR_MS));
@@ -596,7 +615,10 @@ mod tests {
         candles.extend(full_hour(3 * ONE_HOUR_MS));
         let output = resample_fifteen_minutes_to_hourly(&candles);
         assert_eq!(output.len(), 2);
-        assert_eq!(missing_hourly_bucket_starts(&output), vec![ONE_HOUR_MS, 2 * ONE_HOUR_MS]);
+        assert_eq!(
+            missing_hourly_bucket_starts(&output),
+            vec![ONE_HOUR_MS, 2 * ONE_HOUR_MS]
+        );
         assert!(missing_hourly_bucket_starts(&output[..1]).is_empty());
         assert!(missing_bucket_starts(&output, 0).is_empty());
     }

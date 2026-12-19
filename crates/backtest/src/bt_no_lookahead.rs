@@ -452,7 +452,10 @@ mod tests {
         assert!(!report.is_valid());
         assert!(!report.is_empty());
         assert_eq!(report.violations[0].reason, ViolationReason::SameBarFill);
-        assert_eq!(report.violations[1].reason, ViolationReason::FillBeforeSignal);
+        assert_eq!(
+            report.violations[1].reason,
+            ViolationReason::FillBeforeSignal
+        );
     }
 
     #[test]
@@ -471,7 +474,9 @@ mod tests {
     fn signal_and_fill_checks_attribution_and_time() {
         let guard = NoLookaheadGuard::next_bar();
         let signal = Signal::new(10, 1_000, SignalKind::Buy);
-        assert!(guard.validate_signal_and_fill(&signal, &Fill::new(10, 11, 1_900)).is_ok());
+        assert!(guard
+            .validate_signal_and_fill(&signal, &Fill::new(10, 11, 1_900))
+            .is_ok());
 
         let mismatch = guard
             .validate_signal_and_fill(&signal, &Fill::new(9, 11, 1_900))
@@ -515,7 +520,9 @@ mod tests {
         let guard = NoLookaheadGuard::next_bar();
         assert_eq!(guard.earliest_fill_bar(usize::MAX), None);
         assert!(!guard.is_fill_allowed(usize::MAX, usize::MAX));
-        let violation = guard.validate_fill(&fill(usize::MAX, usize::MAX)).unwrap_err();
+        let violation = guard
+            .validate_fill(&fill(usize::MAX, usize::MAX))
+            .unwrap_err();
         assert_eq!(violation.reason, ViolationReason::EarliestBarOverflow);
         assert_eq!(violation.earliest_allowed_bar, None);
     }

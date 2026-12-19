@@ -113,7 +113,10 @@ pub struct CloseCandle {
 impl CloseCandle {
     /// Creates a candle row from an open time and a close price.
     pub fn new(open_time_ms: i64, close: f64) -> Self {
-        Self { open_time_ms, close }
+        Self {
+            open_time_ms,
+            close,
+        }
     }
 
     /// Returns `true` when the close is finite, positive, and its
@@ -337,8 +340,8 @@ pub fn parse_close_cents_str(text: &str) -> Result<i64, InvalidReason> {
     {
         return Err(InvalidReason::ParseFailed);
     }
-    let any_nonzero = whole.bytes().any(|byte| byte != b'0')
-        || fraction.bytes().any(|byte| byte != b'0');
+    let any_nonzero =
+        whole.bytes().any(|byte| byte != b'0') || fraction.bytes().any(|byte| byte != b'0');
     if !any_nonzero {
         return Err(InvalidReason::NonPositive);
     }
@@ -735,7 +738,10 @@ mod tests {
         assert_close(closes[0], 65_000.25);
         assert_close(closes[1], 65_120.50);
         assert_close(closes[2], 64_980.75);
-        assert_eq!(extract_close_cents(&rows), vec![6_500_025, 6_512_050, 6_498_075]);
+        assert_eq!(
+            extract_close_cents(&rows),
+            vec![6_500_025, 6_512_050, 6_498_075]
+        );
     }
 
     #[test]
@@ -822,11 +828,23 @@ mod tests {
         assert_eq!(parse_close_cents_str("  42.5  "), Ok(4_250));
         assert_eq!(parse_close_cents_str("+42.5"), Ok(4_250));
         assert_eq!(parse_close_cents_str("0.001"), Ok(0));
-        assert_eq!(parse_close_cents_str("0.00"), Err(InvalidReason::NonPositive));
-        assert_eq!(parse_close_cents_str("-1.00"), Err(InvalidReason::NonPositive));
+        assert_eq!(
+            parse_close_cents_str("0.00"),
+            Err(InvalidReason::NonPositive)
+        );
+        assert_eq!(
+            parse_close_cents_str("-1.00"),
+            Err(InvalidReason::NonPositive)
+        );
         assert_eq!(parse_close_cents_str(""), Err(InvalidReason::EmptyField));
-        assert_eq!(parse_close_cents_str("1e5"), Err(InvalidReason::ParseFailed));
-        assert_eq!(parse_close_cents_str("12.34.56"), Err(InvalidReason::ParseFailed));
+        assert_eq!(
+            parse_close_cents_str("1e5"),
+            Err(InvalidReason::ParseFailed)
+        );
+        assert_eq!(
+            parse_close_cents_str("12.34.56"),
+            Err(InvalidReason::ParseFailed)
+        );
         assert_eq!(
             parse_close_cents_str("99999999999999999999.00"),
             Err(InvalidReason::Overflow)
@@ -866,7 +884,9 @@ mod tests {
     fn kline_string_rows_extract_close_column() {
         let rows: Vec<&[&str]> = vec![
             &["0", "64900.00", "65100.00", "64800.00", "65000.25", "12.5"],
-            &["900000", "65000.25", "65200.00", "64950.00", "65120.50", "9.1"],
+            &[
+                "900000", "65000.25", "65200.00", "64950.00", "65120.50", "9.1",
+            ],
             &["1800000", "65120.50"],
             &["2700000", "65120.50", "65200.00", "64950.00", "", "1.0"],
             &["3600000", "65120.50", "65200.00", "64950.00", "oops", "1.0"],
@@ -931,7 +951,10 @@ mod tests {
         let from_values = CloseSeries::from_values(&values);
         assert_eq!(from_values.close_cents, vec![10_050, 10_225]);
         assert_eq!(extract_closes_from_values(&values).len(), 2);
-        assert_eq!(extract_close_cents_from_values(&values), vec![10_050, 10_225]);
+        assert_eq!(
+            extract_close_cents_from_values(&values),
+            vec![10_050, 10_225]
+        );
     }
 
     #[test]

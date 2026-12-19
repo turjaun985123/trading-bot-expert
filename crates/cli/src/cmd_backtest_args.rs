@@ -210,10 +210,9 @@ impl fmt::Display for BacktestArgsError {
             Self::InvalidFixture { value, reason } => {
                 write!(f, "invalid fixture path: {value:?} ({reason})")
             }
-            Self::RemoteFixtureNotAllowed(value) => write!(
-                f,
-                "fixture must be a local file, not a remote URL: {value}"
-            ),
+            Self::RemoteFixtureNotAllowed(value) => {
+                write!(f, "fixture must be a local file, not a remote URL: {value}")
+            }
         }
     }
 }
@@ -448,7 +447,10 @@ mod tests {
     use super::*;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -492,8 +494,14 @@ mod tests {
 
     #[test]
     fn help_is_reported_not_parsed() {
-        assert_eq!(parse_backtest_args(["--help"]), Err(BacktestArgsError::HelpRequested));
-        assert_eq!(parse_backtest_args(["-h"]), Err(BacktestArgsError::HelpRequested));
+        assert_eq!(
+            parse_backtest_args(["--help"]),
+            Err(BacktestArgsError::HelpRequested)
+        );
+        assert_eq!(
+            parse_backtest_args(["-h"]),
+            Err(BacktestArgsError::HelpRequested)
+        );
         assert!(is_help_flag("--help"));
         assert!(!is_help_flag("--fee-bps"));
         assert!(usage().contains("backtest-summary"));
@@ -511,7 +519,9 @@ mod tests {
         );
         assert_eq!(
             parse_backtest_args(["btcusdt"]),
-            Err(BacktestArgsError::UnexpectedPositional("btcusdt".to_string()))
+            Err(BacktestArgsError::UnexpectedPositional(
+                "btcusdt".to_string()
+            ))
         );
         assert_eq!(
             parse_backtest_args(["--", "extra"]),
@@ -566,7 +576,10 @@ mod tests {
                 "https://example.invalid/data.json".to_string(),
             ))
         );
-        assert_eq!(validate_fixture_path("   "), Err(BacktestArgsError::EmptyFixture));
+        assert_eq!(
+            validate_fixture_path("   "),
+            Err(BacktestArgsError::EmptyFixture)
+        );
         assert!(validate_fixture_path("a\u{7}b").is_err());
         assert_eq!(
             validate_fixture_path("  data/x.json  ").expect("trimmed path"),

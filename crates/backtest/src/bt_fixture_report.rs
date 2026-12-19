@@ -285,7 +285,9 @@ pub fn validation_warnings(input: &FixtureReportInput) -> Vec<String> {
     } else if input.fast_period >= input.slow_period {
         let fast = input.fast_period;
         let slow = input.slow_period;
-        warnings.push(format!("Fast MA period {fast} is not below slow MA {slow}."));
+        warnings.push(format!(
+            "Fast MA period {fast} is not below slow MA {slow}."
+        ));
     }
     if input.candle_count == 0 {
         warnings.push("No candles were replayed.".to_string());
@@ -293,7 +295,9 @@ pub fn validation_warnings(input: &FixtureReportInput) -> Vec<String> {
     let decided = input.win_count.saturating_add(input.loss_count);
     if decided != input.trade_count {
         let trades = input.trade_count;
-        warnings.push(format!("Wins plus losses ({decided}) != trade count ({trades})."));
+        warnings.push(format!(
+            "Wins plus losses ({decided}) != trade count ({trades})."
+        ));
     }
     let floats = [
         ("starting_equity", input.starting_equity),

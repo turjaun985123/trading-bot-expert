@@ -720,8 +720,7 @@ pub fn decode_chunked_with_consumed(
         if pos >= input.len() {
             return Err(HttpParseError::TruncatedChunk);
         }
-        let (line_end, next) =
-            find_line_end(input, pos).ok_or(HttpParseError::TruncatedChunk)?;
+        let (line_end, next) = find_line_end(input, pos).ok_or(HttpParseError::TruncatedChunk)?;
         if line_end.saturating_sub(pos) > MAX_CHUNK_LINE_BYTES {
             return Err(HttpParseError::InvalidChunkSize);
         }
@@ -746,7 +745,9 @@ pub fn decode_chunked_with_consumed(
                 actual: total,
             });
         }
-        let data_end = pos.checked_add(size).ok_or(HttpParseError::TruncatedChunk)?;
+        let data_end = pos
+            .checked_add(size)
+            .ok_or(HttpParseError::TruncatedChunk)?;
         if data_end > input.len() {
             return Err(HttpParseError::TruncatedChunk);
         }
@@ -905,7 +906,12 @@ pub fn parse_response_with_limits(
     };
     let (version, status_code, reason) = parse_status_line(status_line)?;
     let headers = parse_header_lines(header_lines, limits.max_headers)?;
-    let body = extract_body(status_code, &headers, &input[header_end..], limits.max_body_bytes)?;
+    let body = extract_body(
+        status_code,
+        &headers,
+        &input[header_end..],
+        limits.max_body_bytes,
+    )?;
     Ok(HttpResponse {
         version,
         status_code,
@@ -1005,11 +1011,17 @@ mod tests {
 
     #[test]
     fn rejects_malformed_status_lines() {
-        assert_eq!(parse_response(b"HELLO\r\n\r\n"), Err(HttpParseError::InvalidStatusLine));
+        assert_eq!(
+            parse_response(b"HELLO\r\n\r\n"),
+            Err(HttpParseError::InvalidStatusLine)
+        );
         let err = parse_response(b"HTTP/1.1 99 Weird\r\n\r\n");
         assert_eq!(err, Err(HttpParseError::InvalidStatusCode));
         let err = parse_response(b"HTTP/2.0 200 OK\r\n\r\n");
-        assert_eq!(err, Err(HttpParseError::UnsupportedVersion { major: 2, minor: 0 }));
+        assert_eq!(
+            err,
+            Err(HttpParseError::UnsupportedVersion { major: 2, minor: 0 })
+        );
         let (version, code, reason) =
             parse_status_line("HTTP/1.1 429").expect("empty reason is allowed");
         assert_eq!(version, HttpVersion::HTTP_11);
@@ -1029,7 +1041,10 @@ mod tests {
         assert_eq!(err, Err(HttpParseError::InvalidHeaderName));
         let raw = b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nContent-Length: 6\r\n\r\nhello!";
         let err = parse_response(raw);
-        assert_eq!(err, Err(HttpParseError::ConflictingContentLength { first: 5, other: 6 }));
+        assert_eq!(
+            err,
+            Err(HttpParseError::ConflictingContentLength { first: 5, other: 6 })
+        );
         let err = parse_response(b"HTTP/1.1 200 OK\r\nContent-Length: -5\r\n\r\n");
         assert_eq!(err, Err(HttpParseError::InvalidContentLength));
         let raw = b"HTTP/1.1 200 OK\r\nContent-Length: 5, 5\r\n\r\nhello";
@@ -1040,13 +1055,25 @@ mod tests {
     #[test]
     fn rejects_short_bodies_and_bad_chunks() {
         let err = parse_response(b"HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nshort");
-        assert_eq!(err, Err(HttpParseError::BodyTooShort { expected: 10, actual: 5 }));
+        assert_eq!(
+            err,
+            Err(HttpParseError::BodyTooShort {
+                expected: 10,
+                actual: 5
+            })
+        );
         let err = decode_chunked(b"zz\r\nhello\r\n0\r\n\r\n");
         assert_eq!(err, Err(HttpParseError::InvalidChunkSize));
-        assert_eq!(decode_chunked(b"5\r\nhel"), Err(HttpParseError::TruncatedChunk));
+        assert_eq!(
+            decode_chunked(b"5\r\nhel"),
+            Err(HttpParseError::TruncatedChunk)
+        );
         let err = decode_chunked(b"3\r\nabcXX0\r\n\r\n");
         assert_eq!(err, Err(HttpParseError::InvalidChunkTerminator));
-        assert_eq!(decode_chunked(b"3\r\nabc\r\n"), Err(HttpParseError::TruncatedChunk));
+        assert_eq!(
+            decode_chunked(b"3\r\nabc\r\n"),
+            Err(HttpParseError::TruncatedChunk)
+        );
     }
 
     #[test]
@@ -1054,7 +1081,13 @@ mod tests {
         let limits = ParseLimits::new(1024, 2, 4);
         let raw = b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello";
         let err = parse_response_with_limits(raw, limits);
-        assert_eq!(err, Err(HttpParseError::BodyTooLarge { limit: 4, actual: 5 }));
+        assert_eq!(
+            err,
+            Err(HttpParseError::BodyTooLarge {
+                limit: 4,
+                actual: 5
+            })
+        );
         let raw = b"HTTP/1.1 200 OK\r\nA: 1\r\nB: 2\r\nC: 3\r\n\r\n";
         let err = parse_response_with_limits(raw, limits);
         assert_eq!(err, Err(HttpParseError::TooManyHeaders { limit: 2 }));
@@ -1067,6 +1100,9 @@ mod tests {
         assert!(is_valid_header_name("x-custom_1"));
         assert!(!is_valid_header_name("bad name"));
         assert_eq!(format!("{}", HttpVersion::HTTP_11), "HTTP/1.1");
-        assert_eq!(format!("{}", HttpParseError::InvalidChunkSize), "invalid chunk size");
+        assert_eq!(
+            format!("{}", HttpParseError::InvalidChunkSize),
+            "invalid chunk size"
+        );
     }
 }

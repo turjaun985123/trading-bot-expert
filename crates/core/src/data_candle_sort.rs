@@ -402,11 +402,13 @@ pub fn verify_uniform_step(candles: &[Candle], step_ms: i64) -> Result<(), Monot
     for (index, pair) in candles.windows(2).enumerate() {
         let previous = pair[0].open_time_ms;
         let actual = pair[1].open_time_ms;
-        let expected = previous.checked_add(step_ms).ok_or(MonotonicError::StepOverflow {
-            index: index + 1,
-            previous_open_time_ms: previous,
-            step_ms,
-        })?;
+        let expected = previous
+            .checked_add(step_ms)
+            .ok_or(MonotonicError::StepOverflow {
+                index: index + 1,
+                previous_open_time_ms: previous,
+                step_ms,
+            })?;
         if actual != expected {
             return Err(MonotonicError::StepMismatch {
                 index: index + 1,

@@ -340,7 +340,9 @@ pub fn validate_testnet_url(url: &str) -> Result<(), CurlPlanError> {
             return Err(CurlPlanError::InvalidCharacter { ch });
         }
     }
-    let rest = url.strip_prefix("https://").ok_or(CurlPlanError::NotHttps)?;
+    let rest = url
+        .strip_prefix("https://")
+        .ok_or(CurlPlanError::NotHttps)?;
     let (authority, tail) = match rest.find('/') {
         Some(idx) => (&rest[..idx], &rest[idx..]),
         None => (rest, ""),
@@ -443,14 +445,19 @@ pub fn build_btcusdt_15m_klines_curl_plan(
 /// Whether `symbol` is shaped like an uppercase spot symbol, e.g. `BTCUSDT`.
 pub fn is_valid_symbol(symbol: &str) -> bool {
     (5..=12).contains(&symbol.len())
-        && symbol.chars().all(|ch| ch.is_ascii_uppercase() || ch.is_ascii_digit())
+        && symbol
+            .chars()
+            .all(|ch| ch.is_ascii_uppercase() || ch.is_ascii_digit())
 }
 
 fn validate_authority(authority: &str) -> Result<(), CurlPlanError> {
     if authority == TESTNET_HOST {
         return Ok(());
     }
-    if let Some(port) = authority.strip_prefix(TESTNET_HOST).and_then(|r| r.strip_prefix(':')) {
+    if let Some(port) = authority
+        .strip_prefix(TESTNET_HOST)
+        .and_then(|r| r.strip_prefix(':'))
+    {
         if port == "443" {
             return Ok(());
         }
@@ -496,7 +503,9 @@ fn validate_user_agent(user_agent: &str) -> Result<(), CurlPlanError> {
     if user_agent.starts_with('-') {
         return Err(CurlPlanError::InvalidUserAgent);
     }
-    let safe = user_agent.chars().all(|ch| ch.is_ascii_graphic() || ch == ' ');
+    let safe = user_agent
+        .chars()
+        .all(|ch| ch.is_ascii_graphic() || ch == ' ');
     if safe {
         Ok(())
     } else {
@@ -568,7 +577,9 @@ mod tests {
         let argv = plan.argv();
         assert_eq!(argv.first().map(String::as_str), Some("curl"));
         assert_eq!(argv.last().map(String::as_str), Some(KLINES_URL));
-        assert!(!argv.iter().any(|arg| arg == "-c" || arg == "sh" || arg == "bash"));
+        assert!(!argv
+            .iter()
+            .any(|arg| arg == "-c" || arg == "sh" || arg == "bash"));
     }
 
     #[test]
@@ -588,7 +599,10 @@ mod tests {
     #[test]
     fn rejects_fragments_metacharacters_and_bad_endpoints() {
         let fragment = "https://testnet.binance.vision/api/v3/ping#x";
-        assert_eq!(validate_testnet_url(fragment), Err(CurlPlanError::HasFragment));
+        assert_eq!(
+            validate_testnet_url(fragment),
+            Err(CurlPlanError::HasFragment)
+        );
         let shell = "https://testnet.binance.vision/api/v3/ping;rm";
         assert!(matches!(
             validate_testnet_url(shell),
@@ -600,7 +614,10 @@ mod tests {
             Err(CurlPlanError::InvalidCharacter { ch: ' ' })
         ));
         let order = "https://testnet.binance.vision/api/v3/order";
-        assert_eq!(validate_testnet_url(order), Err(CurlPlanError::EndpointNotAllowed));
+        assert_eq!(
+            validate_testnet_url(order),
+            Err(CurlPlanError::EndpointNotAllowed)
+        );
         assert_eq!(validate_testnet_url(""), Err(CurlPlanError::EmptyUrl));
     }
 
@@ -608,7 +625,10 @@ mod tests {
     fn rejects_bad_query_and_missing_klines_keys() {
         let unknown =
             "https://testnet.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=15m&x=1";
-        assert_eq!(validate_testnet_url(unknown), Err(CurlPlanError::InvalidQuery));
+        assert_eq!(
+            validate_testnet_url(unknown),
+            Err(CurlPlanError::InvalidQuery)
+        );
         let dup =
             "https://testnet.binance.vision/api/v3/exchangeInfo?symbol=BTCUSDT&symbol=ETHUSDT";
         assert_eq!(validate_testnet_url(dup), Err(CurlPlanError::InvalidQuery));
@@ -618,7 +638,10 @@ mod tests {
             Err(CurlPlanError::MissingQueryKey { key: "interval" })
         );
         let ping_query = "https://testnet.binance.vision/api/v3/ping?limit=1";
-        assert_eq!(validate_testnet_url(ping_query), Err(CurlPlanError::InvalidQuery));
+        assert_eq!(
+            validate_testnet_url(ping_query),
+            Err(CurlPlanError::InvalidQuery)
+        );
     }
 
     #[test]
@@ -626,12 +649,18 @@ mod tests {
         let zero = CurlGetOptions::new().with_timeouts(0, 15);
         assert!(matches!(
             build_curl_get_plan(KLINES_URL, &zero),
-            Err(CurlPlanError::InvalidTimeout { field: "connect", .. })
+            Err(CurlPlanError::InvalidTimeout {
+                field: "connect",
+                ..
+            })
         ));
         let huge = CurlGetOptions::new().with_timeouts(5, 10_000);
         assert!(matches!(
             build_curl_get_plan(KLINES_URL, &huge),
-            Err(CurlPlanError::InvalidTimeout { field: "max-time", .. })
+            Err(CurlPlanError::InvalidTimeout {
+                field: "max-time",
+                ..
+            })
         ));
         let inverted = CurlGetOptions::new().with_timeouts(20, 10);
         assert!(matches!(
@@ -647,8 +676,8 @@ mod tests {
 
     #[test]
     fn klines_builder_builds_gate_request_and_validates_inputs() {
-        let plan = build_btcusdt_15m_klines_curl_plan(100, &CurlGetOptions::new())
-            .expect("gate request");
+        let plan =
+            build_btcusdt_15m_klines_curl_plan(100, &CurlGetOptions::new()).expect("gate request");
         assert_eq!(plan.url(), Some(KLINES_URL));
         let bad_symbol = build_klines_curl_plan("btc", "15m", 100, &CurlGetOptions::new());
         assert_eq!(bad_symbol, Err(CurlPlanError::InvalidSymbol));

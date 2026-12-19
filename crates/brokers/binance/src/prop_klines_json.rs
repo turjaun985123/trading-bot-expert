@@ -194,10 +194,9 @@ impl fmt::Display for KlineShapeError {
             Self::RowNotArray { row, pos } => {
                 write!(f, "kline row {row} is not an array at byte {pos}")
             }
-            Self::NestedValue { row, field, pos } => write!(
-                f,
-                "kline row {row} field {field} is nested at byte {pos}"
-            ),
+            Self::NestedValue { row, field, pos } => {
+                write!(f, "kline row {row} field {field} is nested at byte {pos}")
+            }
             Self::InvalidValue { pos } => {
                 write!(f, "invalid JSON value at byte {pos}")
             }
@@ -316,9 +315,9 @@ impl ShapeReport {
 
     /// Total number of fields across all rows, saturating on overflow.
     pub fn total_fields(&self) -> usize {
-        self.rows
-            .iter()
-            .fold(0_usize, |total, row| total.saturating_add(row.field_count()))
+        self.rows.iter().fold(0_usize, |total, row| {
+            total.saturating_add(row.field_count())
+        })
     }
 
     /// Smallest row field count, or `None` for an empty payload.
@@ -336,7 +335,10 @@ impl ShapeReport {
     pub fn has_uniform_field_count(&self) -> bool {
         match self.rows.first() {
             None => true,
-            Some(first) => self.rows.iter().all(|row| row.field_count() == first.field_count()),
+            Some(first) => self
+                .rows
+                .iter()
+                .all(|row| row.field_count() == first.field_count()),
         }
     }
 
@@ -893,7 +895,10 @@ mod tests {
             assert!(report.has_uniform_field_count());
             assert!(report.all_rows_match_expected_pattern());
             assert_eq!(report.first_bad_row(), None);
-            assert_eq!(report.total_fields(), count.saturating_mul(EXPECTED_FIELD_COUNT));
+            assert_eq!(
+                report.total_fields(),
+                count.saturating_mul(EXPECTED_FIELD_COUNT)
+            );
             assert_eq!(report.field_counts(), vec![EXPECTED_FIELD_COUNT; count]);
             if count == 0 {
                 assert_eq!(report.min_field_count(), None);
@@ -1026,7 +1031,11 @@ mod tests {
         assert_eq!(scanned.first_bad_row(), Some(2));
         assert!(matches!(
             validate_klines_shape(&payload),
-            Err(KlineShapeError::WrongFieldKind { row: 2, field: 0, .. })
+            Err(KlineShapeError::WrongFieldKind {
+                row: 2,
+                field: 0,
+                ..
+            })
         ));
     }
 

@@ -467,7 +467,10 @@ mod tests {
             let raw = exponential_delay_ms(cfg, attempt);
             let span = raw * 500 / 1_000;
             let delay = policy.peek_delay_ms();
-            assert!(delay >= raw - span / 2, "attempt {attempt}: {delay} < raw {raw}");
+            assert!(
+                delay >= raw - span / 2,
+                "attempt {attempt}: {delay} < raw {raw}"
+            );
             assert!(delay <= (raw + span / 2 + 1).min(cfg.max_ms));
             assert!(policy.next_delay_ms().is_some());
         }
@@ -505,7 +508,10 @@ mod tests {
         }
         // A longer server instruction still wins over the ban floor.
         let mut policy = Backoff::new(no_jitter_config(), 1);
-        assert_eq!(policy.next_for_status(418, Some(600_000)).delay_ms(), Some(600_000));
+        assert_eq!(
+            policy.next_for_status(418, Some(600_000)).delay_ms(),
+            Some(600_000)
+        );
     }
 
     #[test]
@@ -566,7 +572,10 @@ mod tests {
         assert_eq!(parse_retry_after_ms("-5"), None);
         assert_eq!(parse_retry_after_ms("1.5"), None);
         assert_eq!(parse_retry_after_ms("Wed, 21 Oct 2015 07:28:00 GMT"), None);
-        assert_eq!(parse_retry_after_ms("99999999999999999999999999"), Some(u64::MAX));
+        assert_eq!(
+            parse_retry_after_ms("99999999999999999999999999"),
+            Some(u64::MAX)
+        );
     }
 
     #[test]

@@ -319,7 +319,13 @@ pub fn generate_candles(seed: u64, count: usize, start_ms: i64, interval_ms: i64
         let low = (open.min(close) - rng.next_unit() * 0.5).max(0.01);
         let step = i64::try_from(index).unwrap_or(i64::MAX);
         let open_time_ms = start_ms.saturating_add(step.saturating_mul(interval));
-        candles.push(Candle { open_time_ms, open, high, low, close });
+        candles.push(Candle {
+            open_time_ms,
+            open,
+            high,
+            low,
+            close,
+        });
         previous_close = close;
     }
     candles
@@ -446,7 +452,10 @@ pub fn check_fill_timing(
     fills: &[Fill],
 ) -> InvariantReport {
     let mut report = InvariantReport::new();
-    report.check(fills.len() <= signals.len(), "never more fills than signals");
+    report.check(
+        fills.len() <= signals.len(),
+        "never more fills than signals",
+    );
     let fillable = signals
         .iter()
         .filter(|signal| signal.bar_index.saturating_add(1) < candles.len())
@@ -458,12 +467,18 @@ pub fn check_fill_timing(
 
     let mut previous_fill_bar: Option<usize> = None;
     for fill in fills {
-        report.check(fill.fill_bar > fill.signal_bar, "fill bar is strictly after signal bar");
+        report.check(
+            fill.fill_bar > fill.signal_bar,
+            "fill bar is strictly after signal bar",
+        );
         report.check(
             fill.fill_bar == fill.signal_bar.saturating_add(1),
             "fill executes on the next bar, not later",
         );
-        report.check(fill.fill_bar < candles.len(), "fill bar is inside the series");
+        report.check(
+            fill.fill_bar < candles.len(),
+            "fill bar is inside the series",
+        );
         let matched = signals
             .iter()
             .any(|s| s.bar_index == fill.signal_bar && s.side == fill.side);
@@ -474,7 +489,10 @@ pub fn check_fill_timing(
         previous_fill_bar = Some(fill.fill_bar);
 
         if let Some(bar) = candles.get(fill.fill_bar) {
-            report.check(approx_eq(fill.price, bar.open), "fill price equals fill bar open");
+            report.check(
+                approx_eq(fill.price, bar.open),
+                "fill price equals fill bar open",
+            );
             report.check(
                 fill.price >= bar.low - EPSILON && fill.price <= bar.high + EPSILON,
                 "fill price lies inside fill bar range",
@@ -501,7 +519,10 @@ pub fn check_no_lookahead(candles: &[Candle], signals: &[Signal]) -> InvariantRe
     let mut report = InvariantReport::new();
     let full = simulate_fills(candles, signals);
     for fill in &full {
-        report.check(fill.fill_bar > fill.signal_bar, "no fill on or before its signal bar");
+        report.check(
+            fill.fill_bar > fill.signal_bar,
+            "no fill on or before its signal bar",
+        );
     }
     for prefix_len in 0..=candles.len() {
         let prefix = &candles[..prefix_len];
@@ -558,7 +579,10 @@ pub fn run_property_suite(seed: u64, cases: usize) -> SuiteReport {
 
         // Determinism: regenerating from the same seed reproduces the case.
         let regenerated = generate_candles(case_seed, bar_count, start_ms, interval);
-        report.check(regenerated.len() == candles.len(), "regeneration keeps the same length");
+        report.check(
+            regenerated.len() == candles.len(),
+            "regeneration keeps the same length",
+        );
         for (first, second) in candles.iter().zip(regenerated.iter()) {
             let same = first.open_time_ms == second.open_time_ms
                 && approx_eq(first.open, second.open)
@@ -650,9 +674,18 @@ mod tests {
     fn fills_execute_at_next_bar_open_never_same_bar() {
         let candles = generate_candles(7, 20, 0, FIFTEEN_MINUTES_MS);
         let signals = vec![
-            Signal { bar_index: 0, side: Side::Buy },
-            Signal { bar_index: 9, side: Side::Sell },
-            Signal { bar_index: 19, side: Side::Buy },
+            Signal {
+                bar_index: 0,
+                side: Side::Buy,
+            },
+            Signal {
+                bar_index: 9,
+                side: Side::Sell,
+            },
+            Signal {
+                bar_index: 19,
+                side: Side::Buy,
+            },
         ];
         let fills = simulate_fills(&candles, &signals);
         // The final-bar signal has no next bar and must not fill.
@@ -667,7 +700,10 @@ mod tests {
     #[test]
     fn fill_timing_checker_catches_same_bar_and_late_fills() {
         let candles = generate_candles(11, 10, 0, FIFTEEN_MINUTES_MS);
-        let signals = vec![Signal { bar_index: 3, side: Side::Buy }];
+        let signals = vec![Signal {
+            bar_index: 3,
+            side: Side::Buy,
+        }];
         let same_bar = vec![Fill {
             signal_bar: 3,
             fill_bar: 3,
@@ -732,8 +768,14 @@ mod tests {
 
         // Out-of-range and overflowing signal indices simply never fill.
         let signals = vec![
-            Signal { bar_index: usize::MAX, side: Side::Buy },
-            Signal { bar_index: 999, side: Side::Sell },
+            Signal {
+                bar_index: usize::MAX,
+                side: Side::Buy,
+            },
+            Signal {
+                bar_index: 999,
+                side: Side::Sell,
+            },
         ];
         assert!(simulate_fills(&candles, &signals).is_empty());
         assert!(simulate_fills(&[], &signals).is_empty());

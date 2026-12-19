@@ -76,10 +76,16 @@ impl fmt::Display for RetentionError {
                 write!(f, "max_age_ms must be positive, got {max_age_ms}")
             }
             Self::ZeroMaxBarsWithoutFloor => {
-                write!(f, "max_bars of 0 with no min_keep_bars floor prunes all bars")
+                write!(
+                    f,
+                    "max_bars of 0 with no min_keep_bars floor prunes all bars"
+                )
             }
             Self::LengthMismatch { items, open_times } => {
-                write!(f, "length mismatch: {items} items but {open_times} open times")
+                write!(
+                    f,
+                    "length mismatch: {items} items but {open_times} open times"
+                )
             }
         }
     }
@@ -123,19 +129,31 @@ impl RetentionPolicy15m {
     /// The standard policy: last 10,000 bars, at most 180 days old, with a
     /// 250-bar floor. The count cap binds first (about 104 days).
     pub fn standard() -> Self {
-        Self::new(Some(DEFAULT_MAX_BARS), Some(DEFAULT_MAX_AGE_MS), DEFAULT_MIN_KEEP_BARS)
+        Self::new(
+            Some(DEFAULT_MAX_BARS),
+            Some(DEFAULT_MAX_AGE_MS),
+            DEFAULT_MIN_KEEP_BARS,
+        )
     }
 
     /// Short-term policy: one week of bars, one week maximum age, one day
     /// of bars always kept.
     pub fn short_term() -> Self {
-        Self::new(Some(BARS_PER_WEEK), Some(7 * 24 * 60 * 60 * 1_000), BARS_PER_DAY)
+        Self::new(
+            Some(BARS_PER_WEEK),
+            Some(7 * 24 * 60 * 60 * 1_000),
+            BARS_PER_DAY,
+        )
     }
 
     /// Long-term policy: one year of bars, one year maximum age, one week
     /// of bars always kept.
     pub fn long_term() -> Self {
-        Self::new(Some(BARS_PER_YEAR), Some(365 * 24 * 60 * 60 * 1_000), BARS_PER_WEEK)
+        Self::new(
+            Some(BARS_PER_YEAR),
+            Some(365 * 24 * 60 * 60 * 1_000),
+            BARS_PER_WEEK,
+        )
     }
 
     /// Keep everything: no count cap, no age cap, no floor needed.
@@ -202,7 +220,8 @@ impl RetentionPolicy15m {
     /// Oldest open time (inclusive) the age rule keeps at `now_ms`, or
     /// `None` when there is no age cap. Saturates instead of overflowing.
     pub fn cutoff_ms(&self, now_ms: i64) -> Option<i64> {
-        self.max_age_ms.map(|max_age_ms| now_ms.saturating_sub(max_age_ms))
+        self.max_age_ms
+            .map(|max_age_ms| now_ms.saturating_sub(max_age_ms))
     }
 
     /// True when a bar opening at `open_time_ms` passes the age rule at
@@ -279,12 +298,18 @@ impl PrunePlan {
 
     /// Open time of the oldest kept bar, given the planned open times.
     pub fn oldest_kept_open_time(&self, open_times: &[i64]) -> Option<i64> {
-        self.keep_indices.iter().filter_map(|&index| open_times.get(index).copied()).min()
+        self.keep_indices
+            .iter()
+            .filter_map(|&index| open_times.get(index).copied())
+            .min()
     }
 
     /// Open time of the newest kept bar, given the planned open times.
     pub fn newest_kept_open_time(&self, open_times: &[i64]) -> Option<i64> {
-        self.keep_indices.iter().filter_map(|&index| open_times.get(index).copied()).max()
+        self.keep_indices
+            .iter()
+            .filter_map(|&index| open_times.get(index).copied())
+            .max()
     }
 }
 
@@ -443,7 +468,9 @@ mod tests {
     use super::*;
 
     fn times(count: usize) -> Vec<i64> {
-        (0..count).map(|index| index as i64 * BAR_INTERVAL_MS).collect()
+        (0..count)
+            .map(|index| index as i64 * BAR_INTERVAL_MS)
+            .collect()
     }
 
     #[test]
@@ -472,14 +499,16 @@ mod tests {
         assert!(!plan.is_noop());
         assert!(plan.keeps(9));
         assert!(plan.prunes(0));
-        assert_eq!(plan.oldest_kept_open_time(&open_times), Some(6 * BAR_INTERVAL_MS));
-        assert_eq!(plan.newest_kept_open_time(&open_times), Some(9 * BAR_INTERVAL_MS));
         assert_eq!(
-            prefix_prune_count_sorted(
-                &open_times,
-                now_ms,
-                &RetentionPolicy15m::keep_last_n(4),
-            ),
+            plan.oldest_kept_open_time(&open_times),
+            Some(6 * BAR_INTERVAL_MS)
+        );
+        assert_eq!(
+            plan.newest_kept_open_time(&open_times),
+            Some(9 * BAR_INTERVAL_MS)
+        );
+        assert_eq!(
+            prefix_prune_count_sorted(&open_times, now_ms, &RetentionPolicy15m::keep_last_n(4),),
             6
         );
     }
@@ -550,11 +579,17 @@ mod tests {
 
         // Invalid policies fail safe: nothing is pruned.
         let bad_age = RetentionPolicy15m::max_age_only(0);
-        assert_eq!(bad_age.validate(), Err(RetentionError::NonPositiveMaxAge { max_age_ms: 0 }));
+        assert_eq!(
+            bad_age.validate(),
+            Err(RetentionError::NonPositiveMaxAge { max_age_ms: 0 })
+        );
         assert!(plan_prune(&open_times, 0, &bad_age).is_noop());
 
         let bad_count = RetentionPolicy15m::keep_last_n(0);
-        assert_eq!(bad_count.validate(), Err(RetentionError::ZeroMaxBarsWithoutFloor));
+        assert_eq!(
+            bad_count.validate(),
+            Err(RetentionError::ZeroMaxBarsWithoutFloor)
+        );
         assert!(plan_prune(&open_times, 0, &bad_count).is_noop());
     }
 
@@ -572,7 +607,13 @@ mod tests {
         let mut short = vec![1_i64, 2];
         let err =
             apply_retention(&mut short, &open_times, now_ms, &policy).expect_err("lengths differ");
-        assert_eq!(err, RetentionError::LengthMismatch { items: 2, open_times: 6 });
+        assert_eq!(
+            err,
+            RetentionError::LengthMismatch {
+                items: 2,
+                open_times: 6
+            }
+        );
         assert_eq!(short, vec![1, 2], "items must be untouched on error");
     }
 
@@ -587,7 +628,10 @@ mod tests {
             assert_eq!(policy.validate(), Ok(()));
             assert!(!policy.is_unlimited());
         }
-        assert_eq!(RetentionPolicy15m::default(), RetentionPolicy15m::standard());
+        assert_eq!(
+            RetentionPolicy15m::default(),
+            RetentionPolicy15m::standard()
+        );
         let standard_days = RetentionPolicy15m::standard()
             .estimated_days_covered()
             .expect("standard policy is capped");
@@ -616,9 +660,15 @@ mod tests {
     fn expiry_and_extreme_values_do_not_overflow() {
         let open_times = times(4);
         let policy = RetentionPolicy15m::max_age_only(10 * BAR_INTERVAL_MS);
-        assert_eq!(oldest_expiry_ms(&open_times, &policy), Some(10 * BAR_INTERVAL_MS));
+        assert_eq!(
+            oldest_expiry_ms(&open_times, &policy),
+            Some(10 * BAR_INTERVAL_MS)
+        );
         assert_eq!(oldest_expiry_ms(&[], &policy), None);
-        assert_eq!(oldest_expiry_ms(&open_times, &RetentionPolicy15m::unlimited()), None);
+        assert_eq!(
+            oldest_expiry_ms(&open_times, &RetentionPolicy15m::unlimited()),
+            None
+        );
         assert_eq!(window_ms_for_bars(usize::MAX), i64::MAX);
         assert_eq!(bars_for_days(usize::MAX), usize::MAX);
         assert_eq!(approx_storage_bytes(usize::MAX, 2), usize::MAX);

@@ -171,13 +171,16 @@ impl ReplayCursor {
     /// without advancing: `peek_ahead(0)` is [`ReplayCursor::peek`].
     /// Returns `None` past the end; huge offsets cannot overflow.
     pub fn peek_ahead(&self, offset: usize) -> Option<&Candle> {
-        self.index.checked_add(offset).and_then(|position| self.candles.get(position))
+        self.index
+            .checked_add(offset)
+            .and_then(|position| self.candles.get(position))
     }
 
     /// Returns the most recently consumed candle, or `None` before the
     /// first candle has been consumed.
     pub fn previous(&self) -> Option<&Candle> {
-        self.last_index().and_then(|position| self.candles.get(position))
+        self.last_index()
+            .and_then(|position| self.candles.get(position))
     }
 
     /// Yields the next candle and advances by one, or returns `None` when
@@ -304,7 +307,10 @@ mod tests {
     }
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -342,7 +348,10 @@ mod tests {
         assert_eq!(cursor.index(), 0);
 
         assert_eq!(cursor.peek_ahead(0).map(|c| c.open_time_ms), Some(0));
-        assert_eq!(cursor.peek_ahead(2).map(|c| c.open_time_ms), Some(1_800_000));
+        assert_eq!(
+            cursor.peek_ahead(2).map(|c| c.open_time_ms),
+            Some(1_800_000)
+        );
         assert_eq!(cursor.peek_ahead(4), None);
         assert_eq!(cursor.peek_ahead(usize::MAX), None);
         assert_eq!(cursor.index(), 0);

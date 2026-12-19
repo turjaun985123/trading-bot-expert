@@ -360,9 +360,7 @@ impl FetchStatus {
     /// True when the last fetch failed in a way worth retrying.
     pub fn can_retry(&self) -> bool {
         self.phase == FetchPhase::Error
-            && self
-                .last_error_kind
-                .is_some_and(|kind| kind.is_retryable())
+            && self.last_error_kind.is_some_and(|kind| kind.is_retryable())
     }
 
     /// Number of recorded history events.
@@ -565,9 +563,7 @@ impl FetchStatus {
                 } else {
                     format!(
                         "Error {} {}: {kind} - {}",
-                        self.symbol,
-                        self.timeframe,
-                        self.last_error_message,
+                        self.symbol, self.timeframe, self.last_error_message,
                     )
                 }
             }
@@ -764,7 +760,10 @@ mod tests {
         assert_eq!(status.phase, FetchPhase::Error);
         assert_eq!(status.failures, 1);
         assert_eq!(status.last_error_message, "no answer from host");
-        assert_eq!(status.label(), "Error BTCUSDT 15m: Timed out - no answer from host");
+        assert_eq!(
+            status.label(),
+            "Error BTCUSDT 15m: Timed out - no answer from host"
+        );
         assert!(status.can_retry());
         assert!(status.begin_fetch(50, Some(300)));
         assert_eq!(status.last_error_kind, None);

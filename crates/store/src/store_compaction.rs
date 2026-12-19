@@ -307,7 +307,10 @@ pub fn validate_row(row: &CandleRow, options: &CompactionOptions) -> Result<(), 
     if symbol.is_empty() {
         return Err(InvalidReason::EmptySymbol);
     }
-    if symbol.chars().any(|c| c.is_whitespace() || c.is_control() || c == ',') {
+    if symbol
+        .chars()
+        .any(|c| c.is_whitespace() || c.is_control() || c == ',')
+    {
         return Err(InvalidReason::InvalidSymbol);
     }
     if row.interval_ms <= 0 {
@@ -390,9 +393,9 @@ pub fn compact(rows: &[CandleRow]) -> CompactionPlan {
 /// empty plan with a zeroed, consistent report.
 pub fn compact_with_options(rows: &[CandleRow], options: &CompactionOptions) -> CompactionPlan {
     let input_was_sorted = is_sorted_rows(rows);
-    let estimated_input_bytes = rows
-        .iter()
-        .fold(0_usize, |total, row| total.saturating_add(row.estimated_bytes()));
+    let estimated_input_bytes = rows.iter().fold(0_usize, |total, row| {
+        total.saturating_add(row.estimated_bytes())
+    });
 
     let mut dropped: Vec<DroppedRow> = Vec::new();
     let mut invalid_counts = InvalidCounts::default();
@@ -465,9 +468,9 @@ pub fn compact_with_options(rows: &[CandleRow], options: &CompactionOptions) -> 
         }
     }
 
-    let estimated_output_bytes = survivors
-        .iter()
-        .fold(0_usize, |total, row| total.saturating_add(row.estimated_bytes()));
+    let estimated_output_bytes = survivors.iter().fold(0_usize, |total, row| {
+        total.saturating_add(row.estimated_bytes())
+    });
     let report = CompactionReport {
         input_count: rows.len(),
         valid_count: valid.len(),
@@ -581,7 +584,12 @@ mod tests {
         bad_ohlc.low = 60.0;
         let mut bad_volume = row(INTERVAL_15M * 2, 100.0);
         bad_volume.volume = -1.0;
-        let rows = vec![bad_symbol, bad_ohlc, bad_volume, row(INTERVAL_15M * 3, 100.0)];
+        let rows = vec![
+            bad_symbol,
+            bad_ohlc,
+            bad_volume,
+            row(INTERVAL_15M * 3, 100.0),
+        ];
 
         let plan = compact(&rows);
         assert_eq!(plan.len(), 1);

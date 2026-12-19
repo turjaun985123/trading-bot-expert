@@ -221,8 +221,7 @@ impl FixtureShapeReport {
 
     /// Returns `true` when every observed row had exactly `expected` fields.
     pub fn all_rows_have_field_count(&self, expected: usize) -> bool {
-        !self.field_counts.is_empty()
-            && self.field_counts.iter().all(|count| *count == expected)
+        !self.field_counts.is_empty() && self.field_counts.iter().all(|count| *count == expected)
     }
 }
 

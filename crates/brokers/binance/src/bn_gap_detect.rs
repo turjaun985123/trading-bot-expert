@@ -101,8 +101,7 @@ impl GapRange {
         let take = self.missing_count.min(limit as u64);
         let mut out = Vec::with_capacity(take.min(1024) as usize);
         for offset in 0..take {
-            let ts =
-                i128::from(self.start_ms) + i128::from(offset) * i128::from(self.interval_ms);
+            let ts = i128::from(self.start_ms) + i128::from(offset) * i128::from(self.interval_ms);
             if ts > i128::from(self.end_ms) {
                 break;
             }
@@ -339,7 +338,10 @@ pub fn detect_gaps_checked(
     unique.sort_unstable();
     unique.dedup();
 
-    let unaligned_count = unique.iter().filter(|&&ts| !is_aligned(ts, interval_ms)).count();
+    let unaligned_count = unique
+        .iter()
+        .filter(|&&ts| !is_aligned(ts, interval_ms))
+        .count();
 
     let irregular_spacing_count = unique
         .windows(2)
@@ -562,7 +564,10 @@ mod tests {
         assert_eq!(missing_count_between(at(0), at(1), FIFTEEN_MIN_MS), 0);
         assert_eq!(missing_count_between(at(0), at(4), FIFTEEN_MIN_MS), 3);
         assert_eq!(missing_count_between(at(4), at(0), FIFTEEN_MIN_MS), 0);
-        assert_eq!(expected_count_between(at(0), at(4), FIFTEEN_MIN_MS), Some(5));
+        assert_eq!(
+            expected_count_between(at(0), at(4), FIFTEEN_MIN_MS),
+            Some(5)
+        );
         assert_eq!(expected_count_between(at(4), at(0), FIFTEEN_MIN_MS), None);
         assert_eq!(next_expected_ms(at(0), FIFTEEN_MIN_MS), Some(at(1)));
         assert_eq!(next_expected_ms(i64::MAX, FIFTEEN_MIN_MS), None);

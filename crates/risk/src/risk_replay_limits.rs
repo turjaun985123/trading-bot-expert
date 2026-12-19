@@ -866,9 +866,15 @@ mod tests {
         assert!(!limits.is_daily_loss_breached(10_000.0, 9_900.0));
         assert!(limits.is_daily_loss_breached(10_000.0, 9_800.0));
         assert!(limits.is_daily_loss_breached(10_000.0, 9_000.0));
-        assert!(approx(limits.daily_loss_remaining(10_000.0, 9_900.0), 100.0));
+        assert!(approx(
+            limits.daily_loss_remaining(10_000.0, 9_900.0),
+            100.0
+        ));
         assert!(approx(limits.daily_loss_remaining(10_000.0, 9_000.0), 0.0));
-        assert!(approx(limits.daily_loss_remaining(10_000.0, 11_000.0), 200.0));
+        assert!(approx(
+            limits.daily_loss_remaining(10_000.0, 11_000.0),
+            200.0
+        ));
         match limits.daily_loss_used_pct(10_000.0, 11_000.0) {
             Some(pct) => assert!(approx(pct, -10.0)),
             None => panic!("expected a daily-loss percentage"),

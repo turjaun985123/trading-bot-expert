@@ -380,8 +380,8 @@ impl FixtureLabel {
         if self.symbol.is_empty() || !self.symbol.chars().all(|c| c.is_ascii_alphanumeric()) {
             return Err(FixtureLabelError::InvalidSymbol);
         }
-        let timeframe_ok = !self.timeframe.is_empty()
-            && self.timeframe.chars().all(|c| c.is_ascii_alphanumeric());
+        let timeframe_ok =
+            !self.timeframe.is_empty() && self.timeframe.chars().all(|c| c.is_ascii_alphanumeric());
         if !timeframe_ok {
             return Err(FixtureLabelError::InvalidTimeframe);
         }
@@ -530,7 +530,10 @@ pub fn classify_fixture_text(text: &str) -> FixtureSource {
         "generated fixture",
         "[synthetic]",
     ];
-    if synthetic_markers.iter().any(|marker| lower.contains(marker)) {
+    if synthetic_markers
+        .iter()
+        .any(|marker| lower.contains(marker))
+    {
         return FixtureSource::Synthetic;
     }
     let recorded_markers = [
@@ -558,7 +561,10 @@ pub fn ensure_honesty_text(text: &str, source: FixtureSource) -> String {
     if trimmed.is_empty() {
         return honesty.to_string();
     }
-    if trimmed.to_ascii_lowercase().contains(source.honesty_marker()) {
+    if trimmed
+        .to_ascii_lowercase()
+        .contains(source.honesty_marker())
+    {
         return trimmed.to_string();
     }
     format!("{trimmed}\n{honesty}")
@@ -657,19 +663,37 @@ mod tests {
 
     #[test]
     fn parse_label_accepts_aliases_and_rejects_garbage() {
-        assert_eq!(FixtureSource::parse_label("  Synthetic "), Some(FixtureSource::Synthetic));
-        assert_eq!(FixtureSource::parse_label("CAPTURED"), Some(FixtureSource::Recorded));
-        assert_eq!(FixtureSource::parse_label("unlabelled"), Some(FixtureSource::Unknown));
+        assert_eq!(
+            FixtureSource::parse_label("  Synthetic "),
+            Some(FixtureSource::Synthetic)
+        );
+        assert_eq!(
+            FixtureSource::parse_label("CAPTURED"),
+            Some(FixtureSource::Recorded)
+        );
+        assert_eq!(
+            FixtureSource::parse_label("unlabelled"),
+            Some(FixtureSource::Unknown)
+        );
         assert_eq!(FixtureSource::parse_label(""), None);
         assert_eq!(FixtureSource::parse_label("live"), None);
-        assert_eq!("recorded".parse::<FixtureSource>(), Ok(FixtureSource::Recorded));
-        assert_eq!("".parse::<FixtureSource>(), Err(FixtureLabelError::EmptyLabel));
+        assert_eq!(
+            "recorded".parse::<FixtureSource>(),
+            Ok(FixtureSource::Recorded)
+        );
+        assert_eq!(
+            "".parse::<FixtureSource>(),
+            Err(FixtureLabelError::EmptyLabel)
+        );
     }
 
     #[test]
     fn recorded_label_requires_capture_time() {
         let missing = FixtureLabel::new(FixtureSource::Recorded, "BTCUSDT", "15m");
-        assert_eq!(missing.validate(), Err(FixtureLabelError::MissingCaptureTime));
+        assert_eq!(
+            missing.validate(),
+            Err(FixtureLabelError::MissingCaptureTime)
+        );
         let zero = FixtureLabel::recorded("BTCUSDT", "15m", 0);
         assert_eq!(zero.validate(), Err(FixtureLabelError::MissingCaptureTime));
         let proven = FixtureLabel::recorded("btcusdt", "15M", 1_700_000_000_000);
@@ -690,7 +714,10 @@ mod tests {
         );
         assert_eq!(FixtureLabel::parse_header_line(""), None);
         assert_eq!(FixtureLabel::parse_header_line(";;;:::"), None);
-        assert_eq!(FixtureLabel::parse_header_line("# fixture-source: bogus"), None);
+        assert_eq!(
+            FixtureLabel::parse_header_line("# fixture-source: bogus"),
+            None
+        );
     }
 
     #[test]
@@ -701,12 +728,18 @@ mod tests {
         let honest = FixtureSource::Synthetic.honesty_text();
         assert!(!contains_misleading_claim(honest, FixtureSource::Synthetic));
         let recorded_honest = FixtureSource::Recorded.honesty_text();
-        assert!(!contains_misleading_claim(recorded_honest, FixtureSource::Recorded));
+        assert!(!contains_misleading_claim(
+            recorded_honest,
+            FixtureSource::Recorded
+        ));
         let unknown_honest = FixtureSource::Unknown.honesty_text();
-        assert!(!contains_misleading_claim(unknown_honest, FixtureSource::Unknown));
+        assert!(!contains_misleading_claim(
+            unknown_honest,
+            FixtureSource::Unknown
+        ));
         assert!(audit_fixture_text(unknown_honest, FixtureSource::Unknown).is_honest());
-        let note = FixtureLabel::synthetic_btcusdt_15m()
-            .with_note("captured from testnet yesterday");
+        let note =
+            FixtureLabel::synthetic_btcusdt_15m().with_note("captured from testnet yesterday");
         assert_eq!(note.validate(), Err(FixtureLabelError::MisleadingNote));
     }
 
@@ -726,7 +759,10 @@ mod tests {
 
         let empty = audit_fixture_text("   ", FixtureSource::Unknown);
         assert!(empty.issues.contains(&HonestyIssue::EmptyText));
-        assert_eq!(ensure_honesty_text("", FixtureSource::Unknown), UNKNOWN_HONESTY_TEXT);
+        assert_eq!(
+            ensure_honesty_text("", FixtureSource::Unknown),
+            UNKNOWN_HONESTY_TEXT
+        );
     }
 
     #[test]
@@ -743,9 +779,15 @@ mod tests {
             classify_fixture_text("Synthetic fixture, not recorded market data"),
             FixtureSource::Synthetic
         );
-        assert_eq!(classify_fixture_text(RECORDED_HONESTY_TEXT), FixtureSource::Recorded);
+        assert_eq!(
+            classify_fixture_text(RECORDED_HONESTY_TEXT),
+            FixtureSource::Recorded
+        );
         assert_eq!(classify_fixture_text(""), FixtureSource::Unknown);
-        assert_eq!(classify_fixture_text("some candles with no label"), FixtureSource::Unknown);
+        assert_eq!(
+            classify_fixture_text("some candles with no label"),
+            FixtureSource::Unknown
+        );
         assert_eq!(
             classify_fixture_text(&FixtureLabel::synthetic_btcusdt_15m().header_line()),
             FixtureSource::Synthetic

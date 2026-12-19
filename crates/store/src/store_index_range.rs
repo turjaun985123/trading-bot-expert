@@ -788,14 +788,30 @@ mod tests {
         let index = sample();
         assert_eq!(index.len(), 5);
         assert!(!index.is_empty());
-        assert_eq!(index.times_in_range(TimeRange::inclusive(200, 300)), &[200, 200, 300]);
-        assert_eq!(index.times_in_range(TimeRange::half_open(200, 300)), &[200, 200]);
-        assert_eq!(index.times_in_range(TimeRange::exclusive(100, 500)), &[200, 200, 300]);
+        assert_eq!(
+            index.times_in_range(TimeRange::inclusive(200, 300)),
+            &[200, 200, 300]
+        );
+        assert_eq!(
+            index.times_in_range(TimeRange::half_open(200, 300)),
+            &[200, 200]
+        );
+        assert_eq!(
+            index.times_in_range(TimeRange::exclusive(100, 500)),
+            &[200, 200, 300]
+        );
         assert_eq!(inclusive_bounds(index.open_times(), 0, 1_000).len(), 5);
         assert_eq!(half_open_bounds(index.open_times(), 500, 500).len(), 0);
-        assert_eq!(count_in_range(index.open_times(), TimeRange::inclusive(200, 200)), 2);
-        assert!(index.times_in_range(TimeRange::inclusive(300, 100)).is_empty());
-        assert!(index.times_in_range(TimeRange::half_open(200, 200)).is_empty());
+        assert_eq!(
+            count_in_range(index.open_times(), TimeRange::inclusive(200, 200)),
+            2
+        );
+        assert!(index
+            .times_in_range(TimeRange::inclusive(300, 100))
+            .is_empty());
+        assert!(index
+            .times_in_range(TimeRange::half_open(200, 200))
+            .is_empty());
         assert_eq!(
             bounds_for(index.open_times(), TimeRange::inclusive(300, 100)),
             RangeBounds::empty_at(3)
@@ -822,15 +838,24 @@ mod tests {
     fn parallel_slice_truncates_mismatched_lengths() {
         let times = [100, 200, 300, 400];
         let rows = ["a", "b", "c"];
-        assert_eq!(slice_by_open_time(&times, &rows, TimeRange::inclusive(200, 400)), &["b", "c"]);
+        assert_eq!(
+            slice_by_open_time(&times, &rows, TimeRange::inclusive(200, 400)),
+            &["b", "c"]
+        );
         let longer_rows = ["a", "b", "c", "d", "e"];
         assert_eq!(
             slice_by_open_time(&times, &longer_rows, TimeRange::inclusive(0, 999)),
             &["a", "b", "c", "d"]
         );
         let empty: &[&str] = &[];
-        assert_eq!(slice_by_open_time(&[], &rows, TimeRange::inclusive(0, 999)), empty);
-        assert_eq!(slice_by_open_time(&times, &rows, TimeRange::inclusive(999, 0)), empty);
+        assert_eq!(
+            slice_by_open_time(&[], &rows, TimeRange::inclusive(0, 999)),
+            empty
+        );
+        assert_eq!(
+            slice_by_open_time(&times, &rows, TimeRange::inclusive(999, 0)),
+            empty
+        );
     }
 
     #[test]
@@ -913,7 +938,10 @@ mod tests {
         assert!(!bounds.contains_index(9));
         assert_eq!(bounds.as_range(), 2..9);
         assert_eq!(bounds.clamp_to(5), RangeBounds::new(2, 5));
-        assert_eq!(bounds.intersect(RangeBounds::new(5, 20)), RangeBounds::new(5, 9));
+        assert_eq!(
+            bounds.intersect(RangeBounds::new(5, 20)),
+            RangeBounds::new(5, 9)
+        );
         assert!(bounds.intersect(RangeBounds::new(9, 12)).is_empty());
         assert_eq!(bounds.page(2, 3), RangeBounds::new(4, 7));
         assert_eq!(bounds.page(99, 3), RangeBounds::empty_at(9));
@@ -942,7 +970,9 @@ mod tests {
         assert_eq!(index.floor_index(0), None);
         assert_eq!(index.ceil_index(0), None);
         assert_eq!(index.nearest_index(0), None);
-        assert!(index.times_in_range(TimeRange::inclusive(i64::MIN, i64::MAX)).is_empty());
+        assert!(index
+            .times_in_range(TimeRange::inclusive(i64::MIN, i64::MAX))
+            .is_empty());
         assert_eq!(index.count_in_range(TimeRange::inclusive(0, 10)), 0);
         assert!(!index.remove_first(0));
         assert_eq!(index.remove_all(0), 0);

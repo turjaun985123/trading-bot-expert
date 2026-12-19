@@ -62,9 +62,7 @@ impl AuditOutcome {
     pub fn parse(text: &str) -> Option<Self> {
         match text.trim().to_ascii_uppercase().as_str() {
             "ALLOW" | "ALLOWED" | "APPROVE" | "APPROVED" => Some(Self::Allow),
-            "BLOCK" | "BLOCKED" | "DENY" | "DENIED" | "REJECT" | "REJECTED" => {
-                Some(Self::Block)
-            }
+            "BLOCK" | "BLOCKED" | "DENY" | "DENIED" | "REJECT" | "REJECTED" => Some(Self::Block),
             _ => None,
         }
     }
@@ -901,7 +899,10 @@ mod tests {
             AuditReasonCode::parse("KILL-SWITCH-ENGAGED"),
             Some(AuditReasonCode::KillSwitchEngaged)
         );
-        assert_eq!(AuditReasonCode::parse("approved"), Some(AuditReasonCode::Approved));
+        assert_eq!(
+            AuditReasonCode::parse("approved"),
+            Some(AuditReasonCode::Approved)
+        );
         assert_eq!(AuditReasonCode::parse("nope"), None);
 
         for code in AuditReasonCode::all() {
@@ -951,7 +952,10 @@ mod tests {
         assert_eq!(log.count_reason(AuditReasonCode::DailyLossLimit), 2);
         assert_eq!(log.count_reason(AuditReasonCode::Approved), 2);
         assert_eq!(log.counts_by_reason().len(), ALL_REASON_CODES.len());
-        assert_eq!(log.most_common_block_reason(), Some((AuditReasonCode::DailyLossLimit, 2)));
+        assert_eq!(
+            log.most_common_block_reason(),
+            Some((AuditReasonCode::DailyLossLimit, 2))
+        );
         assert_eq!(log.blocks().len(), 2);
         assert_eq!(log.allows().len(), 2);
         assert_eq!(log.last_block().map(|entry| entry.seq), Some(3));
@@ -1009,7 +1013,10 @@ mod tests {
             None,
             None,
         ));
-        assert_eq!(log.most_common_block_reason(), Some((AuditReasonCode::KillSwitchEngaged, 1)));
+        assert_eq!(
+            log.most_common_block_reason(),
+            Some((AuditReasonCode::KillSwitchEngaged, 1))
+        );
         // with_metrics replaces metrics without touching the verdict.
         let updated = sample_allow().with_metrics(Some(0.25), None);
         assert!(updated.is_allowed());

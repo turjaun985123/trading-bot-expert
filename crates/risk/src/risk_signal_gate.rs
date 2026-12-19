@@ -450,12 +450,18 @@ impl SignalGate {
 
     /// Additional position notional that could still be added under the cap.
     pub fn remaining_notional_capacity(&self, state: &GateState) -> f64 {
-        remaining_capacity(self.config.max_position_notional, state.current_position_notional)
+        remaining_capacity(
+            self.config.max_position_notional,
+            state.current_position_notional,
+        )
     }
 
     /// Additional position quantity that could still be added under the cap.
     pub fn remaining_quantity_capacity(&self, state: &GateState) -> f64 {
-        remaining_capacity(self.config.max_position_quantity, state.current_position_quantity)
+        remaining_capacity(
+            self.config.max_position_quantity,
+            state.current_position_quantity,
+        )
     }
 
     /// Largest entry quantity at `price` that satisfies both position caps.
@@ -603,7 +609,10 @@ mod tests {
     }
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -632,11 +641,18 @@ mod tests {
 
     #[test]
     fn daily_loss_limit_blocks_at_the_boundary() {
-        let at_limit =
-            gate().evaluate(&Signal::enter_long(50_000.0, 0.01), &GateState::flat(-100.0));
-        assert!(matches!(at_limit.reason(), Some(BlockReason::DailyLossLimitReached { .. })));
-        let just_above =
-            gate().evaluate(&Signal::enter_long(50_000.0, 0.01), &GateState::flat(-99.99));
+        let at_limit = gate().evaluate(
+            &Signal::enter_long(50_000.0, 0.01),
+            &GateState::flat(-100.0),
+        );
+        assert!(matches!(
+            at_limit.reason(),
+            Some(BlockReason::DailyLossLimitReached { .. })
+        ));
+        let just_above = gate().evaluate(
+            &Signal::enter_long(50_000.0, 0.01),
+            &GateState::flat(-99.99),
+        );
         assert!(just_above.is_allowed());
         let in_profit =
             gate().evaluate(&Signal::enter_long(50_000.0, 0.01), &GateState::flat(250.0));
@@ -691,7 +707,10 @@ mod tests {
         assert_eq!(flat_exit.reason(), Some(BlockReason::NoPositionToExit));
         let state = GateState::with_position(0.0, 500.0, 0.01);
         let oversized = gate().evaluate(&Signal::exit_long(50_000.0, 0.02), &state);
-        assert!(matches!(oversized.reason(), Some(BlockReason::ExitExceedsPosition { .. })));
+        assert!(matches!(
+            oversized.reason(),
+            Some(BlockReason::ExitExceedsPosition { .. })
+        ));
         let partial = gate().evaluate(&Signal::exit_long(50_000.0, 0.004), &state);
         match partial {
             GateDecision::Allow {
@@ -731,13 +750,22 @@ mod tests {
         let bad_gate = SignalGate::new(GateConfig::new(0.0, 1_000.0, 0.5));
         let decision =
             bad_gate.evaluate(&Signal::enter_long(50_000.0, 0.01), &GateState::flat(0.0));
-        assert!(matches!(decision.reason(), Some(BlockReason::InvalidConfiguration { .. })));
+        assert!(matches!(
+            decision.reason(),
+            Some(BlockReason::InvalidConfiguration { .. })
+        ));
         let nan_state = GateState::flat(f64::NAN);
         let decision = gate().evaluate(&Signal::enter_long(50_000.0, 0.01), &nan_state);
-        assert!(matches!(decision.reason(), Some(BlockReason::InvalidState { .. })));
+        assert!(matches!(
+            decision.reason(),
+            Some(BlockReason::InvalidState { .. })
+        ));
         let negative_position = GateState::with_position(0.0, -10.0, 0.01);
         let decision = gate().evaluate(&Signal::enter_long(50_000.0, 0.01), &negative_position);
-        assert!(matches!(decision.reason(), Some(BlockReason::InvalidState { .. })));
+        assert!(matches!(
+            decision.reason(),
+            Some(BlockReason::InvalidState { .. })
+        ));
     }
 
     #[test]

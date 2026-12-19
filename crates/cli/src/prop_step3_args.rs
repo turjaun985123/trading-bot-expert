@@ -312,10 +312,12 @@ pub fn parse_usize_flag(flag: &str, raw: &str) -> Result<usize, ArgError> {
             value: raw.to_string(),
         });
     }
-    trimmed.parse::<usize>().map_err(|_| ArgError::InvalidNumber {
-        flag: flag.to_string(),
-        value: raw.to_string(),
-    })
+    trimmed
+        .parse::<usize>()
+        .map_err(|_| ArgError::InvalidNumber {
+            flag: flag.to_string(),
+            value: raw.to_string(),
+        })
 }
 
 /// Splits one token into `(flag_name, inline_value)`.
@@ -324,7 +326,9 @@ pub fn parse_usize_flag(flag: &str, raw: &str) -> Result<usize, ArgError> {
 /// `("fast", None)`, and `-h` yields `("h", None)`. Tokens without a
 /// leading dash yield `None`, marking them as positional/unknown.
 pub fn split_flag(token: &str) -> Option<(String, Option<String>)> {
-    let body = token.strip_prefix("--").or_else(|| token.strip_prefix('-'))?;
+    let body = token
+        .strip_prefix("--")
+        .or_else(|| token.strip_prefix('-'))?;
     if body.is_empty() {
         return None;
     }
@@ -602,8 +606,16 @@ mod tests {
     #[test]
     fn repeated_flags_keep_last_value() {
         let parsed = parse_args(&tokens(&[
-            "--fast", "5", "--fast", "12", "--symbol", "ETHUSDT", "--symbol",
-            "BTCUSDT", "--limit=10", "--limit=42",
+            "--fast",
+            "5",
+            "--fast",
+            "12",
+            "--symbol",
+            "ETHUSDT",
+            "--symbol",
+            "BTCUSDT",
+            "--limit=10",
+            "--limit=42",
         ]))
         .expect("repeated flags parse");
         assert_eq!(parsed.fast_period, 12);
@@ -697,21 +709,40 @@ mod tests {
         // Equal periods are the sharpest edge of the invariant.
         assert_eq!(
             parse_args(&tokens(&["--fast", "21", "--slow", "21"])),
-            Err(ArgError::FastNotBelowSlow {
-                fast: 21,
-                slow: 21
-            })
+            Err(ArgError::FastNotBelowSlow { fast: 21, slow: 21 })
         );
     }
 
     #[test]
     fn property_malformed_input_never_panics() {
         let fragments = [
-            "", "-", "--", "=", "--=", "--fast", "--fast=", "--fast=abc",
-            "--fast=-1", "--fast=1.5", "--fast=+9", "--symbol", "--symbol=",
-            "--symbol=!", "--symbol=AB", "--timeframe=2m", "--limit=99999999999999999999",
-            "--unknown", "positional", "--help=x", "--testnet=1", "-x", "BTCUSDT",
-            "--slow", "--limit", "0", "15m",
+            "",
+            "-",
+            "--",
+            "=",
+            "--=",
+            "--fast",
+            "--fast=",
+            "--fast=abc",
+            "--fast=-1",
+            "--fast=1.5",
+            "--fast=+9",
+            "--symbol",
+            "--symbol=",
+            "--symbol=!",
+            "--symbol=AB",
+            "--timeframe=2m",
+            "--limit=99999999999999999999",
+            "--unknown",
+            "positional",
+            "--help=x",
+            "--testnet=1",
+            "-x",
+            "BTCUSDT",
+            "--slow",
+            "--limit",
+            "0",
+            "15m",
         ];
         let mut rng = Lcg::new(0x5eed_0006);
         for _ in 0..1000 {
@@ -788,7 +819,11 @@ mod tests {
 
     #[test]
     fn help_flag_is_sticky_and_round_trips() {
-        for input in [tokens(&["--help"]), tokens(&["-h"]), tokens(&["-h", "--help"])] {
+        for input in [
+            tokens(&["--help"]),
+            tokens(&["-h"]),
+            tokens(&["-h", "--help"]),
+        ] {
             let parsed = parse_args(&input).expect("help parses");
             assert!(parsed.help);
             let reparsed = parse_args(&parsed.render()).expect("help render reparses");

@@ -389,7 +389,9 @@ impl PriceScale {
         }
         let lo = self.min.min(price);
         let hi = self.max.max(price);
-        let config = ScaleConfig::default().with_padding(padding).with_kind(self.kind);
+        let config = ScaleConfig::default()
+            .with_padding(padding)
+            .with_kind(self.kind);
         Self::from_range(lo, hi, config)
     }
 
@@ -648,7 +650,9 @@ pub fn aligned_ticks(min: f64, max: f64, step: f64, is_major: bool) -> Vec<Tick>
     if !start_index.is_finite() || !end_index.is_finite() || end_index < start_index {
         return ticks;
     }
-    let count = ((end_index - start_index) as usize).saturating_add(1).min(500);
+    let count = ((end_index - start_index) as usize)
+        .saturating_add(1)
+        .min(500);
     for offset in 0..count {
         let value = (start_index + offset as f64) * step;
         if value.is_finite() {
@@ -790,7 +794,10 @@ mod tests {
 
     #[test]
     fn include_zero_and_expansion_behave() {
-        let config = ScaleConfig { include_zero: true, ..ScaleConfig::default().with_padding(0.0) };
+        let config = ScaleConfig {
+            include_zero: true,
+            ..ScaleConfig::default().with_padding(0.0)
+        };
         let scale = PriceScale::from_values(&[40.0, 60.0], config);
         assert!(scale.min <= 0.0);
         assert!(scale.contains(0.0));

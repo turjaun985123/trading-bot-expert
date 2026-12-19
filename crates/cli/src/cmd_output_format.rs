@@ -679,9 +679,15 @@ mod tests {
             KvPair::new("beta", "2"),
         ];
         let ascending = FormatOptions::new().with_sort_order(SortOrder::KeyAscending);
-        assert_eq!(format_pairs(&pairs, &ascending), "alpha=1\nbeta=2\ntag=first\ntag=second");
+        assert_eq!(
+            format_pairs(&pairs, &ascending),
+            "alpha=1\nbeta=2\ntag=first\ntag=second"
+        );
         let descending = FormatOptions::new().with_sort_order(SortOrder::KeyDescending);
-        assert_eq!(format_pairs(&pairs, &descending), "tag=first\ntag=second\nbeta=2\nalpha=1");
+        assert_eq!(
+            format_pairs(&pairs, &descending),
+            "tag=first\ntag=second\nbeta=2\nalpha=1"
+        );
     }
 
     #[test]
@@ -797,8 +803,14 @@ mod tests {
             format_section("strategy", &pairs, &FormatOptions::default()),
             "[strategy]\nfast=9\nslow=21"
         );
-        assert_eq!(format_section("  ", &[], &FormatOptions::default()), "[section]");
-        assert_eq!(format_section("a[b]\nc", &[], &FormatOptions::default()), "[a_b__c]");
+        assert_eq!(
+            format_section("  ", &[], &FormatOptions::default()),
+            "[section]"
+        );
+        assert_eq!(
+            format_section("a[b]\nc", &[], &FormatOptions::default()),
+            "[a_b__c]"
+        );
 
         let mut map = BTreeMap::new();
         map.insert("timeframe".to_string(), "15m".to_string());
@@ -814,6 +826,9 @@ mod tests {
         let mut builder = KvBuilder::new();
         builder.extend([KvPair::new("b", "2"), KvPair::new("a", "1")]);
         builder.extend([KvPair::new("b", "3")]);
-        assert_eq!(builder.into_pairs(), vec![KvPair::new("b", "3"), KvPair::new("a", "1")]);
+        assert_eq!(
+            builder.into_pairs(),
+            vec![KvPair::new("b", "3"), KvPair::new("a", "1")]
+        );
     }
 }

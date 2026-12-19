@@ -598,7 +598,9 @@ mod tests {
 
     #[test]
     fn min_and_max_clamps_bound_the_fee() {
-        let schedule = FeeSchedule::uniform(10.0).with_min_fee(0.50).with_max_fee(5.0);
+        let schedule = FeeSchedule::uniform(10.0)
+            .with_min_fee(0.50)
+            .with_max_fee(5.0);
         assert_approx(schedule.fee_for(FeeSide::Buy, 100.0), 0.50);
         assert_approx(schedule.fee_for(FeeSide::Buy, 1_000.0), 1.0);
         assert_approx(schedule.fee_for(FeeSide::Buy, 100_000.0), 5.0);
@@ -614,7 +616,10 @@ mod tests {
         assert_approx(schedule.fee_for(FeeSide::Buy, 1_000.0), 0.0);
         assert_approx(schedule.fee_for(FeeSide::Sell, f64::INFINITY), 0.0);
         assert_approx(schedule.fee_for_trade(FeeSide::Buy, -1.0, 100.0), 0.0);
-        assert_approx(FeeSchedule::spot_default().fee_for(FeeSide::Buy, -50.0), 0.0);
+        assert_approx(
+            FeeSchedule::spot_default().fee_for(FeeSide::Buy, -50.0),
+            0.0,
+        );
         let summary = summarize_fees(&schedule, &[]);
         assert!(summary.is_empty());
         assert_approx(summary.total_fees, 0.0);

@@ -266,7 +266,9 @@ pub fn check_headers(headers: &[(&str, &str)]) -> GuardReport {
 /// violation. Values are never inspected or retained.
 pub fn check_query_string(query: &str) -> GuardReport {
     let without_fragment = query.split_once('#').map_or(query, |(before, _)| before);
-    let body = without_fragment.strip_prefix('?').unwrap_or(without_fragment);
+    let body = without_fragment
+        .strip_prefix('?')
+        .unwrap_or(without_fragment);
     let mut violations = Vec::new();
     let mut index = 0usize;
     for segment in body.split(['&', ';']) {
@@ -394,7 +396,14 @@ mod tests {
 
     #[test]
     fn api_key_spellings_are_rejected() {
-        for name in ["apiKey", "api_key", "API-KEY", " api.key ", "X-MBX-APIKEY", "x-mbx-apikey"] {
+        for name in [
+            "apiKey",
+            "api_key",
+            "API-KEY",
+            " api.key ",
+            "X-MBX-APIKEY",
+            "x-mbx-apikey",
+        ] {
             assert_eq!(classify_field(name), Some(ForbiddenField::ApiKey), "{name}");
         }
     }
@@ -453,7 +462,14 @@ mod tests {
     fn similar_but_legitimate_names_pass() {
         // Exact matching after normalisation: none of these is a signing
         // field, despite sharing substrings with forbidden names.
-        for name in ["startTime", "endTime", "signal", "symbol", "keys", "authorship"] {
+        for name in [
+            "startTime",
+            "endTime",
+            "signal",
+            "symbol",
+            "keys",
+            "authorship",
+        ] {
             assert_eq!(classify_field(name), None, "{name}");
         }
     }
@@ -466,7 +482,10 @@ mod tests {
         assert!(check_query_string("").is_clean());
         assert!(check_query_string("?&&;").is_clean());
         assert_eq!(check_query_string("=value").violation_count(), 1);
-        assert_eq!(check_query_string("symbol=%zz&limit=%").violation_count(), 0);
+        assert_eq!(
+            check_query_string("symbol=%zz&limit=%").violation_count(),
+            0
+        );
         assert_eq!(check_param_names(&["symbol", ""]).violation_count(), 1);
     }
 

@@ -212,7 +212,10 @@ impl FeeBudgetTracker {
     /// Creates an empty tracker from a budget percent and warn fraction,
     /// sanitizing both values.
     pub fn with_percent(budget_percent_of_equity: f64, warn_fraction: f64) -> Self {
-        Self::new(FeeBudgetConfig::new(budget_percent_of_equity, warn_fraction))
+        Self::new(FeeBudgetConfig::new(
+            budget_percent_of_equity,
+            warn_fraction,
+        ))
     }
 
     /// True when no fee charge has been recorded yet.
@@ -503,7 +506,9 @@ mod tests {
         assert!(tracker.would_exceed(1_000.0, 1.01));
         assert!(tracker.would_exceed(1_000.0, -1.0));
         assert!(tracker.would_exceed(1_000.0, f64::NAN));
-        let projected = tracker.projected_snapshot(1_000.0, 2.0).expect("valid projection");
+        let projected = tracker
+            .projected_snapshot(1_000.0, 2.0)
+            .expect("valid projection");
         assert!(projected.is_exceeded());
         assert_close(tracker.total_fees, 9.0);
         assert_eq!(tracker.trade_count, 1);
@@ -514,9 +519,18 @@ mod tests {
     fn invalid_fees_are_rejected_without_state_change() {
         let mut tracker = FeeBudgetTracker::default();
         assert!(tracker.is_empty());
-        assert_eq!(tracker.record_fee(-0.5), Err(FeeBudgetError::InvalidFeeAmount));
-        assert_eq!(tracker.record_fee(f64::NAN), Err(FeeBudgetError::InvalidFeeAmount));
-        assert_eq!(tracker.record_fee(f64::INFINITY), Err(FeeBudgetError::InvalidFeeAmount));
+        assert_eq!(
+            tracker.record_fee(-0.5),
+            Err(FeeBudgetError::InvalidFeeAmount)
+        );
+        assert_eq!(
+            tracker.record_fee(f64::NAN),
+            Err(FeeBudgetError::InvalidFeeAmount)
+        );
+        assert_eq!(
+            tracker.record_fee(f64::INFINITY),
+            Err(FeeBudgetError::InvalidFeeAmount)
+        );
         assert!(tracker.is_empty());
         assert_close(tracker.total_fees, 0.0);
         // Zero fee is a legitimate free fill.
@@ -535,7 +549,9 @@ mod tests {
         assert!(FeeBudgetTracker::fee_for_notional(f64::NAN, 0.1).is_none());
 
         let mut tracker = FeeBudgetTracker::with_percent(1.0, 0.8);
-        let recorded = tracker.record_fee_for_notional(10_000.0, 0.1).expect("valid notional fee");
+        let recorded = tracker
+            .record_fee_for_notional(10_000.0, 0.1)
+            .expect("valid notional fee");
         assert_close(recorded, 10.0);
         assert_close(tracker.total_fees, 10.0);
         assert_eq!(
@@ -591,10 +607,19 @@ mod tests {
         assert_close(clamped.budget_percent_of_equity, 100.0);
         assert_close(clamped.warn_fraction, 1.0);
         let fallback = FeeBudgetConfig::new(f64::NAN, f64::INFINITY);
-        assert_close(fallback.budget_percent_of_equity, DEFAULT_BUDGET_PERCENT_OF_EQUITY);
+        assert_close(
+            fallback.budget_percent_of_equity,
+            DEFAULT_BUDGET_PERCENT_OF_EQUITY,
+        );
         assert_close(fallback.warn_fraction, DEFAULT_WARN_FRACTION);
-        assert_eq!(FeeBudgetConfig::try_new(-1.0, 0.8), Err(FeeBudgetError::InvalidBudgetPercent));
-        assert_eq!(FeeBudgetConfig::try_new(1.0, 1.5), Err(FeeBudgetError::InvalidWarnFraction));
+        assert_eq!(
+            FeeBudgetConfig::try_new(-1.0, 0.8),
+            Err(FeeBudgetError::InvalidBudgetPercent)
+        );
+        assert_eq!(
+            FeeBudgetConfig::try_new(1.0, 1.5),
+            Err(FeeBudgetError::InvalidWarnFraction)
+        );
         let strict = FeeBudgetConfig::try_new(0.5, 0.9).expect("valid config");
         assert_close(strict.budget_amount_for_equity(4_000.0), 20.0);
         assert_close(strict.budget_amount_for_equity(-4_000.0), 0.0);

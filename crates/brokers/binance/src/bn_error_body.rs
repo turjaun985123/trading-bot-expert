@@ -292,8 +292,16 @@ pub fn category_for_code(code: i64) -> BnErrorCategory {
         // family: illegal chars, wrong/missing/extra params, precision,
         // no depth, bad time-in-force/order-type/side, empty client ids,
         // invalid listen key, lookback and parameter-combination errors.
-        -1013 | -1020 | -1100..=-1106 | -1111 | -1112 | -1114..=-1119 | -1125
-        | -1127 | -1128 | -1130 => BnErrorCategory::InvalidRequest,
+        -1013
+        | -1020
+        | -1100..=-1106
+        | -1111
+        | -1112
+        | -1114..=-1119
+        | -1125
+        | -1127
+        | -1128
+        | -1130 => BnErrorCategory::InvalidRequest,
         _ => BnErrorCategory::Unknown,
     }
 }
@@ -598,7 +606,10 @@ impl BnJsonScanner {
         self.skip_ws();
         if self.peek() == Some('"') {
             let text = self.parse_json_string()?;
-            return text.trim().parse::<i64>().map_err(|_| BnErrorParseError::InvalidCode);
+            return text
+                .trim()
+                .parse::<i64>()
+                .map_err(|_| BnErrorParseError::InvalidCode);
         }
         let mut token = String::new();
         while let Some(c) = self.peek() {
@@ -612,7 +623,9 @@ impl BnJsonScanner {
         if token.is_empty() {
             return Err(BnErrorParseError::InvalidCode);
         }
-        token.parse::<i64>().map_err(|_| BnErrorParseError::InvalidCode)
+        token
+            .parse::<i64>()
+            .map_err(|_| BnErrorParseError::InvalidCode)
     }
 
     /// Skip one JSON value of any shape, refusing absurd nesting depth.
@@ -739,8 +752,8 @@ mod tests {
         let body = parse_bn_error_body(r#"{"code":-1016}"#).expect("code-only parses");
         assert_eq!(body.msg, "");
         assert_eq!(body.summary(), "Binance error -1016");
-        let null_msg = parse_bn_error_body(r#"{"code":-1016,"msg":null}"#)
-            .expect("null msg parses");
+        let null_msg =
+            parse_bn_error_body(r#"{"code":-1016,"msg":null}"#).expect("null msg parses");
         assert_eq!(null_msg.msg, "");
     }
 
@@ -756,7 +769,10 @@ mod tests {
             parse_bn_error_body(r#"{"msg":"no code here"}"#),
             Err(BnErrorParseError::MissingCode)
         );
-        assert_eq!(parse_bn_error_body("{}"), Err(BnErrorParseError::MissingCode));
+        assert_eq!(
+            parse_bn_error_body("{}"),
+            Err(BnErrorParseError::MissingCode)
+        );
     }
 
     #[test]
@@ -819,10 +835,8 @@ mod tests {
         assert!(limited.is_retryable());
 
         // A recognised code beats the generic status.
-        let bad_symbol = classify_http_error(
-            Some(400),
-            r#"{"code":-1121,"msg":"Invalid symbol."}"#,
-        );
+        let bad_symbol =
+            classify_http_error(Some(400), r#"{"code":-1121,"msg":"Invalid symbol."}"#);
         assert_eq!(bad_symbol.category, BnErrorCategory::InvalidMarket);
         assert!(bad_symbol.is_fatal());
 
@@ -839,11 +853,26 @@ mod tests {
 
     #[test]
     fn backoff_grows_and_caps() {
-        assert_eq!(suggested_retry_delay_ms(BnErrorClass::Retryable, 0), Some(250));
-        assert_eq!(suggested_retry_delay_ms(BnErrorClass::Retryable, 2), Some(1_000));
-        assert_eq!(suggested_retry_delay_ms(BnErrorClass::Retryable, 100), Some(30_000));
-        assert_eq!(suggested_retry_delay_ms(BnErrorClass::RateLimited, 0), Some(1_000));
-        assert_eq!(suggested_retry_delay_ms(BnErrorClass::RateLimited, u32::MAX), Some(60_000));
+        assert_eq!(
+            suggested_retry_delay_ms(BnErrorClass::Retryable, 0),
+            Some(250)
+        );
+        assert_eq!(
+            suggested_retry_delay_ms(BnErrorClass::Retryable, 2),
+            Some(1_000)
+        );
+        assert_eq!(
+            suggested_retry_delay_ms(BnErrorClass::Retryable, 100),
+            Some(30_000)
+        );
+        assert_eq!(
+            suggested_retry_delay_ms(BnErrorClass::RateLimited, 0),
+            Some(1_000)
+        );
+        assert_eq!(
+            suggested_retry_delay_ms(BnErrorClass::RateLimited, u32::MAX),
+            Some(60_000)
+        );
         assert_eq!(suggested_retry_delay_ms(BnErrorClass::Fatal, 0), None);
     }
 
@@ -854,13 +883,19 @@ mod tests {
         assert_eq!(parse_retry_after_seconds("999999"), Some(3_600));
         assert_eq!(parse_retry_after_seconds(""), None);
         assert_eq!(parse_retry_after_seconds("-5"), None);
-        assert_eq!(parse_retry_after_seconds("Wed, 21 Oct 2015 07:28:00 GMT"), None);
+        assert_eq!(
+            parse_retry_after_seconds("Wed, 21 Oct 2015 07:28:00 GMT"),
+            None
+        );
     }
 
     #[test]
     fn summary_and_display_are_stable() {
         let error = classify_http_error(Some(400), r#"{"code":-1121,"msg":"Invalid symbol."}"#);
-        assert_eq!(error.summary(), "HTTP 400 (fatal): Binance error -1121: Invalid symbol.");
+        assert_eq!(
+            error.summary(),
+            "HTTP 400 (fatal): Binance error -1121: Invalid symbol."
+        );
         assert_eq!(BnErrorClass::RateLimited.to_string(), "rate_limited");
         assert_eq!(
             try_parse_bn_error_body(r#"{"code":-1001,"msg":"Disconnected."}"#)

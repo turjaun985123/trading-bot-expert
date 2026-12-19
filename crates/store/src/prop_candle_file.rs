@@ -901,7 +901,10 @@ mod tests {
         }
         let long_line = "9".repeat(MAX_LINE_BYTES + 1);
         let long_result = decode_candle(&long_line);
-        assert!(matches!(long_result, Err(CandleLineError::LineTooLong { .. })));
+        assert!(matches!(
+            long_result,
+            Err(CandleLineError::LineTooLong { .. })
+        ));
         let short_result = decode_candle("1,2,3");
         let expected_short = CandleLineError::WrongFieldCount {
             expected: 6,
@@ -949,7 +952,10 @@ mod tests {
         assert_eq!(format_scaled(0), "0.00000000");
         assert_eq!(format_scaled(SCALE - 1), "0.99999999");
         assert_eq!(parse_scaled("0.00000001"), Some(1));
-        assert_eq!(parse_scaled("67000.50000000"), Some(67_000 * SCALE + SCALE / 2));
+        assert_eq!(
+            parse_scaled("67000.50000000"),
+            Some(67_000 * SCALE + SCALE / 2)
+        );
         assert_eq!(parse_scaled("184467440737.09551615"), Some(u64::MAX));
         assert_eq!(parse_scaled("184467440737.09551616"), None);
         assert_eq!(parse_scaled(""), None);
@@ -964,7 +970,10 @@ mod tests {
         let other = generate_series(43, 30, aligned_start());
         assert_eq!(first, second);
         assert_ne!(first, other);
-        assert_eq!(generate_series(0, 5, 0), generate_series(DEFAULT_SEED, 5, 0));
+        assert_eq!(
+            generate_series(0, 5, 0),
+            generate_series(DEFAULT_SEED, 5, 0)
+        );
         assert!(generate_series(1, usize::MAX, 0).len() <= MAX_GENERATED_SERIES);
         let mut rng = DeterministicRng::default();
         assert_eq!(rng.next_below(0), 0);
@@ -1014,16 +1023,23 @@ mod tests {
         assert!(!report.is_ok());
         assert!(report.violation_count() >= 3, "{:?}", report.violations);
         let has_time = report.violations.iter().any(|violation| {
-            matches!(violation, InvariantViolation::TimeNotIncreasing { index: 1, .. })
+            matches!(
+                violation,
+                InvariantViolation::TimeNotIncreasing { index: 1, .. }
+            )
         });
         assert!(has_time);
         let has_alignment = report.violations.iter().any(|violation| {
-            matches!(violation, InvariantViolation::TimeNotAligned15m { index: 2, .. })
+            matches!(
+                violation,
+                InvariantViolation::TimeNotAligned15m { index: 2, .. }
+            )
         });
         assert!(has_alignment);
-        let has_ohlc = report.violations.iter().any(|violation| {
-            matches!(violation, InvariantViolation::OhlcOrdering { index: 3 })
-        });
+        let has_ohlc = report
+            .violations
+            .iter()
+            .any(|violation| matches!(violation, InvariantViolation::OhlcOrdering { index: 3 }));
         assert!(has_ohlc);
 
         let mixed = [
@@ -1033,7 +1049,10 @@ mod tests {
         let line_report = check_line_invariants(&mixed);
         assert_eq!(line_report.checked, 2);
         let has_non_canonical = line_report.violations.iter().any(|violation| {
-            matches!(violation, InvariantViolation::NonCanonicalEncoding { index: 0 })
+            matches!(
+                violation,
+                InvariantViolation::NonCanonicalEncoding { index: 0 }
+            )
         });
         assert!(has_non_canonical);
     }

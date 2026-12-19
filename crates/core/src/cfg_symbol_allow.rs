@@ -111,13 +111,22 @@ impl fmt::Display for SymbolError {
                 write!(f, "symbol is {len} bytes, longer than the maximum {max}")
             }
             SymbolError::Lowercase { index } => {
-                write!(f, "symbol must be uppercase; lowercase letter at byte {index}")
+                write!(
+                    f,
+                    "symbol must be uppercase; lowercase letter at byte {index}"
+                )
             }
             SymbolError::Whitespace { index } => {
-                write!(f, "symbol must not contain whitespace; found at byte {index}")
+                write!(
+                    f,
+                    "symbol must not contain whitespace; found at byte {index}"
+                )
             }
             SymbolError::InvalidCharacter { index, ch } => {
-                write!(f, "symbol contains invalid character {ch:?} at byte {index}")
+                write!(
+                    f,
+                    "symbol contains invalid character {ch:?} at byte {index}"
+                )
             }
             SymbolError::NoLetters => {
                 write!(f, "symbol must contain at least one letter")
@@ -225,7 +234,9 @@ impl FromStr for ValidatedSymbol {
 
 /// The Step 3 default symbol as a validated value.
 pub fn default_symbol() -> ValidatedSymbol {
-    ValidatedSymbol { text: DEFAULT_SYMBOL.to_owned() }
+    ValidatedSymbol {
+        text: DEFAULT_SYMBOL.to_owned(),
+    }
 }
 
 /// Validates symbol syntax without consulting any allowlist.
@@ -246,10 +257,16 @@ pub fn validate_symbol(input: &str) -> Result<ValidatedSymbol, SymbolError> {
         return Err(SymbolError::Empty);
     }
     if input.len() > MAX_SYMBOL_LEN {
-        return Err(SymbolError::TooLong { len: input.len(), max: MAX_SYMBOL_LEN });
+        return Err(SymbolError::TooLong {
+            len: input.len(),
+            max: MAX_SYMBOL_LEN,
+        });
     }
     if input.len() < MIN_SYMBOL_LEN {
-        return Err(SymbolError::TooShort { len: input.len(), min: MIN_SYMBOL_LEN });
+        return Err(SymbolError::TooShort {
+            len: input.len(),
+            min: MIN_SYMBOL_LEN,
+        });
     }
 
     let mut has_letter = false;
@@ -270,7 +287,9 @@ pub fn validate_symbol(input: &str) -> Result<ValidatedSymbol, SymbolError> {
         return Err(SymbolError::NoLetters);
     }
 
-    Ok(ValidatedSymbol { text: input.to_owned() })
+    Ok(ValidatedSymbol {
+        text: input.to_owned(),
+    })
 }
 
 /// Whether `input` passes [`validate_symbol`], discarding the reason.
@@ -321,7 +340,9 @@ pub struct SymbolAllowlist {
 impl SymbolAllowlist {
     /// The Step 3 allowlist: `BTCUSDT` and nothing else.
     pub fn new() -> SymbolAllowlist {
-        SymbolAllowlist { symbols: vec![DEFAULT_SYMBOL.to_owned()] }
+        SymbolAllowlist {
+            symbols: vec![DEFAULT_SYMBOL.to_owned()],
+        }
     }
 
     /// Builds an allowlist from explicit entries.
@@ -336,7 +357,10 @@ impl SymbolAllowlist {
         let mut allowed: Vec<String> = Vec::new();
         for entry in symbols {
             let validated = validate_symbol(entry)?;
-            if !allowed.iter().any(|existing| existing == validated.as_str()) {
+            if !allowed
+                .iter()
+                .any(|existing| existing == validated.as_str())
+            {
                 allowed.push(validated.text);
             }
         }
@@ -394,7 +418,9 @@ impl SymbolAllowlist {
         if self.contains_validated(&validated) {
             Ok(validated)
         } else {
-            Err(SymbolError::NotAllowed { symbol: validated.text })
+            Err(SymbolError::NotAllowed {
+                symbol: validated.text,
+            })
         }
     }
 }
@@ -447,7 +473,13 @@ mod tests {
     fn empty_and_short_symbols_are_rejected() {
         assert_eq!(validate_symbol(""), Err(SymbolError::Empty));
         let short_err = validate_symbol("BTC").unwrap_err();
-        assert_eq!(short_err, SymbolError::TooShort { len: 3, min: MIN_SYMBOL_LEN });
+        assert_eq!(
+            short_err,
+            SymbolError::TooShort {
+                len: 3,
+                min: MIN_SYMBOL_LEN
+            }
+        );
         assert!(!is_valid_symbol(""));
     }
 
@@ -455,7 +487,10 @@ mod tests {
     fn too_long_symbol_is_rejected_by_length() {
         let long = "A".repeat(MAX_SYMBOL_LEN + 1);
         let long_err = validate_symbol(&long).unwrap_err();
-        let expected = SymbolError::TooLong { len: MAX_SYMBOL_LEN + 1, max: MAX_SYMBOL_LEN };
+        let expected = SymbolError::TooLong {
+            len: MAX_SYMBOL_LEN + 1,
+            max: MAX_SYMBOL_LEN,
+        };
         assert_eq!(long_err, expected);
         let at_limit = "A".repeat(MAX_SYMBOL_LEN);
         assert!(validate_symbol(&at_limit).is_ok());
@@ -463,8 +498,14 @@ mod tests {
 
     #[test]
     fn lowercase_is_rejected_not_repaired() {
-        assert_eq!(validate_symbol("btcusdt"), Err(SymbolError::Lowercase { index: 0 }));
-        assert_eq!(validate_symbol("BTCusdt"), Err(SymbolError::Lowercase { index: 3 }));
+        assert_eq!(
+            validate_symbol("btcusdt"),
+            Err(SymbolError::Lowercase { index: 0 })
+        );
+        assert_eq!(
+            validate_symbol("BTCusdt"),
+            Err(SymbolError::Lowercase { index: 3 })
+        );
         assert_eq!(uppercase_suggestion("btcusdt"), Some("BTCUSDT".to_owned()));
         assert_eq!(uppercase_suggestion("BTCUSDT"), None);
         assert_eq!(uppercase_suggestion("btc-usdt"), None);
@@ -472,20 +513,38 @@ mod tests {
 
     #[test]
     fn whitespace_and_separators_are_rejected() {
-        assert_eq!(validate_symbol(" BTCUSDT"), Err(SymbolError::Whitespace { index: 0 }));
-        assert_eq!(validate_symbol("BTCUSDT "), Err(SymbolError::Whitespace { index: 7 }));
-        assert_eq!(validate_symbol("BTC USDT"), Err(SymbolError::Whitespace { index: 3 }));
+        assert_eq!(
+            validate_symbol(" BTCUSDT"),
+            Err(SymbolError::Whitespace { index: 0 })
+        );
+        assert_eq!(
+            validate_symbol("BTCUSDT "),
+            Err(SymbolError::Whitespace { index: 7 })
+        );
+        assert_eq!(
+            validate_symbol("BTC USDT"),
+            Err(SymbolError::Whitespace { index: 3 })
+        );
         let dash_err = validate_symbol("BTC-USDT").unwrap_err();
-        assert_eq!(dash_err, SymbolError::InvalidCharacter { index: 3, ch: '-' });
+        assert_eq!(
+            dash_err,
+            SymbolError::InvalidCharacter { index: 3, ch: '-' }
+        );
         let slash_err = validate_symbol("BTC/USDT").unwrap_err();
-        assert_eq!(slash_err, SymbolError::InvalidCharacter { index: 3, ch: '/' });
+        assert_eq!(
+            slash_err,
+            SymbolError::InvalidCharacter { index: 3, ch: '/' }
+        );
         assert!(validate_symbol("BTC_USDT").is_err());
         assert!(validate_symbol("BTCUSDT.").is_err());
     }
 
     #[test]
     fn non_ascii_and_all_digit_symbols_are_rejected() {
-        assert!(matches!(validate_symbol("BTCUSDTé"), Err(SymbolError::InvalidCharacter { .. })));
+        assert!(matches!(
+            validate_symbol("BTCUSDTé"),
+            Err(SymbolError::InvalidCharacter { .. })
+        ));
         assert_eq!(validate_symbol("1234567"), Err(SymbolError::NoLetters));
         assert!(validate_symbol("1INCHUSDT").is_ok());
     }
@@ -494,7 +553,12 @@ mod tests {
     fn valid_but_unlisted_symbol_is_refused_by_default() {
         assert!(validate_symbol("ETHUSDT").is_ok());
         let err = SymbolAllowlist::new().check("ETHUSDT").unwrap_err();
-        assert_eq!(err, SymbolError::NotAllowed { symbol: "ETHUSDT".to_owned() });
+        assert_eq!(
+            err,
+            SymbolError::NotAllowed {
+                symbol: "ETHUSDT".to_owned()
+            }
+        );
         assert!(!SymbolAllowlist::new().contains("btcusdt"));
         assert!(SymbolAllowlist::new().contains("BTCUSDT"));
     }
@@ -516,7 +580,10 @@ mod tests {
 
     #[test]
     fn allowlist_construction_rejects_bad_entries() {
-        assert_eq!(SymbolAllowlist::from_symbols(&[]), Err(SymbolError::EmptyAllowlist));
+        assert_eq!(
+            SymbolAllowlist::from_symbols(&[]),
+            Err(SymbolError::EmptyAllowlist)
+        );
         let err = SymbolAllowlist::from_symbols(&["BTCUSDT", "ethusdt"]).unwrap_err();
         assert_eq!(err, SymbolError::Lowercase { index: 0 });
         assert!(SymbolAllowlist::with_additional(&[""]).is_err());
@@ -529,7 +596,10 @@ mod tests {
         assert_eq!(resolve_symbol_or_default(Some("")), Err(SymbolError::Empty));
         assert!(resolve_symbol_or_default(Some("btcusdt")).is_err());
         assert!(resolve_symbol_or_default(Some("ETHUSDT")).is_err());
-        assert_eq!(resolve_symbol_or_default(Some("BTCUSDT")).expect("listed"), default_symbol());
+        assert_eq!(
+            resolve_symbol_or_default(Some("BTCUSDT")).expect("listed"),
+            default_symbol()
+        );
     }
 
     #[test]
@@ -537,7 +607,12 @@ mod tests {
         let list = SymbolAllowlist::from_symbols(&["ETHUSDT"]).expect("valid entry");
         assert!(!list.allows_default());
         let err = resolve_symbol(None, &list).unwrap_err();
-        assert_eq!(err, SymbolError::NotAllowed { symbol: "BTCUSDT".to_owned() });
+        assert_eq!(
+            err,
+            SymbolError::NotAllowed {
+                symbol: "BTCUSDT".to_owned()
+            }
+        );
         assert!(resolve_symbol(Some("ETHUSDT"), &list).is_ok());
     }
 
@@ -569,7 +644,9 @@ mod tests {
     #[test]
     fn error_messages_name_the_problem() {
         assert!(SymbolError::Empty.to_string().contains("empty"));
-        assert!(SymbolError::Lowercase { index: 2 }.to_string().contains("uppercase"));
+        assert!(SymbolError::Lowercase { index: 2 }
+            .to_string()
+            .contains("uppercase"));
         let not_allowed = SymbolError::NotAllowed {
             symbol: "ETHUSDT".to_owned(),
         };

@@ -119,7 +119,10 @@ impl fmt::Display for KlinesRequestError {
                 write!(f, "unsupported interval {interval:?}")
             }
             Self::IntervalNotStep3 { interval } => {
-                write!(f, "interval {interval:?} is not the Step 3 gate {DEFAULT_INTERVAL:?}")
+                write!(
+                    f,
+                    "interval {interval:?} is not the Step 3 gate {DEFAULT_INTERVAL:?}"
+                )
             }
             Self::LimitOutOfRange { limit, min, max } => {
                 write!(f, "limit {limit} is outside {min}..={max}")
@@ -130,7 +133,10 @@ impl fmt::Display for KlinesRequestError {
             Self::EndBeforeStart {
                 start_time_ms,
                 end_time_ms,
-            } => write!(f, "endTime {end_time_ms} is before startTime {start_time_ms}"),
+            } => write!(
+                f,
+                "endTime {end_time_ms} is before startTime {start_time_ms}"
+            ),
             Self::NotTestnetKlinesUrl { url } => {
                 write!(f, "not a testnet klines URL: {url:?}")
             }
@@ -655,7 +661,10 @@ mod tests {
                 interval: "7m".to_string()
             })
         );
-        assert_eq!(KlinesInterval::parse("15m"), Ok(KlinesInterval::FifteenMinutes));
+        assert_eq!(
+            KlinesInterval::parse("15m"),
+            Ok(KlinesInterval::FifteenMinutes)
+        );
         assert_eq!(KlinesInterval::FifteenMinutes.millis(), INTERVAL_15M_MS);
     }
 
@@ -726,7 +735,9 @@ mod tests {
             validate_testnet_klines_url(live),
             Err(KlinesRequestError::NotTestnetKlinesUrl { .. })
         ));
-        assert!(!is_testnet_klines_url("https://testnet.binance.vision/api/v3/klines"));
+        assert!(!is_testnet_klines_url(
+            "https://testnet.binance.vision/api/v3/klines"
+        ));
         assert!(!is_testnet_klines_url(""));
     }
 

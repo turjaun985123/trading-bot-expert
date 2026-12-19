@@ -459,7 +459,10 @@ impl fmt::Display for HeaderError {
                 write!(f, "conflicting duplicate header field: {field}")
             }
             Self::ChecksumMismatch { expected, actual } => {
-                write!(f, "checksum mismatch: stored {expected:08x}, computed {actual:08x}")
+                write!(
+                    f,
+                    "checksum mismatch: stored {expected:08x}, computed {actual:08x}"
+                )
             }
         }
     }
@@ -485,9 +488,8 @@ pub fn normalize_symbol(symbol: &str) -> Result<String, HeaderError> {
     let length = normalized.chars().count();
     let has_letter = normalized.chars().any(|c| c.is_ascii_alphabetic());
     let all_alphanumeric = normalized.chars().all(|c| c.is_ascii_alphanumeric());
-    let valid = (MIN_SYMBOL_LEN..=MAX_SYMBOL_LEN).contains(&length)
-        && has_letter
-        && all_alphanumeric;
+    let valid =
+        (MIN_SYMBOL_LEN..=MAX_SYMBOL_LEN).contains(&length) && has_letter && all_alphanumeric;
     if valid {
         Ok(normalized)
     } else {
@@ -664,7 +666,9 @@ pub fn strip_comment_prefix(line: &str) -> (bool, &str) {
 /// Splits `key: value` or `key=value` header content at the first
 /// separator, returning `None` when there is no plausible key.
 pub fn split_header_line(content: &str) -> Option<(&str, &str)> {
-    let (index, _) = content.char_indices().find(|&(_, c)| c == ':' || c == '=')?;
+    let (index, _) = content
+        .char_indices()
+        .find(|&(_, c)| c == ':' || c == '=')?;
     let key = content[..index].trim();
     let value = &content[index + 1..];
     if key.is_empty() || !key.chars().all(is_header_key_char) {
@@ -700,14 +704,17 @@ pub fn parse_magic_version(content: &str) -> Result<u32, HeaderError> {
     if rest.is_empty() {
         return Ok(HEADER_VERSION);
     }
-    rest.parse::<u32>().map_err(|_| HeaderError::InvalidMagic(content.to_owned()))
+    rest.parse::<u32>()
+        .map_err(|_| HeaderError::InvalidMagic(content.to_owned()))
 }
 
 /// Parses a standalone version field value, such as `1` or `v1`.
 pub fn parse_version_value(value: &str) -> Result<u32, HeaderError> {
     let trimmed = value.trim();
     let digits = strip_version_prefix(trimmed);
-    digits.parse::<u32>().map_err(|_| HeaderError::InvalidVersion(trimmed.to_owned()))
+    digits
+        .parse::<u32>()
+        .map_err(|_| HeaderError::InvalidVersion(trimmed.to_owned()))
 }
 
 /// Parses a hexadecimal checksum field value, with optional `0x`.
@@ -719,12 +726,18 @@ pub fn parse_checksum_value(value: &str) -> Result<u32, HeaderError> {
 
 /// Strips an optional `v` or `V` version prefix.
 pub fn strip_version_prefix(value: &str) -> &str {
-    value.strip_prefix('v').or_else(|| value.strip_prefix('V')).unwrap_or(value)
+    value
+        .strip_prefix('v')
+        .or_else(|| value.strip_prefix('V'))
+        .unwrap_or(value)
 }
 
 /// Strips an optional `0x` or `0X` hexadecimal prefix.
 pub fn strip_hex_prefix(value: &str) -> &str {
-    value.strip_prefix("0x").or_else(|| value.strip_prefix("0X")).unwrap_or(value)
+    value
+        .strip_prefix("0x")
+        .or_else(|| value.strip_prefix("0X"))
+        .unwrap_or(value)
 }
 
 #[cfg(test)]
@@ -803,7 +816,11 @@ mod tests {
     fn checksum_mismatch_is_rejected() {
         let header = StoreFileHeader::btcusdt_15m_testnet("2026-12-19").unwrap();
         let checksum = header.checksum();
-        let wrong = if checksum == 0 { "ffffffff" } else { "00000000" };
+        let wrong = if checksum == 0 {
+            "ffffffff"
+        } else {
+            "00000000"
+        };
         let text = header.format_header();
         let tampered = text.replace(&format!("{checksum:08x}"), wrong);
         let error = StoreFileHeader::parse_header(&tampered).unwrap_err();

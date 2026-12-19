@@ -46,14 +46,7 @@ pub struct CandleRow {
 
 impl CandleRow {
     /// Creates a row from its fields.
-    pub fn new(
-        open_time_ms: i64,
-        open: f64,
-        high: f64,
-        low: f64,
-        close: f64,
-        volume: f64,
-    ) -> Self {
+    pub fn new(open_time_ms: i64, open: f64, high: f64, low: f64, close: f64, volume: f64) -> Self {
         Self {
             open_time_ms,
             open,
@@ -202,10 +195,7 @@ pub fn query_range_refs<'a>(rows: &'a [CandleRow], query: RangeQuery) -> Vec<&'a
 /// Returns owned copies of the rows inside the inclusive window, in input
 /// order, together with the query that produced them.
 pub fn query_range(rows: &[CandleRow], query: RangeQuery) -> RangeQueryResult {
-    let matched = query_range_refs(rows, query)
-        .into_iter()
-        .copied()
-        .collect();
+    let matched = query_range_refs(rows, query).into_iter().copied().collect();
     RangeQueryResult {
         query,
         rows: matched,

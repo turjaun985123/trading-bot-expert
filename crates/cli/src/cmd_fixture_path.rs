@@ -168,7 +168,11 @@ pub struct FixtureCandidate {
 impl FixtureCandidate {
     /// Creates a candidate whose existence has not been checked yet.
     pub fn new(path: impl Into<String>, source: PathSource) -> Self {
-        Self { path: path.into(), source, exists: None }
+        Self {
+            path: path.into(),
+            source,
+            exists: None,
+        }
     }
 
     /// Records a probe result for this candidate.
@@ -214,7 +218,12 @@ impl FixtureResolution {
         exists: bool,
         tried: Vec<String>,
     ) -> Self {
-        Self { path: path.into(), source, exists, tried }
+        Self {
+            path: path.into(),
+            source,
+            exists,
+            tried,
+        }
     }
 
     /// True when the resolved fixture is confirmed present.
@@ -339,13 +348,23 @@ impl FixturePathRequest {
         F: FnMut(&str) -> bool,
     {
         let bases: Vec<&str> = self.base_dirs.iter().map(String::as_str).collect();
-        resolve_with_probe(self.explicit.as_deref(), self.env_value.as_deref(), &bases, probe)
+        resolve_with_probe(
+            self.explicit.as_deref(),
+            self.env_value.as_deref(),
+            &bases,
+            probe,
+        )
     }
 
     /// Resolves against paths the caller already confirmed to exist.
     pub fn resolve_from_existing(&self, existing: &[&str]) -> FixtureResolution {
         let bases: Vec<&str> = self.base_dirs.iter().map(String::as_str).collect();
-        resolve_from_existing(self.explicit.as_deref(), self.env_value.as_deref(), &bases, existing)
+        resolve_from_existing(
+            self.explicit.as_deref(),
+            self.env_value.as_deref(),
+            &bases,
+            existing,
+        )
     }
 }
 
@@ -414,10 +433,16 @@ pub fn fixture_path_for(base_dir: Option<&str>) -> String {
 /// copied from documentation or config files often keep them.
 pub fn strip_surrounding_quotes(input: &str) -> String {
     let trimmed = input.trim();
-    if let Some(inner) = trimmed.strip_prefix('"').and_then(|rest| rest.strip_suffix('"')) {
+    if let Some(inner) = trimmed
+        .strip_prefix('"')
+        .and_then(|rest| rest.strip_suffix('"'))
+    {
         return inner.trim().to_string();
     }
-    if let Some(inner) = trimmed.strip_prefix('\'').and_then(|rest| rest.strip_suffix('\'')) {
+    if let Some(inner) = trimmed
+        .strip_prefix('\'')
+        .and_then(|rest| rest.strip_suffix('\''))
+    {
         return inner.trim().to_string();
     }
     trimmed.to_string()
@@ -441,7 +466,10 @@ pub fn is_absolute_path(path: &str) -> bool {
         return true;
     }
     let bytes = trimmed.as_bytes();
-    has_drive_prefix(trimmed) && bytes.get(2).is_some_and(|byte| *byte == b'/' || *byte == b'\\')
+    has_drive_prefix(trimmed)
+        && bytes
+            .get(2)
+            .is_some_and(|byte| *byte == b'/' || *byte == b'\\')
 }
 
 /// Lexically normalizes a path without touching the filesystem.
@@ -458,7 +486,11 @@ pub fn normalize_path(input: &str) -> String {
         return String::new();
     }
     let (prefix, rest, absolute) = if let Some(stripped) = replaced.strip_prefix("//") {
-        ("//".to_string(), stripped.trim_start_matches('/').to_string(), true)
+        (
+            "//".to_string(),
+            stripped.trim_start_matches('/').to_string(),
+            true,
+        )
     } else if let Some(stripped) = replaced.strip_prefix('/') {
         ("/".to_string(), stripped.to_string(), true)
     } else if has_drive_prefix(&replaced) {
@@ -534,7 +566,10 @@ pub fn expand_tilde(path: &str, home: Option<&str>) -> String {
     if trimmed == "~" {
         return normalize_path(home);
     }
-    if let Some(rest) = trimmed.strip_prefix("~/").or_else(|| trimmed.strip_prefix("~\\")) {
+    if let Some(rest) = trimmed
+        .strip_prefix("~/")
+        .or_else(|| trimmed.strip_prefix("~\\"))
+    {
         return join_path(home, rest);
     }
     normalize_path(&trimmed)
@@ -618,7 +653,10 @@ pub fn sanitize_for_display(path: &str, max_chars: usize) -> String {
     if max_chars == 0 {
         return String::new();
     }
-    let cleaned: String = path.chars().map(|ch| if ch.is_control() { '?' } else { ch }).collect();
+    let cleaned: String = path
+        .chars()
+        .map(|ch| if ch.is_control() { '?' } else { ch })
+        .collect();
     if cleaned.chars().count() <= max_chars {
         return cleaned;
     }
@@ -729,10 +767,8 @@ pub fn resolve_from_existing(
     base_dirs: &[&str],
     existing: &[&str],
 ) -> FixtureResolution {
-    let normalized_existing: Vec<String> = existing
-        .iter()
-        .map(|path| normalize_path(path))
-        .collect();
+    let normalized_existing: Vec<String> =
+        existing.iter().map(|path| normalize_path(path)).collect();
     resolve_with_probe(explicit, env_value, base_dirs, |path| {
         normalized_existing.iter().any(|item| item.as_str() == path)
     })
@@ -788,23 +824,35 @@ mod tests {
     #[test]
     fn default_path_matches_dir_and_file_name() {
         assert_eq!(default_fixture_path(), "parity/btcusdt_15m_fixture.json");
-        assert_eq!(join_path(DEFAULT_FIXTURE_DIR, DEFAULT_FIXTURE_FILE_NAME), DEFAULT_FIXTURE_PATH);
+        assert_eq!(
+            join_path(DEFAULT_FIXTURE_DIR, DEFAULT_FIXTURE_FILE_NAME),
+            DEFAULT_FIXTURE_PATH
+        );
         assert_eq!(fixture_path_for(None), DEFAULT_FIXTURE_PATH);
         assert_eq!(fixture_path_for(Some("  ")), DEFAULT_FIXTURE_PATH);
-        assert_eq!(fixture_path_for(Some("repo")), "repo/parity/btcusdt_15m_fixture.json");
+        assert_eq!(
+            fixture_path_for(Some("repo")),
+            "repo/parity/btcusdt_15m_fixture.json"
+        );
         assert!(is_plausible_fixture_path(DEFAULT_FIXTURE_PATH));
     }
 
     #[test]
     fn normalize_collapses_separators_and_dot_segments() {
-        assert_eq!(normalize_path("./parity//btcusdt_15m_fixture.json"), DEFAULT_FIXTURE_PATH);
+        assert_eq!(
+            normalize_path("./parity//btcusdt_15m_fixture.json"),
+            DEFAULT_FIXTURE_PATH
+        );
         assert_eq!(normalize_path("a/b/../c.json"), "a/c.json");
         assert_eq!(normalize_path("../a/./b.json"), "../a/b.json");
         assert_eq!(normalize_path("/../a.json"), "/a.json");
         assert_eq!(normalize_path(""), "");
         assert_eq!(normalize_path("."), ".");
         assert_eq!(normalize_path("a/.."), ".");
-        assert_eq!(normalize_path("\"parity/btcusdt_15m_fixture.json\""), DEFAULT_FIXTURE_PATH);
+        assert_eq!(
+            normalize_path("\"parity/btcusdt_15m_fixture.json\""),
+            DEFAULT_FIXTURE_PATH
+        );
     }
 
     #[test]
@@ -827,7 +875,10 @@ mod tests {
         assert_eq!(join_path("", DEFAULT_FIXTURE_PATH), DEFAULT_FIXTURE_PATH);
         assert_eq!(join_path("repo/", "parity/x.json"), "repo/parity/x.json");
         assert_eq!(join_path("repo", "/abs/x.json"), "/abs/x.json");
-        assert_eq!(join_path("repo/sub", "../parity/x.json"), "repo/parity/x.json");
+        assert_eq!(
+            join_path("repo/sub", "../parity/x.json"),
+            "repo/parity/x.json"
+        );
         assert_eq!(join_path("repo", ""), "repo");
     }
 
@@ -880,7 +931,10 @@ mod tests {
         assert_eq!(resolution.source, PathSource::DefaultUnderBase);
         assert!(resolution.is_present());
         assert_eq!(resolution.tried_count(), 3);
-        assert_eq!(resolution.tried.first().map(String::as_str), Some(DEFAULT_FIXTURE_PATH));
+        assert_eq!(
+            resolution.tried.first().map(String::as_str),
+            Some(DEFAULT_FIXTURE_PATH)
+        );
     }
 
     #[test]
@@ -914,8 +968,14 @@ mod tests {
         assert_eq!(candidates[1].path, "repo/parity/btcusdt_15m_fixture.json");
         assert_eq!(candidates[1].source, PathSource::DefaultUnderBase);
         assert_eq!(candidates[1].existence(), FixtureExistence::Unknown);
-        assert!(candidates[1].clone().with_existence(true).is_known_present());
-        assert!(candidates[1].clone().with_existence(false).is_known_missing());
+        assert!(candidates[1]
+            .clone()
+            .with_existence(true)
+            .is_known_present());
+        assert!(candidates[1]
+            .clone()
+            .with_existence(false)
+            .is_known_missing());
     }
 
     #[test]
@@ -942,7 +1002,10 @@ mod tests {
         assert_eq!(sanitize_for_display("a\u{1b}[31mb\nc", 80), "a?[31mb?c");
         assert_eq!(sanitize_for_display("abcdefghij", 7), "abcd...");
         assert_eq!(sanitize_for_display("abc", 0), "");
-        assert_eq!(expand_tilde("~/repo/x.json", Some("/home/user")), "/home/user/repo/x.json");
+        assert_eq!(
+            expand_tilde("~/repo/x.json", Some("/home/user")),
+            "/home/user/repo/x.json"
+        );
         assert_eq!(expand_tilde("~", Some("/home/user")), "/home/user");
         assert_eq!(expand_tilde("~/x.json", None), "~/x.json");
         assert_eq!(strip_surrounding_quotes(" 'a/b.json' "), "a/b.json");
@@ -950,7 +1013,9 @@ mod tests {
 
     #[test]
     fn request_builder_resolves_and_reports_status() {
-        let request = FixturePathRequest::new().with_base_dirs(&["repo"]).with_base_dir("other");
+        let request = FixturePathRequest::new()
+            .with_base_dirs(&["repo"])
+            .with_base_dir("other");
         assert_eq!(request.candidates().len(), 3);
         let resolution = request.resolve_from_existing(&["./parity/btcusdt_15m_fixture.json"]);
         assert!(resolution.is_present());

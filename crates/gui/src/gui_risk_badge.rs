@@ -202,9 +202,8 @@ impl Rgb {
 
     /// Relative luminance in `0.0..=1.0` (Rec. 709 coefficients).
     pub fn luminance(self) -> f64 {
-        let weighted = 0.2126 * f64::from(self.r)
-            + 0.7152 * f64::from(self.g)
-            + 0.0722 * f64::from(self.b);
+        let weighted =
+            0.2126 * f64::from(self.r) + 0.7152 * f64::from(self.g) + 0.0722 * f64::from(self.b);
         (weighted / 255.0).clamp(0.0, 1.0)
     }
 
@@ -313,14 +312,8 @@ impl RiskThresholds {
     /// against NaN or a meaningless ceiling.
     pub fn sanitized(self) -> RiskThresholds {
         RiskThresholds {
-            max_exposure_ratio: sanitize_ratio(
-                self.max_exposure_ratio,
-                DEFAULT_MAX_EXPOSURE_RATIO,
-            ),
-            max_drawdown_ratio: sanitize_ratio(
-                self.max_drawdown_ratio,
-                DEFAULT_MAX_DRAWDOWN_RATIO,
-            ),
+            max_exposure_ratio: sanitize_ratio(self.max_exposure_ratio, DEFAULT_MAX_EXPOSURE_RATIO),
+            max_drawdown_ratio: sanitize_ratio(self.max_drawdown_ratio, DEFAULT_MAX_DRAWDOWN_RATIO),
             stale_after_ms: self.stale_after_ms,
         }
     }
@@ -414,9 +407,9 @@ impl RiskBadge {
                 unique.push(*reason);
             }
         }
-        let state = unique
-            .iter()
-            .fold(RiskBadgeState::Ok, |worst, reason| worst.worst(reason.state()));
+        let state = unique.iter().fold(RiskBadgeState::Ok, |worst, reason| {
+            worst.worst(reason.state())
+        });
         let detail = if unique.is_empty() {
             RiskBadgeState::Ok.description().to_string()
         } else {
@@ -575,7 +568,9 @@ pub fn evaluate_risk_badge(inputs: RiskInputs, thresholds: RiskThresholds) -> Ri
 
 /// Worst state in a slice, or `Ok` for an empty slice.
 pub fn worst_state(states: &[RiskBadgeState]) -> RiskBadgeState {
-    states.iter().fold(RiskBadgeState::Ok, |worst, state| worst.worst(*state))
+    states
+        .iter()
+        .fold(RiskBadgeState::Ok, |worst, state| worst.worst(*state))
 }
 
 /// Sanitise a custom badge label: collapse runs of whitespace to single
@@ -770,7 +765,10 @@ mod tests {
         assert!(RiskBadgeState::Ok < RiskBadgeState::Blocked);
         assert!(RiskBadgeState::Blocked < RiskBadgeState::Kill);
         assert_eq!(worst_state(&[]), RiskBadgeState::Ok);
-        assert_eq!(worst_state(&[RiskBadgeState::Ok, RiskBadgeState::Kill]), RiskBadgeState::Kill);
+        assert_eq!(
+            worst_state(&[RiskBadgeState::Ok, RiskBadgeState::Kill]),
+            RiskBadgeState::Kill
+        );
         assert_eq!(RiskBadgeState::Kill.severity(), 2);
         assert!(RiskBadgeState::Blocked.requires_attention());
         assert!(!RiskBadgeState::Ok.requires_attention());
@@ -805,7 +803,10 @@ mod tests {
             kill_switch_engaged: true,
             ..RiskInputs::healthy()
         };
-        assert_eq!(machine.update(kill, RiskThresholds::default()), RiskBadgeState::Kill);
+        assert_eq!(
+            machine.update(kill, RiskThresholds::default()),
+            RiskBadgeState::Kill
+        );
         // Inputs recover, but the latch holds.
         assert_eq!(
             machine.update(RiskInputs::healthy(), RiskThresholds::default()),

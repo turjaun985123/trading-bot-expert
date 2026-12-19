@@ -63,7 +63,9 @@ impl Candle {
     /// `low <= open/close <= high` holds, and volume is non-negative.
     pub fn is_valid(self) -> bool {
         let prices = [self.open, self.high, self.low, self.close];
-        prices.iter().all(|price| price.is_finite() && *price >= 0.0)
+        prices
+            .iter()
+            .all(|price| price.is_finite() && *price >= 0.0)
             && self.volume.is_finite()
             && self.volume >= 0.0
             && self.low <= self.high
@@ -461,7 +463,10 @@ pub fn format_percent(value: f64, decimals: u8) -> String {
 
 /// Format an optional percentage, mapping `None` to [`NOT_AVAILABLE`].
 pub fn format_optional_percent(value: Option<f64>, decimals: u8) -> String {
-    value.map_or_else(|| NOT_AVAILABLE.to_owned(), |percent| format_percent(percent, decimals))
+    value.map_or_else(
+        || NOT_AVAILABLE.to_owned(),
+        |percent| format_percent(percent, decimals),
+    )
 }
 
 /// Format a volume in full with grouped thousands, e.g. `1,234.50`.
@@ -652,10 +657,22 @@ pub fn build_tooltip(candle: Candle, config: &TooltipConfig) -> CandleTooltip {
     if include_time_line {
         lines.push(TooltipLine::new("Time", time_label));
     }
-    lines.push(TooltipLine::new("Open", format_price(candle.open, price_decimals)));
-    lines.push(TooltipLine::new("High", format_price(candle.high, price_decimals)));
-    lines.push(TooltipLine::new("Low", format_price(candle.low, price_decimals)));
-    lines.push(TooltipLine::new("Close", format_price(candle.close, price_decimals)));
+    lines.push(TooltipLine::new(
+        "Open",
+        format_price(candle.open, price_decimals),
+    ));
+    lines.push(TooltipLine::new(
+        "High",
+        format_price(candle.high, price_decimals),
+    ));
+    lines.push(TooltipLine::new(
+        "Low",
+        format_price(candle.low, price_decimals),
+    ));
+    lines.push(TooltipLine::new(
+        "Close",
+        format_price(candle.close, price_decimals),
+    ));
     if config.show_change {
         let value = match candle.change() {
             Some(change) => {
@@ -705,7 +722,9 @@ pub fn tooltip_for_hover(
     config: &TooltipConfig,
 ) -> Option<CandleTooltip> {
     let index = hover_index?;
-    candles.get(index).map(|candle| build_tooltip(*candle, config))
+    candles
+        .get(index)
+        .map(|candle| build_tooltip(*candle, config))
 }
 
 /// Index of the candle whose open time is nearest to
@@ -714,7 +733,10 @@ pub fn tooltip_for_hover(
 pub fn nearest_candle_index(candles: &[Candle], target_time_ms: i64) -> Option<usize> {
     let mut best: Option<(usize, u64)> = None;
     for (index, candle) in candles.iter().enumerate() {
-        let distance = candle.open_time_ms.saturating_sub(target_time_ms).unsigned_abs();
+        let distance = candle
+            .open_time_ms
+            .saturating_sub(target_time_ms)
+            .unsigned_abs();
         let is_better = match best {
             Some((_, best_distance)) => distance < best_distance,
             None => true,
@@ -732,7 +754,14 @@ mod tests {
 
     fn sample_candle() -> Candle {
         // 2024-01-15 09:30:00 UTC.
-        Candle::new(1_705_311_000_000, 67_000.0, 67_250.5, 66_900.25, 67_123.45, 1_234.5)
+        Candle::new(
+            1_705_311_000_000,
+            67_000.0,
+            67_250.5,
+            66_900.25,
+            67_123.45,
+            1_234.5,
+        )
     }
 
     #[test]
@@ -743,7 +772,10 @@ mod tests {
         assert_eq!(epoch.day, 1);
         assert_eq!(epoch.weekday_name(), "Thursday");
         assert_eq!(format_time_label(0, 0), "1970-01-01 00:00 UTC");
-        assert_eq!(format_time_label(1_705_311_000_000, 0), "2024-01-15 09:30 UTC");
+        assert_eq!(
+            format_time_label(1_705_311_000_000, 0),
+            "2024-01-15 09:30 UTC"
+        );
         assert_eq!(format_date_label(1_705_311_000_000, 0), "2024-01-15");
         assert_eq!(format_clock_label(1_705_311_000_000, 0), "09:30");
     }
@@ -756,7 +788,10 @@ mod tests {
         assert_eq!(before_epoch.millisecond, 999);
         assert_eq!(before_epoch.weekday_name(), "Wednesday");
         // UTC+06:00 shifts 09:30 UTC to 15:30 local.
-        assert_eq!(format_time_label(1_705_311_000_000, 360), "2024-01-15 15:30 UTC+06:00");
+        assert_eq!(
+            format_time_label(1_705_311_000_000, 360),
+            "2024-01-15 15:30 UTC+06:00"
+        );
         assert_eq!(format_offset_label(-330), "UTC-05:30");
         assert_eq!(format_offset_label(99_999), "UTC+14:00");
         assert_eq!(format_offset_label(-99_999), "UTC-12:00");
@@ -764,8 +799,14 @@ mod tests {
 
     #[test]
     fn time_range_label_spans_interval() {
-        assert_eq!(format_time_range_label(1_705_311_000_000, 15, 0), "2024-01-15 09:30-09:45 UTC");
-        assert_eq!(format_time_range_label(1_705_311_000_000, 0, 0), "2024-01-15 09:30 UTC");
+        assert_eq!(
+            format_time_range_label(1_705_311_000_000, 15, 0),
+            "2024-01-15 09:30-09:45 UTC"
+        );
+        assert_eq!(
+            format_time_range_label(1_705_311_000_000, 0, 0),
+            "2024-01-15 09:30 UTC"
+        );
         // 23:50 + 15m crosses midnight, so both dates appear.
         let late = 1_705_311_000_000 + 14 * 3_600_000 + 20 * 60_000;
         assert_eq!(
@@ -809,7 +850,10 @@ mod tests {
         assert_eq!(tooltip.title, "BTCUSDT \u{b7} 15m");
         assert_eq!(tooltip.direction, CandleDirection::Up);
         assert!(tooltip.direction.is_up());
-        assert_eq!(tooltip.value_for("Time"), Some("2024-01-15 09:30-09:45 UTC"));
+        assert_eq!(
+            tooltip.value_for("Time"),
+            Some("2024-01-15 09:30-09:45 UTC")
+        );
         assert_eq!(tooltip.value_for("Open"), Some("67,000.00"));
         assert_eq!(tooltip.value_for("Close"), Some("67,123.45"));
         assert_eq!(tooltip.value_for("Change"), Some("+123.45 (+0.18%)"));
@@ -900,7 +944,10 @@ mod tests {
         assert_eq!(config.symbol, "BTCUSDT");
         assert_eq!(config.effective_price_decimals(), MAX_DECIMALS);
         assert_eq!(config.effective_utc_offset_minutes(), 360);
-        assert_eq!(tooltip_title(&config).as_deref(), Some("BTCUSDT \u{b7} 15m"));
+        assert_eq!(
+            tooltip_title(&config).as_deref(),
+            Some("BTCUSDT \u{b7} 15m")
+        );
         assert_eq!(tooltip_title(&TooltipConfig::new()), None);
         assert_eq!(format_price(1.5, 99).len(), 14);
     }
