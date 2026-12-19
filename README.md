@@ -55,3 +55,20 @@ until a license file is added.
    project. Same spec, same parity vectors (`parity/`): identical output
    from both variants is a CI gate. Pirbaba problems found are logged in
    `docs/PIRBABA_PROBLEMS.md` and sent to the Pirbaba creator chat.
+
+## Step 4 — recorded-data walk-forward (2026-12-19)
+
+Real recorded BTCUSDT 15m data, 2026-09-01 to 2026-11-30 (8736 candles,
+no gaps), from the Binance public archive (`data.binance.vision`);
+provenance and checksums in `data/MANIFEST.md`. Execution stays
+testnet-only; archive data is backtest-only.
+
+- `trading-bot dataset-verify` — rows, gaps, 15m alignment, SHA-256
+- `trading-bot walk-forward [--csv]` — rolling train 30d / test 7d /
+  step 7d, MA grid selected on train only, out-of-sample metrics,
+  fees 10bps + slippage 5bps per side, sensitivity 0/5/10/15/20 bps
+- Measured on that period: 8 folds, OOS compounded about **-18%** at
+  15bps/side vs buy-and-hold about **-24%**. Negative is the honest
+  result; no profit claim. See `docs/RESULTS_STEP4.md`.
+- Pirbaba parity now also covers the last 480 recorded candles
+  (identical integer-cents output from both variants, CI-gated).

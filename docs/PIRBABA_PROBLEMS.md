@@ -123,3 +123,10 @@ Triage first: 3 agents (reproduce, root-cause, scope) before scaling.
   `close_at` accessor.
 - Recommended agents: 20 (compiler bug), after 3-agent triage
   (bisect the exact size threshold first).
+
+## Step 4 note (2026-12-19)
+No new Pirbaba problem class hit. Parity extended to the last 480
+recorded candles: opens+closes embedded as sixteen 60-element arrays
+(P2 no JSON + P7 array-size trap workarounds combined). The embedding
+scale itself is the dogfood signal: a recorded-data variant cannot
+read its own dataset until P2 (JSON/CSV parsing help) lands.

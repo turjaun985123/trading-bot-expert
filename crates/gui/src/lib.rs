@@ -62,3 +62,15 @@ pub mod gui_replay_state;
 pub mod gui_risk_badge;
 pub mod gui_signal_markers;
 pub mod prop_chart;
+
+// Step 4 modules (100-agent wave, recorded-data walk-forward).
+pub mod gui_wf_dataset_banner;
+pub mod gui_wf_drawdown_panel;
+pub mod gui_wf_fold_rows;
+pub mod gui_wf_fold_selector;
+pub mod gui_wf_metrics_cards;
+pub mod gui_wf_oos_chart;
+pub mod gui_wf_overfit_badge;
+pub mod gui_wf_param_heatmap;
+pub mod gui_wf_report_export;
+pub mod gui_wf_sensitivity_panel;

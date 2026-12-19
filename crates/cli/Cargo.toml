@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
+tbe-backtest = { path = "../backtest" }
 tbe-core = { path = "../core" }
 tbe-risk = { path = "../risk" }
 

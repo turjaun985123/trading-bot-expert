@@ -30,6 +30,8 @@ fn main() -> ExitCode {
         "fetch" => cmd_fetch(rest),
         "replay" => cmd_replay(rest),
         "backtest-summary" | "backtest" => cmd_backtest(rest),
+        "walk-forward" => cmd_walk_forward(rest),
+        "dataset-verify" => cmd_dataset_verify(rest),
         "status" => {
             println!("status=testnet-only");
             println!("symbol=BTCUSDT interval=15m strategy=ma-crossover-9-21");
@@ -47,11 +49,13 @@ fn main() -> ExitCode {
         }
         _ => {
             println!(
-                "usage: trading-bot <fetch|replay|backtest-summary|status|kill|live> [options]"
+                "usage: trading-bot <fetch|replay|backtest-summary|walk-forward|dataset-verify|status|kill|live> [options]"
             );
             println!("  fetch [--limit N] [--out PATH]   Binance testnet BTCUSDT 15m klines");
             println!("  replay [--fixture PATH] [--fast N] [--slow N]");
             println!("  backtest-summary [--fixture PATH] [--fee-bps N] [--slippage-bps N]");
+            println!("  walk-forward [--data PATH] [--train-days N] [--test-days N] [--step-days N] [--fee-bps N] [--slippage-bps N] [--csv]");
+            println!("  dataset-verify [--data PATH]");
             Ok(())
         }
     };
@@ -62,6 +66,128 @@ fn main() -> ExitCode {
             ExitCode::from(3)
         }
     }
+}
+
+const DEFAULT_RECORDED: &str = "data/btcusdt_15m_recorded.csv";
+const RECORDED_SHA256: &str =
+    "d0dd4a9c2d6aea780f46fa0901f757aeb9678faa7c20485ba0c973d5c339a6ff";
+
+fn load_recorded(args: &[String]) -> Result<Vec<tbe_backtest::wf_engine::RecCandle>, String> {
+    let path = opt_value(args, "--data").unwrap_or_else(|| DEFAULT_RECORDED.to_string());
+    let text = std::fs::read_to_string(&path)
+        .map_err(|err| format!("could not read recorded dataset {path}: {err}"))?;
+    tbe_backtest::wf_engine::parse_recorded_csv(&text)
+}
+
+fn cmd_dataset_verify(args: &[String]) -> Result<(), String> {
+    let path = opt_value(args, "--data").unwrap_or_else(|| DEFAULT_RECORDED.to_string());
+    let bytes = std::fs::read(&path)
+        .map_err(|err| format!("could not read recorded dataset {path}: {err}"))?;
+    let hash = tbe_backtest::wf_engine::sha256_hex(&bytes);
+    let candles = load_recorded(args)?;
+    let gaps = tbe_backtest::wf_engine::count_gaps(&candles, INTERVAL_MS);
+    let aligned = candles
+        .iter()
+        .all(|candle| candle.open_time_ms % INTERVAL_MS == 0);
+    println!("dataset={path}");
+    println!("candles={}", candles.len());
+    if let (Some(first), Some(last)) = (candles.first(), candles.last()) {
+        println!("first_open_time_ms={}", first.open_time_ms);
+        println!("last_open_time_ms={}", last.open_time_ms);
+    }
+    println!("gaps={gaps}");
+    println!("aligned_15m={aligned}");
+    println!("sha256={hash}");
+    println!("sha256_matches_manifest={}", hash == RECORDED_SHA256);
+    if gaps > 0 || !aligned {
+        return Err("dataset failed gap/alignment verification".to_string());
+    }
+    Ok(())
+}
+
+fn cmd_walk_forward(args: &[String]) -> Result<(), String> {
+    let candles = load_recorded(args)?;
+    let bars_per_day = 96_usize;
+    let train_days: usize = opt_parse(args, "--train-days", 30)?;
+    let test_days: usize = opt_parse(args, "--test-days", 7)?;
+    let step_days: usize = opt_parse(args, "--step-days", 7)?;
+    let fee_bps: f64 = opt_parse(args, "--fee-bps", 10.0)?;
+    let slippage_bps: f64 = opt_parse(args, "--slippage-bps", 5.0)?;
+    let cost = fee_bps + slippage_bps;
+    let train = train_days * bars_per_day;
+    let test = test_days * bars_per_day;
+    let step = step_days * bars_per_day;
+    let folds = tbe_backtest::wf_engine::walk_forward(&candles, train, test, step, cost);
+    if folds.is_empty() {
+        return Err("not enough candles for one walk-forward fold".to_string());
+    }
+    let csv = args.iter().any(|arg| arg == "--csv");
+    if csv {
+        println!(
+            "fold,fast,slow,train_return_pct,oos_return_pct,oos_trades,oos_win_rate_pct,oos_expectancy_bps,oos_profit_factor,oos_max_drawdown_pct,oos_sharpe"
+        );
+        for fold in &folds {
+            println!(
+                "{},{},{},{:.4},{:.4},{},{:.2},{:.2},{:.4},{:.4},{:.4}",
+                fold.fold,
+                fold.fast,
+                fold.slow,
+                fold.train_return * 100.0,
+                fold.oos.ret * 100.0,
+                fold.oos.trades,
+                fold.oos.win_rate * 100.0,
+                fold.oos.expectancy * 10_000.0,
+                fold.oos.profit_factor,
+                fold.oos.max_drawdown * 100.0,
+                fold.oos.sharpe
+            );
+        }
+        return Ok(());
+    }
+    println!("walk_forward=ok symbol=BTCUSDT interval=15m source=recorded-archive");
+    println!(
+        "candles={} train_days={train_days} test_days={test_days} step_days={step_days} fee_bps={fee_bps} slippage_bps={slippage_bps}",
+        candles.len()
+    );
+    for fold in &folds {
+        println!(
+            "fold={} fast={} slow={} train_pct={:.2} oos_pct={:.2} trades={} win_rate_pct={:.1} expectancy_bps={:.1} profit_factor={:.2} max_dd_pct={:.2} sharpe={:.2}",
+            fold.fold,
+            fold.fast,
+            fold.slow,
+            fold.train_return * 100.0,
+            fold.oos.ret * 100.0,
+            fold.oos.trades,
+            fold.oos.win_rate * 100.0,
+            fold.oos.expectancy * 10_000.0,
+            fold.oos.profit_factor,
+            fold.oos.max_drawdown * 100.0,
+            fold.oos.sharpe
+        );
+    }
+    let oos = tbe_backtest::wf_engine::oos_compounded(&folds);
+    let trades: usize = folds.iter().map(|fold| fold.oos.trades).sum();
+    let wins: usize = folds.iter().map(|fold| fold.oos.wins).sum();
+    println!(
+        "oos_compounded_pct={:.2} folds={} oos_trades={trades} oos_wins={wins}",
+        oos * 100.0,
+        folds.len()
+    );
+    let rows = tbe_backtest::wf_engine::sensitivity(
+        &candles,
+        train,
+        test,
+        step,
+        &[0.0, 5.0, 10.0, 15.0, 20.0],
+    );
+    for (cost_bps, ret) in rows {
+        println!(
+            "sensitivity_cost_bps_per_side={cost_bps:.0} oos_compounded_pct={:.2}",
+            ret * 100.0
+        );
+    }
+    println!("note=measured on recorded Sep-Nov 2026 only; not a profit claim");
+    Ok(())
 }
 
 fn opt_value(args: &[String], name: &str) -> Option<String> {

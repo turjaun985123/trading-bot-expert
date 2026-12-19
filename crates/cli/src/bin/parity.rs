@@ -67,6 +67,91 @@ fn sma_cents_x100(closes: &[i64], period: usize, end: usize) -> i64 {
     sum * 100 / period as i64
 }
 
+fn recorded_slice(path: &str) -> (Vec<i64>, Vec<i64>) {
+    let text = std::fs::read_to_string(path).expect("read recorded dataset");
+    let mut opens = Vec::new();
+    let mut closes = Vec::new();
+    for line in text.lines().skip(1) {
+        let fields: Vec<&str> = line.split(',').collect();
+        if fields.len() == 6 {
+            opens.push(parse_cents(fields[1]));
+            closes.push(parse_cents(fields[4]));
+        }
+    }
+    let start = opens.len().saturating_sub(480);
+    (opens[start..].to_vec(), closes[start..].to_vec())
+}
+
+fn trade_bps(exit: i64, entry: i64) -> i64 {
+    let diff = exit - entry;
+    if diff >= 0 {
+        diff * 10_000 / entry
+    } else {
+        -((-diff) * 10_000 / entry)
+    }
+}
+
+fn print_recorded() {
+    let path = std::env::args()
+        .nth(2)
+        .unwrap_or_else(|| "data/btcusdt_15m_recorded.csv".to_string());
+    let (opens, closes) = recorded_slice(&path);
+    let n = closes.len();
+    let mut crosses = 0_i64;
+    let mut previous = 0_i64;
+    let mut entry: Option<i64> = None;
+    let mut trades = 0_i64;
+    let mut sum_bps = 0_i64;
+    for end in 20..n {
+        let fast = sma_cents_x100(&closes, 9, end);
+        let slow = sma_cents_x100(&closes, 21, end);
+        let current = if fast > slow {
+            1
+        } else if fast < slow {
+            2
+        } else {
+            0
+        };
+        if current != 0 {
+            if previous != 0 && current != previous {
+                crosses += 1;
+                if current == 1 && entry.is_none() && end + 1 < n {
+                    entry = Some(opens[end + 1] * 10_015 / 10_000);
+                } else if current == 2 {
+                    if let Some(entry_price) = entry {
+                        if end + 1 < n {
+                            sum_bps += trade_bps(opens[end + 1] * 9_985 / 10_000, entry_price);
+                            trades += 1;
+                            entry = None;
+                        }
+                    }
+                }
+            }
+            previous = current;
+        }
+    }
+    if let Some(entry_price) = entry {
+        sum_bps += trade_bps(closes[n - 1] * 9_985 / 10_000, entry_price);
+        trades += 1;
+    }
+    let fast = sma_cents_x100(&closes, 9, n - 1);
+    let slow = sma_cents_x100(&closes, 21, n - 1);
+    let signal = if fast > slow {
+        "LONG"
+    } else if fast < slow {
+        "SHORT"
+    } else {
+        "FLAT"
+    };
+    println!("RECORDED_CANDLES={n}");
+    println!("REC_SIGNAL={signal}");
+    println!("REC_SMA_FAST_CENTS_X100={fast}");
+    println!("REC_SMA_SLOW_CENTS_X100={slow}");
+    println!("REC_CROSSES={crosses}");
+    println!("REC_TRADES={trades}");
+    println!("REC_SUM_TRADE_BPS={sum_bps}");
+}
+
 fn main() {
     let path = std::env::args()
         .nth(1)
@@ -109,5 +194,6 @@ fn main() {
     println!("SMA_FAST_CENTS_X100={fast}");
     println!("SMA_SLOW_CENTS_X100={slow}");
     println!("CROSSES={crosses}");
+    print_recorded();
     println!("RISK=OK");
 }

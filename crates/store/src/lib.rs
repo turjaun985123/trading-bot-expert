@@ -75,3 +75,15 @@ pub mod store_integrity;
 pub mod store_path_guard;
 pub mod store_range_query;
 pub mod store_retention_15m;
+
+// Step 4 modules (100-agent wave, recorded-data walk-forward).
+pub mod rec_audit_wf;
+pub mod rec_cache_key;
+pub mod rec_dataset_path;
+pub mod rec_hash_file;
+pub mod rec_import_archive;
+pub mod rec_manifest_write;
+pub mod rec_month_split;
+pub mod rec_range_slice;
+pub mod rec_retention;
+pub mod rec_verify_report;

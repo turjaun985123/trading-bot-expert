@@ -129,3 +129,15 @@ pub mod prop_ma_cross;
 pub mod prop_series;
 pub mod strat_ma_cross_events;
 pub mod strat_ma_cross_state;
+
+// Step 4 modules (100-agent wave, recorded-data walk-forward).
+pub mod ds_alignment;
+pub mod ds_dedupe_merge;
+pub mod ds_gap_scan;
+pub mod ds_ohlc_sanity;
+pub mod ds_period_label;
+pub mod ds_price_range;
+pub mod ds_recorded_csv;
+pub mod ds_sha256;
+pub mod ds_source_manifest;
+pub mod ds_volume_stats;

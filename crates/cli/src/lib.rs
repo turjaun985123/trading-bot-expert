@@ -59,3 +59,15 @@ pub mod cmd_output_format;
 pub mod cmd_replay_args;
 pub mod cmd_replay_table;
 pub mod prop_step3_args;
+
+// Step 4 modules (100-agent wave, recorded-data walk-forward).
+pub mod cmd_dataset_verify_args;
+pub mod cmd_wf_args;
+pub mod cmd_wf_disclaimer;
+pub mod cmd_wf_exit;
+pub mod cmd_wf_fold_table;
+pub mod cmd_wf_help;
+pub mod cmd_wf_report_csv;
+pub mod cmd_wf_report_text;
+pub mod cmd_wf_sensitivity_args;
+pub mod cmd_wf_summary_line;
