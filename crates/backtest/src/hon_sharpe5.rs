@@ -266,7 +266,7 @@ mod tests {
         assert_eq!(BARS_PER_YEAR, 35_040);
         assert_close(RISK_FREE_PER_BAR, 0.0);
         assert_close(annualisation_factor(), 35_040.0_f64.sqrt());
-        assert!((annualisation_factor() - 187.188).abs() < 0.001);
+        assert!((annualisation_factor() - 187.190).abs() < 0.001);
         let statement = assumption_statement();
         assert!(statement.contains("96 bars/day"));
         assert!(statement.contains("365 days/year"));

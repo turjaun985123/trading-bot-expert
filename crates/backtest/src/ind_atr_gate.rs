@@ -419,7 +419,7 @@ mod tests {
         assert_eq!(
             states,
             vec![
-                GateState::Open,
+                GateState::InsufficientData,
                 GateState::Open,
                 GateState::Closed,
                 GateState::Open

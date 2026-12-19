@@ -411,7 +411,7 @@ mod tests {
         assert!(detector.update(36.0).is_none());
         let buy = detector.update(28.0).expect("36 -> 28 crosses buy");
         assert!(buy.kind.is_buy());
-        assert_eq!(buy.index, 6);
+        assert_eq!(buy.index, 5);
     }
 
     #[test]

@@ -321,10 +321,10 @@ mod tests {
         assert!(gate_passes(RegimeGate::AtrCalm, &base));
 
         let mut rising = base;
-        rising.ema_now = 100.0 + f64::EPSILON;
+        rising.ema_now = 100.0 + 1e-9;
         assert!(gate_passes(RegimeGate::EmaSlopeUp, &rising));
         let mut calmer = base;
-        calmer.adx14 = ADX_RANGING_MAX - f64::EPSILON;
+        calmer.adx14 = ADX_RANGING_MAX - 1e-9;
         assert!(gate_passes(RegimeGate::AdxRanging, &calmer));
         let mut all_open = calmer;
         all_open.ema_now = rising.ema_now;

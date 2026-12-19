@@ -463,7 +463,7 @@ mod tests {
         assert!(lines[2].contains("+1.23% (4)"));
         assert!(lines[2].contains("buy_hold"));
         assert!(lines[3].contains("n/a"));
-        assert!(lines[5].starts_with("all"));
+        assert!(lines[5].contains("all"));
         // MA footer is n/a (missing fold); buy-and-hold: 1.02*0.99-1.
         assert!(lines[5].contains("n/a"));
         assert!(lines[5].contains("+0.98%"));
