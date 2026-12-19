@@ -354,7 +354,7 @@ fn validate_series(candles: &[CandleRow]) -> Result<(), String> {
         return Err("no candles".to_string());
     }
     for (index, candle) in candles.iter().enumerate() {
-        if !candle.open_time_ms.is_multiple_of(INTERVAL_MS) {
+        if candle.open_time_ms.rem_euclid(INTERVAL_MS) != 0 {
             return Err(format!("bar {index}: open_time not 15m-aligned"));
         }
         let sane = candle.high >= candle.low
