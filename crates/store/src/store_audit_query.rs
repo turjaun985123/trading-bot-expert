@@ -443,8 +443,7 @@ pub fn filter_entries<'a>(
     let start = filter.offset.min(matched.len());
     let end = match filter.limit {
         Some(limit) => start
-            .checked_add(limit)
-            .unwrap_or(usize::MAX)
+            .saturating_add(limit)
             .min(matched.len()),
         None => matched.len(),
     };

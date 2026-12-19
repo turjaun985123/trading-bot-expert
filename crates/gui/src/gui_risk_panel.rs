@@ -313,16 +313,12 @@ impl RiskPanelState {
             .peak_equity
             .max(previous_peak)
             .max(self.metrics.equity);
-        self.update_count = self.update_count.checked_add(1).unwrap_or(u64::MAX);
+        self.update_count = self.update_count.saturating_add(1);
     }
 
     /// Record one additional open position, saturating at `u32::MAX`.
     pub fn note_position_opened(&mut self) {
-        self.metrics.open_positions = self
-            .metrics
-            .open_positions
-            .checked_add(1)
-            .unwrap_or(u32::MAX);
+        self.metrics.open_positions = self.metrics.open_positions.saturating_add(1);
     }
 
     /// Record one closed position, never dropping below zero.

@@ -250,7 +250,7 @@ pub fn generate_candles(
             .unwrap_or(i64::MAX)
             .checked_mul(interval)
             .unwrap_or(i64::MAX);
-        let open_time_ms = start_time_ms.checked_add(offset).unwrap_or(i64::MAX);
+        let open_time_ms = start_time_ms.saturating_add(offset);
         candles.push(Candle::new(open_time_ms, open, high, low, close, volume));
         price = close;
     }

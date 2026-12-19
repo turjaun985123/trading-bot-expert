@@ -327,7 +327,7 @@ impl KillSwitch {
             KillSwitchState::CoolingDown => self.cooldown_until_ms,
             KillSwitchState::Acknowledged => self
                 .last_event_ms
-                .map(|at| at.checked_add(self.config.cooldown_ms).unwrap_or(u64::MAX)),
+                .map(|at| at.saturating_add(self.config.cooldown_ms)),
             _ => None,
         }
     }
@@ -353,7 +353,7 @@ impl KillSwitch {
                 to: KillSwitchState::Tripped,
             });
         }
-        self.trip_count = self.trip_count.checked_add(1).unwrap_or(u32::MAX);
+        self.trip_count = self.trip_count.saturating_add(1);
         self.last_reason = Some(reason);
         self.last_source = Some(source);
         self.last_trip_ms = Some(now_ms);
@@ -398,9 +398,7 @@ impl KillSwitch {
                 to: KillSwitchState::CoolingDown,
             });
         }
-        let deadline = now_ms
-            .checked_add(self.config.cooldown_ms)
-            .unwrap_or(u64::MAX);
+        let deadline = now_ms.saturating_add(self.config.cooldown_ms);
         self.cooldown_until_ms = Some(deadline);
         self.record(from, KillSwitchState::CoolingDown, None, source, now_ms);
         Ok(self.state)

@@ -228,7 +228,7 @@ impl AlertList {
         created_unix_secs: i64,
     ) -> u64 {
         let id = self.next_id;
-        self.next_id = self.next_id.checked_add(1).unwrap_or(u64::MAX);
+        self.next_id = self.next_id.saturating_add(1);
         let trimmed_title = title.trim();
         let alert = Alert {
             id,
