@@ -259,7 +259,7 @@ pub fn sort_candles_by_open_time(candles: &mut [Candle]) {
 /// order. This direction is for presentation; indicator math should use
 /// [`sort_candles_by_open_time`].
 pub fn sort_candles_by_open_time_desc(candles: &mut [Candle]) {
-    candles.sort_by(|a, b| b.open_time_ms.cmp(&a.open_time_ms));
+    candles.sort_by_key(|c| std::cmp::Reverse(c.open_time_ms));
 }
 
 /// Sorts candles in place in the requested `order`.

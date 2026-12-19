@@ -91,9 +91,7 @@ impl SmaStream {
 
     /// Clear all state, returning to warmup with the same period.
     pub fn reset(&mut self) {
-        for slot in &mut self.buf {
-            *slot = 0.0;
-        }
+        self.buf.fill(0.0);
         self.next = 0;
         self.seen = 0;
         self.sum = 0.0;
