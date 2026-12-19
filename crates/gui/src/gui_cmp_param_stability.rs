@@ -355,7 +355,7 @@ mod tests {
         let selections = labels
             .iter()
             .enumerate()
-            .map(|(i, l)| sel(i, *l, None))
+            .map(|(i, l)| sel(i, l, None))
             .collect();
         ParamStabilityPanel::new("MA crossover", selections)
     }

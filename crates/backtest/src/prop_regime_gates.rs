@@ -174,7 +174,7 @@ mod tests {
         }
 
         fn next_bool(&mut self) -> bool {
-            self.next_u64() % 2 == 0
+            self.next_u64().is_multiple_of(2)
         }
 
         /// Uniform value in `[0, 1)`.

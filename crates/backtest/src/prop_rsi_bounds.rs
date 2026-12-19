@@ -287,7 +287,7 @@ mod tests {
         assert_close(rsi_from_averages(-5.0, -5.0), RSI_FLAT_NEUTRAL);
         // Extreme ratios approach but never escape the bounds.
         let high = rsi_from_averages(1e12, 1e-12);
-        assert!(high <= RSI_MAX && high > 99.0);
+        assert!((99.0..=RSI_MAX).contains(&high));
         let low = rsi_from_averages(1e-12, 1e12);
         assert!(low >= RSI_MIN && low < 1.0);
     }
