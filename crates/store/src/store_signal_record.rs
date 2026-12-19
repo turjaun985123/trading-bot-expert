@@ -414,18 +414,20 @@ impl SignalRecord {
         let mut record = SignalRecord::new(
             id,
             timestamp_ms,
-            &fields[2],
-            &fields[3],
+            &unescape_field(&fields[2]),
+            &unescape_field(&fields[3]),
             direction,
             confidence,
             reference_price,
         )
         .map_err(|_| SignalRecordError::MalformedLine)?;
-        record = record.with_timeframe(&fields[7]).with_reason(&fields[8]);
+        record = record
+            .with_timeframe(&unescape_field(&fields[7]))
+            .with_reason(&unescape_field(&fields[8]));
         if !fields[9].is_empty() {
             for tag in split_escaped(&fields[9], ',') {
                 record = record
-                    .add_tag(&tag)
+                    .add_tag(&unescape_field(&tag))
                     .map_err(|_| SignalRecordError::MalformedLine)?;
             }
         }
@@ -436,7 +438,7 @@ impl SignalRecord {
                     return Err(SignalRecordError::MalformedLine);
                 }
                 record = record
-                    .add_metadata(&parts[0], &parts[1])
+                    .add_metadata(&unescape_field(&parts[0]), &unescape_field(&parts[1]))
                     .map_err(|_| SignalRecordError::MalformedLine)?;
             }
         }
@@ -462,10 +464,37 @@ pub fn escape_field(value: &str) -> String {
     out
 }
 
+/// Resolve separator escapes left over after nested splitting.
+///
+/// Only `\\|`, `\\,`, `\\;`, and `\\=` are resolved here; backslash
+/// and newline escapes are already resolved by [`split_escaped`].
+pub fn unescape_field(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    let mut chars = value.chars();
+    while let Some(ch) = chars.next() {
+        if ch == '\\' {
+            match chars.next() {
+                Some(other @ ('|' | ',' | ';' | '=')) => out.push(other),
+                Some(other) => {
+                    out.push('\\');
+                    out.push(other);
+                }
+                None => out.push('\\'),
+            }
+        } else {
+            out.push(ch);
+        }
+    }
+    out
+}
+
 /// Split on unescaped `separator`, resolving backslash escapes.
 ///
-/// A trailing lone backslash is kept literally. Empty input yields one
-/// empty field, matching `str::split` behaviour.
+/// Only escapes for `separator` itself (plus `\\\\`, `\\n`, `\\r`) are
+/// resolved; escapes for other separators are preserved so nested fields
+/// (tags, metadata) can be split again afterwards. A trailing lone
+/// backslash is kept literally. Empty input yields one empty field,
+/// matching `str::split` behaviour.
 pub fn split_escaped(input: &str, separator: char) -> Vec<String> {
     let mut fields = Vec::new();
     let mut current = String::new();
@@ -475,7 +504,12 @@ pub fn split_escaped(input: &str, separator: char) -> Vec<String> {
             match chars.next() {
                 Some('n') => current.push('\n'),
                 Some('r') => current.push('\r'),
-                Some(other) => current.push(other),
+                Some('\\') => current.push('\\'),
+                Some(other) if other == separator => current.push(other),
+                Some(other) => {
+                    current.push('\\');
+                    current.push(other);
+                }
                 None => current.push('\\'),
             }
         } else if ch == separator {

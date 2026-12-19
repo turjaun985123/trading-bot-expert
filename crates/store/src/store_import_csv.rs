@@ -468,7 +468,11 @@ pub fn parse_csv_with_config(text: &str, config: &CsvConfig) -> Result<Vec<CsvRo
             continue;
         }
 
-        if ch == config.quote && field.is_empty() && !field_quoted {
+        if ch == config.quote
+            && !field_quoted
+            && (field.is_empty() || (config.trim_fields && field.trim().is_empty()))
+        {
+            field.clear();
             in_quotes = true;
             field_quoted = true;
             row_started = true;
@@ -485,6 +489,9 @@ pub fn parse_csv_with_config(text: &str, config: &CsvConfig) -> Result<Vec<CsvRo
         } else if ch == '\n' {
             finish_row!();
             line = line.saturating_add(1);
+        } else if config.trim_fields && field_quoted && ch.is_whitespace() {
+            // Padding after a closing quote is trimmed away.
+            row_started = true;
         } else {
             field.push(ch);
             row_started = true;
