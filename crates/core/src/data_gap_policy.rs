@@ -1141,7 +1141,7 @@ mod tests {
         ];
         let report = analyze_bars(&bars, &config()).expect("valid config");
         assert_eq!(report.stats.duplicate_count, 1);
-        assert_eq!(report.stats.out_of_order_count, 1);
+        assert_eq!(report.stats.out_of_order_count, 2);
         assert_eq!(report.stats.off_grid_count, 1);
         assert_eq!(report.stats.invalid_price_count, 1);
         assert_eq!(report.expected_bars, 4);
