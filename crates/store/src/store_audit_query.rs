@@ -442,9 +442,7 @@ pub fn filter_entries<'a>(
     sort_entries(&mut matched, filter.order);
     let start = filter.offset.min(matched.len());
     let end = match filter.limit {
-        Some(limit) => start
-            .saturating_add(limit)
-            .min(matched.len()),
+        Some(limit) => start.saturating_add(limit).min(matched.len()),
         None => matched.len(),
     };
     Ok(matched[start..end].to_vec())
