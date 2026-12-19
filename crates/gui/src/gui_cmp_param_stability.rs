@@ -383,7 +383,7 @@ mod tests {
             .collect();
         sels.push(sel(2, "MA 5/30", Some(0.03)));
         sels.push(sel(3, "MA 9/21", None));
-        let panel = ParamStabilityPanel::new("MA crossover", selections);
+        let panel = ParamStabilityPanel::new("MA crossover", sels);
         assert_eq!(panel.distinct_params(), 2);
         let modal = panel.modal().expect("modal row");
         assert_eq!(modal.label, "MA 9/21");

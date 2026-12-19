@@ -421,8 +421,10 @@ mod tests {
 
     #[test]
     fn byte_cap_demotes_oldest_hot_and_reports_overage() {
-        let mut policy = RetentionPolicy5::default();
-        policy.max_hot_bytes = Some(1_000);
+        let mut policy = RetentionPolicy5 {
+            max_hot_bytes: Some(1_000),
+            ..RetentionPolicy5::default()
+        };
         let plan = plan_retention5(&step5_months(), ym(2026, 11), &policy);
         // 1200 hot bytes, cap 1000: two oldest demote, none deleted.
         assert_eq!(plan.count(RetentionAction5::DemoteToArchive), 2);
@@ -454,14 +456,20 @@ mod tests {
         assert_eq!((empty.hot_bytes, empty.delete_bytes), (0, 0));
 
         assert!(RetentionPolicy5::default().validate().is_ok());
-        let mut bad = RetentionPolicy5::default();
-        bad.hot_months = 0;
+        let bad = RetentionPolicy5 {
+            hot_months: 0,
+            ..RetentionPolicy5::default()
+        };
         assert!(bad.validate().is_err());
-        let mut bad = RetentionPolicy5::default();
-        bad.hot_months = bad.keep_months + 1;
+        let bad = RetentionPolicy5 {
+            hot_months: RetentionPolicy5::default().keep_months + 1,
+            ..RetentionPolicy5::default()
+        };
         assert!(bad.validate().is_err());
-        let mut bad = RetentionPolicy5::default();
-        bad.max_hot_bytes = Some(0);
+        let bad = RetentionPolicy5 {
+            max_hot_bytes: Some(0),
+            ..RetentionPolicy5::default()
+        };
         assert!(bad.validate().is_err());
         assert!(RetentionAction5::KeepHot.retains_data());
         assert!(!RetentionAction5::DeleteCandidate.retains_data());

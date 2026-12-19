@@ -189,8 +189,7 @@ pub fn month_start_candle_index(label: &str) -> Option<usize> {
 /// Whether `open_time_ms` is an expected candle open time in the dataset:
 /// inside the period bounds and aligned to a fifteen-minute boundary.
 pub fn is_expected_open_time_ms(open_time_ms: i64) -> bool {
-    open_time_ms >= DATASET_FIRST_OPEN_TIME_MS
-        && open_time_ms < DATASET_END_MS_EXCLUSIVE
+    (DATASET_FIRST_OPEN_TIME_MS..DATASET_END_MS_EXCLUSIVE).contains(&open_time_ms)
         && (open_time_ms - DATASET_FIRST_OPEN_TIME_MS).rem_euclid(INTERVAL_MS) == 0
 }
 
