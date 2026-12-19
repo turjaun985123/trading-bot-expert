@@ -198,10 +198,10 @@ mod tests {
             median_return(&[0.10, -0.20, 0.05, 0.15]).expect("valid"),
             0.075,
         );
-        // Eight folds, as in Step 4: sorted middle pair is -0.02, -0.01.
+        // Eight folds, as in Step 4: sorted middle pair is -0.04, -0.02.
         let folds = [-0.04, 0.02, -0.06, -0.01, 0.03, -0.05, -0.02, -0.06];
         let stats = aggregate(&folds).expect("valid");
-        close(stats.median_return, -0.015);
+        close(stats.median_return, -0.03);
         close(stats.min_return, -0.06);
         close(stats.max_return, 0.03);
         assert!(stats.is_consistent());

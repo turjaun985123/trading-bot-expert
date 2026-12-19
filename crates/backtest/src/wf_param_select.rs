@@ -270,7 +270,10 @@ mod tests {
         );
         assert_eq!(
             ma_grid(&[9, 9, 0, 30], &[21, 21, 10]),
-            vec![MaParams { fast: 9, slow: 21 }]
+            vec![
+                MaParams { fast: 9, slow: 10 },
+                MaParams { fast: 9, slow: 21 }
+            ]
         );
     }
 
