@@ -1,29 +1,38 @@
 // Trading Bot Expert — Pirbaba variant (Banglish), Step 3.
 // BTCUSDT 15m MA crossover (fast 9 / slow 21) over the same fixture as
-// the Rust variant. Close prices in integer cents are embedded as an
-// array literal because Pirbaba std has no JSON helper yet — see
-// docs/PIRBABA_PROBLEMS.md (P2). Fixture is synthetic testnet-shaped.
-// Binance Spot testnet only; no API keys, no orders, no live trading.
+// the Rust variant. Close prices in integer cents are embedded as array
+// literals because Pirbaba std has no JSON helper yet (P2), split into
+// two 60-element arrays because a 120-element array literal hit
+// "array index out of bounds" at runtime on v0.9.0 (P7, CI 50510088117).
+// Fixture is synthetic testnet-shaped. Testnet only; no keys, no orders.
 byabohar std;
 
-kaj sma_cents_x100(closes: &[songkhya; 120], period: songkhya, end: songkhya) -> songkhya {
+kaj close_at(a: &[songkhya; 60], b: &[songkhya; 60], i: songkhya) -> songkhya {
+  jodi i < 60 {
+    ferot a[i];
+  }
+  ferot b[i - 60];
+}
+
+kaj sma_cents_x100(a: &[songkhya; 60], b: &[songkhya; 60], period: songkhya, end: songkhya) -> songkhya {
   dhoro bodlano sum: songkhya = 0;
   dhoro bodlano i: songkhya = end - period + 1;
   jotokkhon i <= end {
-    sum = sum + closes[i];
+    sum = sum + close_at(a, b, i);
     i = i + 1;
   }
   ferot sum * 100 / period;
 }
 
 kaj mul() -> songkhya {
-  dhoro closes: [songkhya; 120] = [8664000, 8667673, 8671267, 8674709, 8677929, 8680866, 8683469, 8685699, 8687531, 8688955, 8689975, 8690608, 8690887, 8690853, 8690561, 8690072, 8689451, 8688768, 8688091, 8687484, 8687007, 8686711, 8686636, 8686810, 8687250, 8687956, 8688916, 8690105, 8691486, 8693010, 8694619, 8696252, 8697842, 8699320, 8700621, 8701685, 8702459, 8702898, 8702971, 8702658, 8701956, 8700872, 8699432, 8697671, 8695641, 8693402, 8691021, 8688573, 8686136, 8683788, 8681603, 8679652, 8677995, 8676686, 8675763, 8675252, 8675165, 8675499, 8676236, 8677345, 8678785, 8680500, 8682430, 8684507, 8686662, 8688825, 8690929, 8692912, 8694721, 8696312, 8697655, 8698730, 8699533, 8700073, 8700372, 8700466, 8700400, 8700228, 8700013, 8699819, 8699712, 8699759, 8700018, 8700545, 8701382, 8702564, 8704110, 8706027, 8708306, 8710925, 8713849, 8717029, 8720406, 8723913, 8727476, 8731018, 8734463, 8737735, 8740763, 8743487, 8745854, 8747823, 8749369, 8750479, 8751155, 8751414, 8751287, 8750816, 8750056, 8749068, 8747920, 8746684, 8745430, 8744229, 8743143, 8742228, 8741531, 8741087, 8740916, 8741027];
+  dhoro closes_a: [songkhya; 60] = [8664000, 8667673, 8671267, 8674709, 8677929, 8680866, 8683469, 8685699, 8687531, 8688955, 8689975, 8690608, 8690887, 8690853, 8690561, 8690072, 8689451, 8688768, 8688091, 8687484, 8687007, 8686711, 8686636, 8686810, 8687250, 8687956, 8688916, 8690105, 8691486, 8693010, 8694619, 8696252, 8697842, 8699320, 8700621, 8701685, 8702459, 8702898, 8702971, 8702658, 8701956, 8700872, 8699432, 8697671, 8695641, 8693402, 8691021, 8688573, 8686136, 8683788, 8681603, 8679652, 8677995, 8676686, 8675763, 8675252, 8675165, 8675499, 8676236, 8677345];
+  dhoro closes_b: [songkhya; 60] = [8678785, 8680500, 8682430, 8684507, 8686662, 8688825, 8690929, 8692912, 8694721, 8696312, 8697655, 8698730, 8699533, 8700073, 8700372, 8700466, 8700400, 8700228, 8700013, 8699819, 8699712, 8699759, 8700018, 8700545, 8701382, 8702564, 8704110, 8706027, 8708306, 8710925, 8713849, 8717029, 8720406, 8723913, 8727476, 8731018, 8734463, 8737735, 8740763, 8743487, 8745854, 8747823, 8749369, 8750479, 8751155, 8751414, 8751287, 8750816, 8750056, 8749068, 8747920, 8746684, 8745430, 8744229, 8743143, 8742228, 8741531, 8741087, 8740916, 8741027];
   dhoro bodlano crosses: songkhya = 0;
   dhoro bodlano prev: songkhya = 0;
   dhoro bodlano i: songkhya = 20;
   jotokkhon i < 120 {
-    dhoro fast: songkhya = sma_cents_x100(&closes, 9, i);
-    dhoro slow: songkhya = sma_cents_x100(&closes, 21, i);
+    dhoro fast: songkhya = sma_cents_x100(&closes_a, &closes_b, 9, i);
+    dhoro slow: songkhya = sma_cents_x100(&closes_a, &closes_b, 21, i);
     dhoro bodlano cur: songkhya = 0;
     jodi fast > slow {
       cur = 1;
@@ -40,11 +49,11 @@ kaj mul() -> songkhya {
     }
     i = i + 1;
   }
-  dhoro fast_last: songkhya = sma_cents_x100(&closes, 9, 119);
-  dhoro slow_last: songkhya = sma_cents_x100(&closes, 21, 119);
-  dhoro a: songkhya = chhapao_line("SYMBOL=BTCUSDT");
-  dhoro b: songkhya = chhapao_line("INTERVAL=15m");
-  dhoro c: songkhya = chhapao_line("CANDLES=120");
+  dhoro fast_last: songkhya = sma_cents_x100(&closes_a, &closes_b, 9, 119);
+  dhoro slow_last: songkhya = sma_cents_x100(&closes_a, &closes_b, 21, 119);
+  dhoro p: songkhya = chhapao_line("SYMBOL=BTCUSDT");
+  dhoro q: songkhya = chhapao_line("INTERVAL=15m");
+  dhoro r: songkhya = chhapao_line("CANDLES=120");
   jodi fast_last > slow_last {
     dhoro d: songkhya = chhapao_line("SIGNAL=LONG");
   } nahole jodi fast_last < slow_last {

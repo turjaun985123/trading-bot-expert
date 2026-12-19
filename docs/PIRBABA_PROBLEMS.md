@@ -97,3 +97,29 @@ Triage first: 3 agents (reproduce, root-cause, scope) before scaling.
 - Note: live testnet fetch from the build VM returned HTTP 451
   (2026-12-19); that is a network/region restriction, not a Pirbaba bug.
   The CI fixture is synthetic testnet-shaped and labelled as such.
+
+## P7 — 120-element array literal: runtime "array index out of bounds" (hit in Step 3 CI)
+- Hit in CI run 50510088117 (2026-12-19), Pirbaba v0.9.0: the Banglish
+  variant embedded 120 fixture close prices as `[songkhya; 120]` and
+  indexed `closes[i]` for i in 20..120 (all in bounds). Runtime failed:
+  `error at 18426:44 / EN: array index out of bounds / Banglish:
+  array-er shimar baire suchok`, exit 1, no output.
+- Minimal repro shape:
+  ```pirbaba
+  byabohar std;
+  kaj mul() -> songkhya {
+    dhoro a: [songkhya; 120] = [/* 120 integer literals */];
+    dhoro bodlano i: songkhya = 20;
+    jotokkhon i < 120 { dhoro x: songkhya = a[i]; i = i + 1; }
+    ferot 0;
+  }
+  ```
+- Expected: in-bounds indexing works for any declared array size, or a
+  clear compile-time error naming a size limit.
+- Actual: runtime OOB trap on in-bounds indices (12-element arrays
+  worked in Step 2; suspect a size/capacity limit or literal lowering bug).
+- Severity: high — any real data table over the limit traps at runtime.
+- Workaround in this repo: split into two `[songkhya; 60]` arrays with a
+  `close_at` accessor.
+- Recommended agents: 20 (compiler bug), after 3-agent triage
+  (bisect the exact size threshold first).
