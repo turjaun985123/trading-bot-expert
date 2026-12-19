@@ -403,7 +403,12 @@ mod tests {
         incomplete.candles -= 96;
         let mut unverified = full_month(2026, 2);
         unverified.checksum_verified = false;
-        let months = vec![referenced, incomplete.clone(), unverified, full_month(2027, 1)];
+        let months = vec![
+            referenced,
+            incomplete.clone(),
+            unverified,
+            full_month(2027, 1),
+        ];
         let plan = plan_retention5(&months, ym(2029, 6), &RetentionPolicy5::default());
         assert_eq!(plan.decisions[0].action, RetentionAction5::ProtectedByRun);
         assert_eq!(plan.decisions[1].action, RetentionAction5::HoldForReview);
