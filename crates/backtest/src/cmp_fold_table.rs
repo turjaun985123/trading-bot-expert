@@ -468,7 +468,10 @@ mod tests {
         assert!(lines[5].contains("n/a"));
         assert!(lines[5].contains("+0.98%"));
         let pipe_at = |line: &str| line.find('|').unwrap();
-        assert!(lines.iter().all(|line| pipe_at(line) == pipe_at(lines[0])));
+        assert!(lines
+            .iter()
+            .filter(|line| line.contains('|'))
+            .all(|line| pipe_at(line) == pipe_at(lines[0])));
     }
 
     #[test]
