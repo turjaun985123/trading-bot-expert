@@ -50,7 +50,7 @@ pub fn sma_series(values: &[f64], period: usize) -> Vec<Option<f64>> {
             }
         }
         if i + 1 >= period && non_finite == 0 {
-            if (i + 1) % period == 0 {
+            if (i + 1).is_multiple_of(period) {
                 // Periodic exact refresh bounds sliding-sum drift.
                 window_sum = values[i + 1 - period..=i].iter().sum();
             }

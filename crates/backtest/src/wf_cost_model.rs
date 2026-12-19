@@ -230,7 +230,7 @@ mod tests {
         // 0.9985^2 = 0.99700225; a flat trade loses ~29.98 bps net.
         assert_close(model.round_trip_retention_factor(), 0.99700225);
         assert_close(model.net_round_trip_return(0.0), -0.00299775);
-        assert_close(model.breakeven_gross_return(), 0.003006763_525_358_113_8);
+        assert_close(model.breakeven_gross_return(), 0.003_006_763_525_358_113_8);
     }
 
     #[test]
