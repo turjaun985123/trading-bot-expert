@@ -155,7 +155,7 @@ pub fn annotate_grid(grid_size: usize, total_grid_size: usize) -> GridAnnotation
 pub fn rank_strategies(results: &[StrategyResult]) -> Vec<RankedEntry> {
     let total = total_grid_size(results);
     let mut sorted: Vec<StrategyResult> = results.to_vec();
-    sorted.sort_by(|a, b| compare_results(a, b));
+    sorted.sort_by(compare_results);
     sorted
         .into_iter()
         .enumerate()

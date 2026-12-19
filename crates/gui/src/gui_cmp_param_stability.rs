@@ -383,7 +383,7 @@ mod tests {
             .collect();
         sels.push(sel(2, "MA 5/30", Some(0.03)));
         sels.push(sel(3, "MA 9/21", None));
-        let panel = ParamStabilityPanel::new("MA crossover", sels);
+        let panel = ParamStabilityPanel::new("MA crossover", selections);
         assert_eq!(panel.distinct_params(), 2);
         let modal = panel.modal().expect("modal row");
         assert_eq!(modal.label, "MA 9/21");
@@ -426,7 +426,7 @@ mod tests {
     fn every_fold_different_is_unstable() {
         let selections: Vec<FoldSelection> =
             (0..10).map(|i| sel(i, &format!("P{i}"), None)).collect();
-        let panel = ParamStabilityPanel::new("MA crossover", sels);
+        let panel = ParamStabilityPanel::new("MA crossover", selections);
         assert_eq!(panel.distinct_params(), 10);
         assert!(close(panel.stability_score(), 0.1));
         assert_eq!(panel.verdict(), StabilityVerdict::Unstable);

@@ -148,10 +148,7 @@ pub fn plan_folds(
     }
     let mut folds = Vec::new();
     let mut train_start = 0usize;
-    loop {
-        let Some(train_end) = train_start.checked_add(train_bars) else {
-            break;
-        };
+    while let Some(train_end) = train_start.checked_add(train_bars) {
         let Some(test_end) = train_end.checked_add(test_bars) else {
             break;
         };

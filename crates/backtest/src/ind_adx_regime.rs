@@ -388,7 +388,7 @@ mod tests {
         assert!(adx_ranging_gate_open(adx[n - 1]));
         // Alternating bars: +DM and -DM cancel over time.
         let (mut highs, mut lows, mut closes) = (Vec::new(), Vec::new(), Vec::new());
-        for i in 0..80 {
+        for i in 0..80_usize {
             let shift = if i.is_multiple_of(2) { 0.0 } else { 2.0 };
             highs.push(110.0 + shift);
             lows.push(100.0 + shift);
