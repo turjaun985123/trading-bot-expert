@@ -143,3 +143,17 @@ read its own dataset until P2 (JSON/CSV parsing help) lands.
   the proven 2-array accessor shape.
 - Recommended agents: 20 (compiler bug/diagnostics), after 3-agent
   triage to bisect parameter-count vs locals vs file-size threshold.
+
+## Step 5 note (2026-12-19)
+
+- Dataset extended to 12 months (35,040 candles); parity slice remains
+  the last 120 recorded candles, now with an RSI(14)+ATR-regime integer
+  summary. High/low arrays embedded as additional 60-element literals
+  (P7 workaround); no many-parameter accessor used (P8 workaround).
+- P2 JSON / P3 HTTP landed in pirbaba-lang main (`298e7bd3`) but CI
+  installs the released v0.9.0 binary, so the variant still does not
+  depend on unreleased std. Adoption waits for a Pirbaba release
+  containing JSON/HTTP.
+- No new Pirbaba problem was hit while writing the Step 5 parity slice;
+  if CI surfaces one, it will be logged here as P9 with repro and
+  recommended agent count.

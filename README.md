@@ -72,3 +72,24 @@ testnet-only; archive data is backtest-only.
   result; no profit claim. See `docs/RESULTS_STEP4.md`.
 - Pirbaba parity now also covers the last 120 recorded candles
   (identical integer-cents output from both variants, CI-gated).
+
+## Step 5 — strategy depth: RSI reversion + regime filter (2026-12-19)
+
+Recorded dataset extended to 12 months (2025-12-01 to 2026-11-30,
+35,040 candles, Binance public archive, all monthly zip checksums
+verified; provenance in `data/MANIFEST.md`). Four families through the
+same walk-forward gate (train 30d / test 7d / step 7d, 47 folds,
+parameters selected on train only, fees 10bps + slippage 5bps per side):
+
+- `trading-bot strategy-compare [--strategy ma|rsi|rsi-regime|buy-hold|all] [--csv] [--folds]`
+- MA crossover (15 pairs), RSI mean-reversion (12 combos), RSI + regime
+  filter — EMA200 slope / ADX14 ranging / ATR gate (36 combos) — and
+  buy-and-hold benchmark. 63 combinations x 47 selection events:
+  best-of-grid bias applies and is reported, not hidden.
+- Pass gate: compounded out-of-sample return positive after costs.
+  Measured on this period: MA about -53.9%, RSI about -53.3%,
+  RSI+regime about -21.7%, buy-and-hold about -41.5% — **all fail the
+  gate**. The regime filter loses materially less, but negative is
+  negative; no profit claim. See `docs/RESULTS_STEP5.md`.
+- Pirbaba parity now also covers an RSI+ATR-regime integer summary over
+  the last 120 recorded candles (identical output, CI-gated).

@@ -141,3 +141,15 @@ pub mod ds_recorded_csv;
 pub mod ds_sha256;
 pub mod ds_source_manifest;
 pub mod ds_volume_stats;
+
+// Step 5 modules (100-agent wave, RSI reversion + regime filter).
+pub mod ds2_archive_manifest;
+pub mod ds2_checksum_verify;
+pub mod ds2_drawdown_periods;
+pub mod ds2_gap_report;
+pub mod ds2_microsecond_ts;
+pub mod ds2_monthly_returns;
+pub mod ds2_price_normalize;
+pub mod ds2_regime_segments;
+pub mod ds2_volatility_regime;
+pub mod ds2_year_coverage;

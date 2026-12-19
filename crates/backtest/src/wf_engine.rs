@@ -468,11 +468,11 @@ mod tests {
     #[test]
     fn recorded_dataset_shape_and_hash() {
         let candles = parse_recorded_csv(RECORDED).expect("recorded csv parses");
-        assert_eq!(candles.len(), 8736);
+        assert_eq!(candles.len(), 35_040);
         assert_eq!(count_gaps(&candles, 900_000), 0);
         assert_eq!(
             sha256_hex(RECORDED.as_bytes()),
-            "d0dd4a9c2d6aea780f46fa0901f757aeb9678faa7c20485ba0c973d5c339a6ff"
+            "c9a96984ce4b62734d082091c1778f9b5292aef49c9f6c383292210d2c0a6251"
         );
     }
 
@@ -485,9 +485,12 @@ mod tests {
 
     #[test]
     fn walk_forward_recorded_oos_measured() {
-        let candles = parse_recorded_csv(RECORDED).expect("recorded csv parses");
+        // Step 4 measured period: Sep-Nov 2026, the last 8,736 candles
+        // of the 12-month Step 5 dataset (tail rows unchanged).
+        let all = parse_recorded_csv(RECORDED).expect("recorded csv parses");
+        let candles = &all[all.len() - 8736..];
         let folds = walk_forward(
-            &candles,
+            candles,
             30 * BARS_PER_DAY,
             7 * BARS_PER_DAY,
             7 * BARS_PER_DAY,
@@ -503,9 +506,10 @@ mod tests {
 
     #[test]
     fn sensitivity_higher_cost_not_better_by_much() {
-        let candles = parse_recorded_csv(RECORDED).expect("recorded csv parses");
+        let all = parse_recorded_csv(RECORDED).expect("recorded csv parses");
+        let candles = &all[all.len() - 8736..];
         let rows = sensitivity(
-            &candles,
+            candles,
             30 * BARS_PER_DAY,
             7 * BARS_PER_DAY,
             7 * BARS_PER_DAY,

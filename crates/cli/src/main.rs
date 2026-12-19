@@ -31,6 +31,7 @@ fn main() -> ExitCode {
         "replay" => cmd_replay(rest),
         "backtest-summary" | "backtest" => cmd_backtest(rest),
         "walk-forward" => cmd_walk_forward(rest),
+        "strategy-compare" => cmd_strategy_compare(rest),
         "dataset-verify" => cmd_dataset_verify(rest),
         "status" => {
             println!("status=testnet-only");
@@ -49,12 +50,13 @@ fn main() -> ExitCode {
         }
         _ => {
             println!(
-                "usage: trading-bot <fetch|replay|backtest-summary|walk-forward|dataset-verify|status|kill|live> [options]"
+                "usage: trading-bot <fetch|replay|backtest-summary|walk-forward|strategy-compare|dataset-verify|status|kill|live> [options]"
             );
             println!("  fetch [--limit N] [--out PATH]   Binance testnet BTCUSDT 15m klines");
             println!("  replay [--fixture PATH] [--fast N] [--slow N]");
             println!("  backtest-summary [--fixture PATH] [--fee-bps N] [--slippage-bps N]");
             println!("  walk-forward [--data PATH] [--train-days N] [--test-days N] [--step-days N] [--fee-bps N] [--slippage-bps N] [--csv]");
+            println!("  strategy-compare [--data PATH] [--strategy ma|rsi|rsi-regime|buy-hold|all] [--fee-bps N] [--slippage-bps N] [--csv] [--folds]");
             println!("  dataset-verify [--data PATH]");
             Ok(())
         }
@@ -69,7 +71,7 @@ fn main() -> ExitCode {
 }
 
 const DEFAULT_RECORDED: &str = "data/btcusdt_15m_recorded.csv";
-const RECORDED_SHA256: &str = "d0dd4a9c2d6aea780f46fa0901f757aeb9678faa7c20485ba0c973d5c339a6ff";
+const RECORDED_SHA256: &str = "c9a96984ce4b62734d082091c1778f9b5292aef49c9f6c383292210d2c0a6251";
 
 fn load_recorded(args: &[String]) -> Result<Vec<tbe_backtest::wf_engine::RecCandle>, String> {
     let path = opt_value(args, "--data").unwrap_or_else(|| DEFAULT_RECORDED.to_string());
@@ -185,7 +187,124 @@ fn cmd_walk_forward(args: &[String]) -> Result<(), String> {
             ret * 100.0
         );
     }
-    println!("note=measured on recorded Sep-Nov 2026 only; not a profit claim");
+    println!("note=measured on recorded Dec 2025-Nov 2026 only; not a profit claim");
+    Ok(())
+}
+
+
+fn cmd_strategy_compare(args: &[String]) -> Result<(), String> {
+    use tbe_backtest::strat_engine::{
+        family_sensitivity, walk_forward_family, Family, Indicators,
+    };
+    let candles = load_recorded(args)?;
+    let fee_bps: f64 = opt_parse(args, "--fee-bps", 10.0)?;
+    let slippage_bps: f64 = opt_parse(args, "--slippage-bps", 5.0)?;
+    let cost = fee_bps + slippage_bps;
+    let strategy = opt_value(args, "--strategy").unwrap_or_else(|| "all".to_string());
+    let families: Vec<Family> = match strategy.as_str() {
+        "all" => vec![Family::Ma, Family::Rsi, Family::RsiRegime, Family::BuyHold],
+        "ma" => vec![Family::Ma],
+        "rsi" => vec![Family::Rsi],
+        "rsi-regime" => vec![Family::RsiRegime],
+        "buy-hold" => vec![Family::BuyHold],
+        other => {
+            return Err(format!(
+                "unknown --strategy {other} (expected ma|rsi|rsi-regime|buy-hold|all)"
+            ))
+        }
+    };
+    let bars_per_day = 96_usize;
+    let train = 30 * bars_per_day;
+    let test = 7 * bars_per_day;
+    let step = 7 * bars_per_day;
+    let ind = Indicators::compute(&candles);
+    let csv = args.iter().any(|arg| arg == "--csv");
+    let show_folds = args.iter().any(|arg| arg == "--folds");
+    if csv {
+        println!("strategy,grid_size,folds,oos_compounded_pct,benchmark_pct,trades,wins,win_rate_pct,positive_folds,mean_is_oos_gap_pp,distinct_params,passed");
+    } else {
+        println!("strategy_compare=ok symbol=BTCUSDT interval=15m source=recorded-archive-12m");
+        println!(
+            "candles={} train_days=30 test_days=7 step_days=7 fee_bps={fee_bps} slippage_bps={slippage_bps}",
+            candles.len()
+        );
+        println!("pass_gate=oos_compounded_positive_after_costs");
+        println!("multiple_testing=63 combos across ma/rsi/rsi-regime grids, 47 selection events; best-of-grid bias applies");
+    }
+    for family in families {
+        let summary = walk_forward_family(&candles, &ind, family, train, test, step, cost);
+        let win_rate = if summary.trades > 0 {
+            summary.wins as f64 / summary.trades as f64 * 100.0
+        } else {
+            0.0
+        };
+        if csv {
+            println!(
+                "{},{},{},{:.4},{:.4},{},{},{:.2},{},{:.4},{},{}",
+                family.label(),
+                summary.grid_size,
+                summary.folds.len(),
+                summary.oos_compounded * 100.0,
+                summary.benchmark_compounded * 100.0,
+                summary.trades,
+                summary.wins,
+                win_rate,
+                summary.positive_folds,
+                summary.mean_is_oos_gap * 100.0,
+                summary.distinct_params,
+                summary.passed
+            );
+        } else {
+            println!(
+                "strategy={} grid={} folds={} oos_compounded_pct={:.2} benchmark_pct={:.2} trades={} win_rate_pct={:.1} positive_folds={}/{} mean_is_oos_gap_pp={:.2} distinct_params={} passed={}",
+                family.label(),
+                summary.grid_size,
+                summary.folds.len(),
+                summary.oos_compounded * 100.0,
+                summary.benchmark_compounded * 100.0,
+                summary.trades,
+                win_rate,
+                summary.positive_folds,
+                summary.folds.len(),
+                summary.mean_is_oos_gap * 100.0,
+                summary.distinct_params,
+                summary.passed
+            );
+            if show_folds {
+                for fold in &summary.folds {
+                    println!(
+                        "fold={} strategy={} chosen={} train_pct={:.2} oos_pct={:.2} trades={} benchmark_pct={:.2}",
+                        fold.fold,
+                        family.label(),
+                        fold.chosen.label(),
+                        fold.train_return * 100.0,
+                        fold.oos.ret * 100.0,
+                        fold.oos.trades,
+                        fold.benchmark_return * 100.0
+                    );
+                }
+            }
+            let rows = family_sensitivity(
+                &candles,
+                &ind,
+                family,
+                train,
+                test,
+                step,
+                &[0.0, 5.0, 10.0, 15.0, 20.0],
+            );
+            for (cost_bps, ret) in rows {
+                println!(
+                    "sensitivity strategy={} cost_bps_per_side={cost_bps:.0} oos_compounded_pct={:.2}",
+                    family.label(),
+                    ret * 100.0
+                );
+            }
+        }
+    }
+    if !csv {
+        println!("note=measured on recorded Dec 2025-Nov 2026 only; negative is reported as negative; not a profit claim");
+    }
     Ok(())
 }
 

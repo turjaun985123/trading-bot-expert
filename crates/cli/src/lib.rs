@@ -71,3 +71,15 @@ pub mod cmd_wf_report_csv;
 pub mod cmd_wf_report_text;
 pub mod cmd_wf_sensitivity_args;
 pub mod cmd_wf_summary_line;
+
+// Step 5 modules (100-agent wave, RSI reversion + regime filter).
+pub mod cmd_cmp_args;
+pub mod cmd_cmp_disclaimer;
+pub mod cmd_cmp_exit;
+pub mod cmd_cmp_fold_rows;
+pub mod cmd_cmp_help;
+pub mod cmd_cmp_report_csv;
+pub mod cmd_cmp_report_text;
+pub mod cmd_cost_parse5;
+pub mod cmd_dataset_args5;
+pub mod cmd_strategy_parse;

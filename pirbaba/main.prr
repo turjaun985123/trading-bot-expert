@@ -1,4 +1,4 @@
-// Trading Bot Expert — Pirbaba variant (Banglish), Step 3 + Step 4 recorded slice (last 120 recorded candles).
+// Trading Bot Expert — Pirbaba variant (Banglish), Step 3 + Step 4 recorded slice + Step 5 RSI-regime slice (last 120 recorded candles).
 // BTCUSDT 15m MA crossover (fast 9 / slow 21) over the same fixture as
 // the Rust variant. Close prices in integer cents are embedded as array
 // literals because Pirbaba std has no JSON helper yet (P2), split into
@@ -150,6 +150,170 @@ kaj mul() -> songkhya {
   dhoro rk: songkhya = songkhya_chhapao_line(rec_trades);
   dhoro rl: songkhya = chhapao("REC_SUM_TRADE_BPS=");
   dhoro rm: songkhya = songkhya_chhapao_line(rec_sum_bps);
+  dhoro rec_high_0: [songkhya; 60] = [6021379, 6100000, 6086677, 6069698, 6072200, 6064984, 6048473, 6048596, 6054827, 6039637, 6033746, 6028363, 6023998, 5998116, 5971733, 5953967, 5957714, 5954744, 5950627, 5940000, 5946009, 5933790, 5996641, 6006305, 6014706, 6013000, 6011999, 6023972, 6026315, 6045600, 6003452, 6015489, 5999499, 6010801, 6052390, 6061361, 6051794, 6056652, 6042401, 6065201, 6054167, 6038911, 6036132, 6037679, 6063854, 6041199, 6026830, 6018593, 6010686, 6013201, 6020601, 6010001, 6010777, 6004640, 5990462, 5971999, 5985830, 5969956, 5957714, 5961137];
+  dhoro rec_high_1: [songkhya; 60] = [5956165, 5945834, 5938756, 5938112, 5955400, 5971500, 5972074, 5973924, 5979200, 5977583, 5968819, 5967570, 5938476, 5944571, 5945828, 5992969, 5969116, 5973402, 5968674, 5934207, 5917151, 5909990, 5958530, 5953214, 5916984, 5909600, 5896601, 5900000, 5916512, 5925643, 5902117, 5899879, 5911288, 5945921, 5910547, 5905977, 5892166, 5864559, 5849391, 5850201, 5838914, 5834285, 5824658, 5821611, 5819470, 5810401, 5831649, 5839601, 5892000, 5877253, 5889550, 5902079, 5921064, 5946600, 5903038, 5937300, 5967997, 5980799, 5979999, 5976999];
+  dhoro rec_low_0: [songkhya; 60] = [6000198, 6020201, 6052474, 6060000, 6059097, 6035336, 6035000, 6040324, 6030862, 6018201, 6022579, 6021398, 5973317, 5968150, 5923327, 5930695, 5920000, 5930085, 5933004, 5923952, 5876406, 5897065, 5933221, 5984883, 5989890, 5984934, 5993948, 5999201, 6001547, 5999140, 5964406, 5981732, 5982068, 5988600, 6007800, 6036104, 6040280, 6029058, 6029128, 6041195, 6037699, 6024199, 6021532, 6030070, 6033747, 6026829, 6003357, 6008473, 6000491, 5994759, 6006940, 6002200, 5997208, 5981295, 5950390, 5956994, 5961628, 5939134, 5948571, 5951521];
+  dhoro rec_low_1: [songkhya; 60] = [5930296, 5926905, 5924700, 5925348, 5924900, 5951648, 5960489, 5961278, 5964264, 5967625, 5959352, 5935720, 5900500, 5920887, 5937174, 5940200, 5952471, 5958968, 5926585, 5911949, 5889638, 5878844, 5904400, 5870000, 5882789, 5859979, 5846310, 5875827, 5886623, 5880000, 5872258, 5875148, 5889000, 5895704, 5896900, 5886055, 5854579, 5842140, 5830800, 5828544, 5827000, 5811000, 5805000, 5808026, 5796847, 5787300, 5788800, 5826801, 5827229, 5866472, 5868822, 5884994, 5896838, 5891369, 5879237, 5895404, 5923098, 5952962, 5953055, 5958947];
+
+  // Step 5 parity: RSI(14) mean-reversion + ATR regime gate, integer
+  // cents math identical to the Rust parity runner. Buy cross below
+  // RSI 30.00 with ATR <= 40 bps of close; exit RSI >= 55.00, stop
+  // 300 bps, or max-hold 96 bars; fills next open, 15 bps/side cost.
+  dhoro bodlano ag: songkhya = 0;
+  dhoro bodlano al: songkhya = 0;
+  dhoro bodlano si: songkhya = 1;
+  jotokkhon si <= 14 {
+    dhoro sd: songkhya = close_at(&rec_close_0, &rec_close_1, si) - close_at(&rec_close_0, &rec_close_1, si - 1);
+    jodi sd > 0 {
+      ag = ag + sd;
+    } nahole {
+      al = al + (0 - sd);
+    }
+    si = si + 1;
+  }
+  ag = ag * 1000 / 14;
+  al = al * 1000 / 14;
+  dhoro bodlano atr: songkhya = 0;
+  dhoro bodlano ti: songkhya = 1;
+  jotokkhon ti <= 14 {
+    dhoro th: songkhya = close_at(&rec_high_0, &rec_high_1, ti);
+    dhoro tl: songkhya = close_at(&rec_low_0, &rec_low_1, ti);
+    dhoro tpc: songkhya = close_at(&rec_close_0, &rec_close_1, ti - 1);
+    dhoro bodlano ttr: songkhya = th - tl;
+    dhoro bodlano td1: songkhya = th - tpc;
+    jodi td1 < 0 {
+      td1 = 0 - td1;
+    }
+    jodi td1 > ttr {
+      ttr = td1;
+    }
+    dhoro bodlano td2: songkhya = tl - tpc;
+    jodi td2 < 0 {
+      td2 = 0 - td2;
+    }
+    jodi td2 > ttr {
+      ttr = td2;
+    }
+    atr = atr + ttr;
+    ti = ti + 1;
+  }
+  atr = atr * 1000 / 14;
+  dhoro bodlano rsi_prev: songkhya = 0;
+  jodi al == 0 {
+    rsi_prev = 10000;
+  } nahole {
+    rsi_prev = 10000 - 10000 * al / (ag + al);
+  }
+  dhoro bodlano rsi_cur: songkhya = rsi_prev;
+  dhoro bodlano rr_entry: songkhya = 0;
+  dhoro bodlano rr_ebar: songkhya = 0;
+  dhoro bodlano rr_trades: songkhya = 0;
+  dhoro bodlano rr_sum_bps: songkhya = 0;
+  dhoro bodlano qi: songkhya = 15;
+  jotokkhon qi < 120 {
+    dhoro qd: songkhya = close_at(&rec_close_0, &rec_close_1, qi) - close_at(&rec_close_0, &rec_close_1, qi - 1);
+    dhoro bodlano qgain: songkhya = 0;
+    dhoro bodlano qloss: songkhya = 0;
+    jodi qd > 0 {
+      qgain = qd;
+    } nahole {
+      qloss = 0 - qd;
+    }
+    ag = (ag * 13 + qgain * 1000) / 14;
+    al = (al * 13 + qloss * 1000) / 14;
+    jodi al == 0 {
+      rsi_cur = 10000;
+    } nahole {
+      rsi_cur = 10000 - 10000 * al / (ag + al);
+    }
+    dhoro qh: songkhya = close_at(&rec_high_0, &rec_high_1, qi);
+    dhoro ql: songkhya = close_at(&rec_low_0, &rec_low_1, qi);
+    dhoro qpc: songkhya = close_at(&rec_close_0, &rec_close_1, qi - 1);
+    dhoro bodlano qtr: songkhya = qh - ql;
+    dhoro bodlano qd1: songkhya = qh - qpc;
+    jodi qd1 < 0 {
+      qd1 = 0 - qd1;
+    }
+    jodi qd1 > qtr {
+      qtr = qd1;
+    }
+    dhoro bodlano qd2: songkhya = ql - qpc;
+    jodi qd2 < 0 {
+      qd2 = 0 - qd2;
+    }
+    jodi qd2 > qtr {
+      qtr = qd2;
+    }
+    atr = (atr * 13 + qtr * 1000) / 14;
+    dhoro qclose: songkhya = close_at(&rec_close_0, &rec_close_1, qi);
+    dhoro qatr_bps: songkhya = atr * 10 / qclose;
+    jodi rr_entry == 0 {
+      jodi qi + 1 < 120 {
+        jodi rsi_prev >= 3000 {
+          jodi rsi_cur < 3000 {
+            jodi qatr_bps <= 40 {
+              rr_entry = close_at(&rec_open_0, &rec_open_1, qi + 1) * 10015 / 10000;
+              rr_ebar = qi + 1;
+            }
+          }
+        }
+      }
+    } nahole {
+      dhoro bodlano qexit: bul = mittha;
+      jodi rsi_cur >= 5500 {
+        qexit = sotto;
+      }
+      jodi qclose <= rr_entry * 9700 / 10000 {
+        qexit = sotto;
+      }
+      jodi qi - rr_ebar >= 96 {
+        qexit = sotto;
+      }
+      jodi qexit == sotto {
+        jodi qi + 1 < 120 {
+          dhoro qexit_price: songkhya = close_at(&rec_open_0, &rec_open_1, qi + 1) * 9985 / 10000;
+          dhoro qdiff: songkhya = qexit_price - rr_entry;
+          jodi qdiff >= 0 {
+            rr_sum_bps = rr_sum_bps + qdiff * 10000 / rr_entry;
+          } nahole {
+            rr_sum_bps = rr_sum_bps - (0 - qdiff) * 10000 / rr_entry;
+          }
+          rr_trades = rr_trades + 1;
+          rr_entry = 0;
+        }
+      }
+    }
+    rsi_prev = rsi_cur;
+    qi = qi + 1;
+  }
+  dhoro bodlano rr_signal_long: bul = mittha;
+  jodi rr_entry != 0 {
+    rr_signal_long = sotto;
+    dhoro qfexit: songkhya = close_at(&rec_close_0, &rec_close_1, 119) * 9985 / 10000;
+    dhoro qfdiff: songkhya = qfexit - rr_entry;
+    jodi qfdiff >= 0 {
+      rr_sum_bps = rr_sum_bps + qfdiff * 10000 / rr_entry;
+    } nahole {
+      rr_sum_bps = rr_sum_bps - (0 - qfdiff) * 10000 / rr_entry;
+    }
+    rr_trades = rr_trades + 1;
+    rr_entry = 0;
+  }
+  dhoro qatr_last: songkhya = atr * 10 / close_at(&rec_close_0, &rec_close_1, 119);
+  dhoro qa: songkhya = chhapao_line("RSI_REGIME_CANDLES=120");
+  dhoro qb: songkhya = chhapao("RSI_LAST_X100=");
+  dhoro qc: songkhya = songkhya_chhapao_line(rsi_cur);
+  dhoro qd3: songkhya = chhapao("ATR_BPS_LAST=");
+  dhoro qe: songkhya = songkhya_chhapao_line(qatr_last);
+  dhoro qf: songkhya = chhapao("RSI_REGIME_TRADES=");
+  dhoro qg: songkhya = songkhya_chhapao_line(rr_trades);
+  dhoro qh2: songkhya = chhapao("RSI_REGIME_SUM_BPS=");
+  dhoro qj: songkhya = songkhya_chhapao_line(rr_sum_bps);
+  jodi rr_signal_long == sotto {
+    dhoro qk: songkhya = chhapao_line("RSI_REGIME_SIGNAL=LONG");
+  } nahole {
+    dhoro qk: songkhya = chhapao_line("RSI_REGIME_SIGNAL=FLAT");
+  }
   dhoro position: songkhya = 1;
   dhoro max_position: songkhya = 10;
   dhoro kill_switch: bul = mittha;

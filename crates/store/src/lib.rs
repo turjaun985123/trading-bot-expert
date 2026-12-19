@@ -87,3 +87,15 @@ pub mod rec_month_split;
 pub mod rec_range_slice;
 pub mod rec_retention;
 pub mod rec_verify_report;
+
+// Step 5 modules (100-agent wave, RSI reversion + regime filter).
+pub mod rec2_audit_compare;
+pub mod rec2_cache_compare;
+pub mod rec2_dataset_12m;
+pub mod rec2_hash12;
+pub mod rec2_import_archive5;
+pub mod rec2_manifest12;
+pub mod rec2_merge_months;
+pub mod rec2_month_files;
+pub mod rec2_range_slice5;
+pub mod rec2_retention5;

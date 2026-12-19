@@ -74,3 +74,15 @@ pub mod gui_wf_overfit_badge;
 pub mod gui_wf_param_heatmap;
 pub mod gui_wf_report_export;
 pub mod gui_wf_sensitivity_panel;
+
+// Step 5 modules (100-agent wave, RSI reversion + regime filter).
+pub mod gui_cmp_dataset_banner5;
+pub mod gui_cmp_fold_heatmap;
+pub mod gui_cmp_oos_chart;
+pub mod gui_cmp_param_stability;
+pub mod gui_cmp_pass_badge;
+pub mod gui_cmp_regime_badge;
+pub mod gui_cmp_report_export;
+pub mod gui_cmp_rsi_panel;
+pub mod gui_cmp_sensitivity;
+pub mod gui_cmp_table;
