@@ -357,8 +357,7 @@ pub const BACKTEST_SUMMARY_TOPIC: HelpTopic = HelpTopic {
         "trading-bot backtest-summary --fast 9 --slow 21",
     ],
     notes: &[
-        "A backtest measures the past (or synthetic fixture data); it is \
-         not a promise of future results.",
+        "Past/fixture results are not a promise of future results.",
         "No profit or accuracy claim is made or implied by this output.",
         "Results change with fees, slippage, and the candle range used.",
         "No orders are placed; this command only reports a simulation.",
