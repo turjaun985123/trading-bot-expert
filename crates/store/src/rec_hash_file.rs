@@ -164,11 +164,11 @@ fn hex_value(byte: u8) -> Option<u8> {
 /// Decode a hex string (either case) back into bytes.
 pub fn hex_to_bytes(text: &str) -> Result<Vec<u8>, HexError> {
     let raw = text.as_bytes();
-    if raw.len() % 2 != 0 {
+    if !raw.len().is_multiple_of(2) {
         return Err(HexError::OddLength);
     }
     let mut out = Vec::with_capacity(raw.len() / 2);
-    for (pair, chunk) in raw.chunks_exact(2).enumerate() {
+    for (pair, chunk) in raw.as_chunks::<2>().0.iter().enumerate() {
         let high = hex_value(chunk[0]).ok_or(HexError::InvalidDigit { index: pair * 2 })?;
         let low = hex_value(chunk[1]).ok_or(HexError::InvalidDigit {
             index: pair * 2 + 1,

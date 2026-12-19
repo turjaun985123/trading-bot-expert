@@ -194,10 +194,7 @@ pub fn split_recorded_rows(rows: Vec<RecordedRow>) -> Vec<MonthBucket<RecordedRo
 }
 
 /// Find the bucket for `key`, if one exists.
-pub fn bucket_for<'a, T>(
-    buckets: &'a [MonthBucket<T>],
-    key: MonthKey,
-) -> Option<&'a MonthBucket<T>> {
+pub fn bucket_for<T>(buckets: &[MonthBucket<T>], key: MonthKey) -> Option<&MonthBucket<T>> {
     buckets.iter().find(|bucket| bucket.key == key)
 }
 

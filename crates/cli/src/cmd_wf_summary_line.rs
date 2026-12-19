@@ -38,6 +38,7 @@ impl WfSummary {
     /// Symbol and timeframe are stored as given; whitespace inside them is
     /// collapsed to `-` at format time so the output stays on one line.
     #[must_use]
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         symbol: impl Into<String>,
         timeframe: impl Into<String>,
