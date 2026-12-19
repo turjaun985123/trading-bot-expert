@@ -259,7 +259,7 @@ impl GuardReport {
 
     /// Record one examined entry, optionally labelling it as allowed.
     pub fn record(&mut self, allowed_label: Option<&str>) {
-        self.checked = self.checked.checked_add(1).unwrap_or(usize::MAX);
+        self.checked = self.checked.saturating_add(1);
         if let Some(label) = allowed_label {
             self.allowed.push(label.to_string());
         }
@@ -519,7 +519,7 @@ pub fn check_args(args: &[String]) -> Result<GuardReport, GuardError> {
     let mut index = 0_usize;
     while index < args.len() {
         let arg = args[index].trim();
-        index = index.checked_add(1).unwrap_or(usize::MAX);
+        index = index.saturating_add(1);
         if arg.is_empty() || arg == "--" {
             continue;
         }
@@ -535,7 +535,7 @@ pub fn check_args(args: &[String]) -> Result<GuardReport, GuardError> {
                 let next = args[index].trim();
                 if !next.is_empty() && !next.starts_with('-') {
                     separate_value = Some(next);
-                    index = index.checked_add(1).unwrap_or(usize::MAX);
+                    index = index.saturating_add(1);
                 }
             }
             check_flag(arg, separate_value)?;
@@ -616,10 +616,7 @@ impl EnvGuard {
 
     /// Add a finished report to the running total.
     pub fn absorb(&mut self, report: &GuardReport) {
-        self.checked_total = self
-            .checked_total
-            .checked_add(report.checked)
-            .unwrap_or(usize::MAX);
+        self.checked_total = self.checked_total.saturating_add(report.checked);
     }
 
     /// Check an argument list and absorb the report. See [`check_args`].
@@ -643,14 +640,14 @@ impl EnvGuard {
     /// Check one endpoint. See [`check_endpoint`].
     pub fn check_endpoint(&mut self, endpoint: &str) -> Result<(), GuardError> {
         check_endpoint(endpoint)?;
-        self.checked_total = self.checked_total.checked_add(1).unwrap_or(usize::MAX);
+        self.checked_total = self.checked_total.saturating_add(1);
         Ok(())
     }
 
     /// Parse one environment value. See [`parse_environment`].
     pub fn parse_environment(&mut self, raw: &str) -> Result<AllowedEnvironment, GuardError> {
         let environment = parse_environment(raw)?;
-        self.checked_total = self.checked_total.checked_add(1).unwrap_or(usize::MAX);
+        self.checked_total = self.checked_total.saturating_add(1);
         Ok(environment)
     }
 }

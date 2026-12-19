@@ -940,9 +940,11 @@ mod tests {
         assert!(validate_live_trading_disabled(true, true).is_err());
         assert!(validate_live_trading_disabled(false, false).is_err());
 
-        let mut config = TradingConfigValues::default();
-        config.live_trading = true;
-        config.endpoint = "https://api.binance.com".to_string();
+        let config = TradingConfigValues {
+            live_trading: true,
+            endpoint: "https://api.binance.com".to_string(),
+            ..TradingConfigValues::default()
+        };
         let report = config.validate();
         assert!(!report.is_valid());
         assert!(report.error_count() >= 2);
@@ -951,9 +953,11 @@ mod tests {
 
     #[test]
     fn report_collects_all_errors_and_warnings() {
-        let mut config = TradingConfigValues::default();
-        config.symbol = "bad symbol".to_string();
-        config.max_retries = MAX_RETRIES_LIMIT + 1;
+        let mut config = TradingConfigValues {
+            symbol: "bad symbol".to_string(),
+            max_retries: MAX_RETRIES_LIMIT + 1,
+            ..TradingConfigValues::default()
+        };
         config.risk.max_position_pct = 150.0;
         config.risk.take_profit_pct = 1.0;
         config.risk.stop_loss_pct = 2.0;

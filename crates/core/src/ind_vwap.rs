@@ -471,9 +471,7 @@ impl RollingVwap {
     /// Clears all pushed bars, returning to the just-created state
     /// while keeping the same period.
     pub fn reset(&mut self) {
-        for slot in &mut self.buffer {
-            *slot = (0.0, 0.0, false);
-        }
+        self.buffer.fill((0.0, 0.0, false));
         self.index = 0;
         self.count = 0;
         self.sum_price_volume = 0.0;

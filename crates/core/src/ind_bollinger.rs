@@ -286,7 +286,7 @@ pub fn latest_band(prices: &[f64], config: BollingerConfig) -> Option<BollingerB
 }
 
 /// Stateful convenience wrapper holding a validated [`BollingerConfig`].
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct BollingerBands {
     /// The configuration used for every calculation.
     pub config: BollingerConfig,
@@ -307,14 +307,6 @@ impl BollingerBands {
     /// Computes the most recent bands for `prices`; see [`latest_band`].
     pub fn latest(&self, prices: &[f64]) -> Option<BollingerBand> {
         latest_band(prices, self.config)
-    }
-}
-
-impl Default for BollingerBands {
-    fn default() -> Self {
-        Self {
-            config: BollingerConfig::default(),
-        }
     }
 }
 

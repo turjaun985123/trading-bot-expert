@@ -313,11 +313,10 @@ impl TrendFilter {
     /// looser rule (for example, allowing longs whenever the trend is
     /// not down) should match on [`TrendFilter::direction`] directly.
     pub fn allows(&self, prices: &[f64], side: TradeSide) -> bool {
-        match (self.direction(prices), side) {
-            (TrendDirection::Up, TradeSide::Long) => true,
-            (TrendDirection::Down, TradeSide::Short) => true,
-            _ => false,
-        }
+        matches!(
+            (self.direction(prices), side),
+            (TrendDirection::Up, TradeSide::Long) | (TrendDirection::Down, TradeSide::Short)
+        )
     }
 
     /// Evaluates the filter at every index of `prices` where enough

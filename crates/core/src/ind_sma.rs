@@ -169,9 +169,7 @@ impl Sma {
     /// Clears all pushed values, returning to the just-created state
     /// while keeping the same period.
     pub fn reset(&mut self) {
-        for slot in &mut self.buffer {
-            *slot = 0.0;
-        }
+        self.buffer.fill(0.0);
         self.index = 0;
         self.count = 0;
         self.sum = 0.0;

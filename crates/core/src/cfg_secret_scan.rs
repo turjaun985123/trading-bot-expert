@@ -450,7 +450,7 @@ pub fn classify_token(token: &str, config: &ScanConfig) -> Option<SecretKind> {
 /// only the first whitespace-separated word is taken, so trailing comments
 /// are not mistaken for part of the value.
 pub fn extract_assignment_value(raw: &str) -> String {
-    let trimmed = raw.trim().trim_end_matches(|c| c == ',' || c == ';');
+    let trimmed = raw.trim().trim_end_matches([',', ';']);
     let trimmed = trimmed.trim();
     if trimmed.len() >= 2 {
         let first = trimmed.chars().next().unwrap_or(' ');
@@ -471,7 +471,7 @@ pub fn extract_assignment_value(raw: &str) -> String {
         .split_whitespace()
         .next()
         .unwrap_or("")
-        .trim_end_matches(|c| c == ',' || c == ';')
+        .trim_end_matches([',', ';'])
         .to_string()
 }
 
@@ -480,7 +480,7 @@ pub fn extract_assignment_value(raw: &str) -> String {
 /// The separator is the first `=` or `:` on the line. Returns `None` for
 /// lines without a separator or with an empty key.
 pub fn split_assignment(line: &str) -> Option<(String, usize, String)> {
-    let sep = line.find(|c| c == '=' || c == ':')?;
+    let sep = line.find(['=', ':'])?;
     let key = normalize_key(&line[..sep]);
     if key.is_empty() {
         return None;

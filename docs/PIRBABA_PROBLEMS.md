@@ -64,3 +64,20 @@ Triage first: 3 agents (reproduce, root-cause, scope) before scaling.
 - Severity: medium for the storage step.
 - Workaround: append-only file log in the Pirbaba variant.
 - Recommended agents: 30–50 (big std feature), after 3-agent triage.
+
+## P6 — Installed binary via symlink cannot find std (`module not found`)
+- Hit in CI run 50507193376 (2026-12-19): after `install.sh`, running
+  `pirbaba chalao pirbaba/main.prr` through the `~/.local/bin/pirbaba`
+  symlink failed at `byabohar std;` (line 7):
+  `error at 7:1 / EN: module not found / Banglish: module paoa jayni`.
+- Minimal repro: install via install.sh, then from any repo run a
+  `byabohar std;` program through the `~/.local/bin/pirbaba` symlink.
+- Expected: std resolves relative to the real install dir (symlink target)
+  or via PIRBABA_HOME, as install.sh's own verification promises.
+- Actual: std not found when invoked through the symlink (v0.9.0 release;
+  the exe-dir/PIRBABA_HOME discovery fix is recorded as landing in v0.10,
+  not yet released at Step 2).
+- Severity: high for every installed user / CI consumer of the release.
+- Workaround in this repo's CI: call the real binary path
+  `~/.local/share/pirbaba/<version>/pirbaba` directly, never the symlink.
+- Recommended agents: 5–10 (install/UX), after 3-agent triage.

@@ -158,7 +158,7 @@ impl fmt::Display for SensitiveValue {
 }
 
 /// Configurable redactor bundling a [`RedactionStyle`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct Redactor {
     /// Style applied to every value this redactor masks.
     pub style: RedactionStyle,
@@ -181,14 +181,6 @@ impl Redactor {
             self.redact(value)
         } else {
             value.to_string()
-        }
-    }
-}
-
-impl Default for Redactor {
-    fn default() -> Self {
-        Redactor {
-            style: RedactionStyle::default(),
         }
     }
 }
@@ -227,7 +219,7 @@ pub fn redact_with_style(value: &str, style: RedactionStyle) -> String {
             format!("{REDACTED}{tail}")
         }
         RedactionStyle::KeepPrefixSuffix { prefix, suffix } => {
-            let visible = prefix.checked_add(suffix).unwrap_or(usize::MAX);
+            let visible = prefix.saturating_add(suffix);
             if visible == 0 || visible >= chars.len() {
                 return REDACTED.to_string();
             }

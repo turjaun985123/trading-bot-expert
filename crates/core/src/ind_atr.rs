@@ -275,7 +275,7 @@ impl Atr {
         }
         let tr = true_range(high, low, self.prev_close)?;
         self.prev_close = Some(close);
-        self.count = self.count.checked_add(1).unwrap_or(usize::MAX);
+        self.count = self.count.saturating_add(1);
         match self.current {
             None => {
                 self.seed_sum += tr;

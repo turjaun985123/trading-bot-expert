@@ -248,7 +248,7 @@ impl Timeframe {
     /// day exactly. Returns `None` for `3d` and `1w`.
     pub fn bars_per_day(self) -> Option<u64> {
         let secs = self.seconds();
-        if SECONDS_PER_DAY % secs == 0 {
+        if SECONDS_PER_DAY.is_multiple_of(secs) {
             Some(SECONDS_PER_DAY / secs)
         } else {
             None
@@ -263,7 +263,7 @@ impl Timeframe {
             return None;
         }
         let secs = self.seconds();
-        if SECONDS_PER_WEEK % secs == 0 {
+        if SECONDS_PER_WEEK.is_multiple_of(secs) {
             Some(SECONDS_PER_WEEK / secs)
         } else {
             None
@@ -283,7 +283,7 @@ impl Timeframe {
         if self == Timeframe::D3 && other == Timeframe::W1 {
             return false;
         }
-        other.seconds() % self.seconds() == 0
+        other.seconds().is_multiple_of(self.seconds())
     }
 
     /// Number of `self` bars inside one `other` bar, when they tile.

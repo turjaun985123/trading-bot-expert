@@ -224,7 +224,7 @@ impl EmaState {
                 }
             }
         }
-        self.count = self.count.checked_add(1).unwrap_or(usize::MAX);
+        self.count = self.count.saturating_add(1);
         self.value
     }
 
@@ -302,7 +302,7 @@ impl MacdState {
             return None;
         }
         let index = self.count;
-        self.count = self.count.checked_add(1).unwrap_or(usize::MAX);
+        self.count = self.count.saturating_add(1);
         let fast = self.fast.update(price)?;
         let slow = self.slow.update(price)?;
         let macd = fast - slow;

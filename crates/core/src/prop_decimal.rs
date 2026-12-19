@@ -352,9 +352,6 @@ pub fn ordering_invariants_hold(a: Decimal, b: Decimal, c: Decimal) -> bool {
     if relations.iter().filter(|held| **held).count() != 1 {
         return false;
     }
-    if (a <= b) != (b >= a) {
-        return false;
-    }
     let Some(diff) = a.checked_sub(b) else {
         return false;
     };

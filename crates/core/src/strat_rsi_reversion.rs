@@ -705,8 +705,10 @@ mod tests {
         assert!(config.with_exit_level(55.0).is_ok());
 
         // A hand-mutated invalid config degrades to Hold, not a panic.
-        let mut broken = RsiReversionConfig::default();
-        broken.oversold = f64::NAN;
+        let broken = RsiReversionConfig {
+            oversold: f64::NAN,
+            ..RsiReversionConfig::default()
+        };
         let report = evaluate_rsi(None, Some(10.0), &broken);
         assert_eq!(report.signal, RsiSignal::Hold);
         assert_eq!(report.reason, RsiSignalReason::InvalidConfig);
