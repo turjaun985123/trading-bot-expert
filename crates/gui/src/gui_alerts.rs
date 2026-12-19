@@ -111,7 +111,12 @@ impl Alert {
         if self.source.is_empty() {
             format!("[{}] {}", self.severity.label(), self.title)
         } else {
-            format!("[{}] {}: {}", self.severity.label(), self.source, self.title)
+            format!(
+                "[{}] {}: {}",
+                self.severity.label(),
+                self.source,
+                self.title
+            )
         }
     }
 }
@@ -150,7 +155,11 @@ impl SeverityCounts {
 
     /// Most severe severity with a non-zero count, if any.
     pub fn highest_present(&self) -> Option<AlertSeverity> {
-        AlertSeverity::ALL.iter().rev().copied().find(|s| self.get(*s) > 0)
+        AlertSeverity::ALL
+            .iter()
+            .rev()
+            .copied()
+            .find(|s| self.get(*s) > 0)
     }
 }
 
@@ -311,7 +320,10 @@ impl AlertList {
 
     /// Number of unacknowledged alerts.
     pub fn unacknowledged_count(&self) -> usize {
-        self.alerts.iter().filter(|alert| !alert.acknowledged).count()
+        self.alerts
+            .iter()
+            .filter(|alert| !alert.acknowledged)
+            .count()
     }
 
     /// Whether any unacknowledged alert is at least `minimum` severe.
@@ -362,7 +374,10 @@ impl AlertList {
 
     /// Alerts at least `minimum` severe, in insertion order.
     pub fn filter_at_least(&self, minimum: AlertSeverity) -> Vec<&Alert> {
-        self.alerts.iter().filter(|a| a.is_at_least(minimum)).collect()
+        self.alerts
+            .iter()
+            .filter(|a| a.is_at_least(minimum))
+            .collect()
     }
 
     /// Unacknowledged alerts, in insertion order.
@@ -416,8 +431,20 @@ mod tests {
     fn sample_list() -> AlertList {
         let mut list = AlertList::new();
         list.push(AlertSeverity::Info, "Connected", "feed up", "feed", 100);
-        list.push(AlertSeverity::Critical, "Kill switch engaged", "manual stop", "risk", 120);
-        list.push(AlertSeverity::Warning, "Latency rising", "slow replies", "feed", 110);
+        list.push(
+            AlertSeverity::Critical,
+            "Kill switch engaged",
+            "manual stop",
+            "risk",
+            120,
+        );
+        list.push(
+            AlertSeverity::Warning,
+            "Latency rising",
+            "slow replies",
+            "feed",
+            110,
+        );
         list
     }
 
@@ -430,7 +457,10 @@ mod tests {
         assert_eq!(AlertSeverity::Critical.rank(), 3);
         assert!(AlertSeverity::Error.requires_acknowledgement());
         assert!(!AlertSeverity::Info.requires_acknowledgement());
-        assert_eq!(AlertSeverity::from_label(" WARN "), Some(AlertSeverity::Warning));
+        assert_eq!(
+            AlertSeverity::from_label(" WARN "),
+            Some(AlertSeverity::Warning)
+        );
         assert_eq!(AlertSeverity::from_label(""), None);
         assert_eq!(AlertSeverity::from_label("bogus"), None);
     }
@@ -455,7 +485,10 @@ mod tests {
         assert_eq!(ordered[0].title, "Kill switch engaged");
         assert_eq!(ordered[1].title, "Latency rising");
         assert_eq!(ordered[2].title, "Connected");
-        assert_eq!(list.highest_unacknowledged_severity(), Some(AlertSeverity::Critical));
+        assert_eq!(
+            list.highest_unacknowledged_severity(),
+            Some(AlertSeverity::Critical)
+        );
 
         let critical_id = ordered[0].id;
         assert!(list.acknowledge(critical_id));

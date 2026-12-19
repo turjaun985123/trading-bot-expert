@@ -206,7 +206,10 @@ impl BnErrorCode {
 
     /// `true` for authentication / signature failures.
     pub const fn is_auth_error(self) -> bool {
-        matches!(self.category(), BnErrorCategory::Auth | BnErrorCategory::Signature)
+        matches!(
+            self.category(),
+            BnErrorCategory::Auth | BnErrorCategory::Signature
+        )
     }
 
     /// `true` for order-level rejections and missing orders.

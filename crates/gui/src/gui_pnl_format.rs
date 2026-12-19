@@ -185,7 +185,9 @@ pub fn format_pnl_with_options(value: f64, options: PnlFormatOptions) -> String 
         return NON_FINITE_LABEL.to_string();
     }
     let magnitude = format_magnitude(value, options.decimals, options.thousands_separator);
-    let rounds_to_zero = magnitude.bytes().all(|b| b == b'0' || b == b'.' || b == b',');
+    let rounds_to_zero = magnitude
+        .bytes()
+        .all(|b| b == b'0' || b == b'.' || b == b',');
     if rounds_to_zero {
         if options.sign_zero && options.show_plus_sign {
             return format!("+{magnitude}");

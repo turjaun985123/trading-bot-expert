@@ -632,7 +632,10 @@ mod tests {
     }
 
     fn close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -720,13 +723,26 @@ mod tests {
         assert_eq!(breaches.len(), 5);
         assert!(matches!(breaches[0], ExposureBreach::GrossExceeded { .. }));
         assert!(matches!(breaches[1], ExposureBreach::NetExceeded { .. }));
-        assert!(matches!(breaches[2], ExposureBreach::SingleSymbolExceeded { .. }));
-        assert!(matches!(breaches[3], ExposureBreach::ConcentrationExceeded { .. }));
-        assert!(matches!(breaches[4], ExposureBreach::GrossToEquityExceeded { .. }));
+        assert!(matches!(
+            breaches[2],
+            ExposureBreach::SingleSymbolExceeded { .. }
+        ));
+        assert!(matches!(
+            breaches[3],
+            ExposureBreach::ConcentrationExceeded { .. }
+        ));
+        assert!(matches!(
+            breaches[4],
+            ExposureBreach::GrossToEquityExceeded { .. }
+        ));
         assert!(!is_within_limits(&positions, &limits, Some(100.0)));
         assert!(is_within_limits(&[], &limits, Some(100.0)));
-        assert!(ExposureLimits::new().try_with_max_gross_notional(-1.0).is_none());
-        assert!(ExposureLimits::new().try_with_max_single_symbol_concentration(1.5).is_none());
+        assert!(ExposureLimits::new()
+            .try_with_max_gross_notional(-1.0)
+            .is_none());
+        assert!(ExposureLimits::new()
+            .try_with_max_single_symbol_concentration(1.5)
+            .is_none());
     }
 
     #[test]
@@ -738,12 +754,21 @@ mod tests {
             None => panic!("test limit should be valid"),
         };
         assert!(is_within_limits(&positions, &limits, None));
-        assert_eq!(breaches_if_added(&positions, &candidate, &limits, None).len(), 1);
+        assert_eq!(
+            breaches_if_added(&positions, &candidate, &limits, None).len(),
+            1
+        );
         let summary = summarize(&positions);
         close(gross_headroom(&summary, &limits).unwrap_or(-1.0), 150.0);
         assert!(gross_headroom(&summary, &ExposureLimits::new()).is_none());
-        close(scale_factor_to_gross_limit(&summary, 50.0).unwrap_or(0.0), 0.5);
-        close(scale_factor_to_gross_limit(&summary, 200.0).unwrap_or(0.0), 1.0);
+        close(
+            scale_factor_to_gross_limit(&summary, 50.0).unwrap_or(0.0),
+            0.5,
+        );
+        close(
+            scale_factor_to_gross_limit(&summary, 200.0).unwrap_or(0.0),
+            1.0,
+        );
         assert!(scale_factor_to_gross_limit(&summary, -1.0).is_none());
     }
 

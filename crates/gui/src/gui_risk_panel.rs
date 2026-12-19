@@ -351,13 +351,21 @@ impl RiskPanelState {
     /// The four gauges the panel renders, in display order.
     pub fn gauges(&self) -> Vec<RiskGauge> {
         vec![
-            RiskGauge::new("Exposure", self.metrics.exposure_pct(), self.limits.max_exposure_pct),
+            RiskGauge::new(
+                "Exposure",
+                self.metrics.exposure_pct(),
+                self.limits.max_exposure_pct,
+            ),
             RiskGauge::new(
                 "Daily loss",
                 self.metrics.daily_loss_pct(),
                 self.limits.max_daily_loss_pct,
             ),
-            RiskGauge::new("Drawdown", self.metrics.drawdown_pct(), self.limits.max_drawdown_pct),
+            RiskGauge::new(
+                "Drawdown",
+                self.metrics.drawdown_pct(),
+                self.limits.max_drawdown_pct,
+            ),
             RiskGauge::new(
                 "Open positions",
                 f64::from(self.metrics.open_positions),
@@ -410,7 +418,11 @@ impl RiskPanelState {
 
     /// Header line for the panel, e.g. `Risk: CAUTION (3 updates)`.
     pub fn header_line(&self) -> String {
-        format!("Risk: {} ({} updates)", self.level().label(), self.update_count)
+        format!(
+            "Risk: {} ({} updates)",
+            self.level().label(),
+            self.update_count
+        )
     }
 
     /// Full text rendering of the panel, one line per row.
@@ -471,7 +483,10 @@ mod tests {
     const EPSILON: f64 = 1e-9;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < EPSILON, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < EPSILON,
+            "expected {expected}, got {actual}"
+        );
     }
 
     fn healthy_metrics() -> RiskMetrics {
@@ -616,6 +631,9 @@ mod tests {
         assert_eq!(format_signed_amount(-3.25), "-3.25");
         assert_eq!(format_signed_amount(f64::INFINITY), "+0.00");
         assert_eq!(RiskLevel::from_fraction(0.75), RiskLevel::Caution);
-        assert_eq!(RiskLevel::Safe.worst(RiskLevel::Warning), RiskLevel::Warning);
+        assert_eq!(
+            RiskLevel::Safe.worst(RiskLevel::Warning),
+            RiskLevel::Warning
+        );
     }
 }

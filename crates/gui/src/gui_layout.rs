@@ -205,10 +205,7 @@ impl Rect {
     /// bottom edges as exclusive so adjacent panels never both claim a
     /// shared border point.
     pub fn contains_point(self, point: Point) -> bool {
-        point.x >= self.x
-            && point.x < self.right()
-            && point.y >= self.y
-            && point.y < self.bottom()
+        point.x >= self.x && point.x < self.right() && point.y >= self.y && point.y < self.bottom()
     }
 
     /// Returns `true` when `other` lies entirely within this rectangle.
@@ -250,7 +247,12 @@ impl Rect {
 
     /// Returns this rectangle moved by `(dx, dy)`.
     pub fn translated(self, dx: f32, dy: f32) -> Rect {
-        Rect::new(self.x + sanitize(dx), self.y + sanitize(dy), self.width, self.height)
+        Rect::new(
+            self.x + sanitize(dx),
+            self.y + sanitize(dy),
+            self.width,
+            self.height,
+        )
     }
 
     /// Returns this rectangle shrunk by `insets` on each side. If the insets
@@ -404,7 +406,10 @@ impl Rect {
         let cleaned: Vec<f32> = weights.iter().map(|w| sanitize_extent(*w)).collect();
         let total_weight: f32 = cleaned.iter().sum();
         let shares: Vec<f32> = if total_weight > 0.0 {
-            cleaned.iter().map(|w| available * w / total_weight).collect()
+            cleaned
+                .iter()
+                .map(|w| available * w / total_weight)
+                .collect()
         } else {
             vec![available / count as f32; count]
         };
@@ -589,7 +594,9 @@ mod tests {
         let equal = rect.split_proportional(Axis::Vertical, &[0.0, -1.0], 0.0);
         assert_close(equal[0].height, 25.0);
         assert_close(equal[1].height, 25.0);
-        assert!(rect.split_proportional(Axis::Horizontal, &[], 0.0).is_empty());
+        assert!(rect
+            .split_proportional(Axis::Horizontal, &[], 0.0)
+            .is_empty());
     }
 
     #[test]
@@ -605,7 +612,9 @@ mod tests {
         let overlap = rect.intersection(other).expect("rectangles overlap");
         assert_rect_close(overlap, 50.0, 40.0, 50.0, 40.0);
         assert_rect_close(rect.union(other), 0.0, 0.0, 150.0, 120.0);
-        assert!(rect.intersection(Rect::new(500.0, 0.0, 10.0, 10.0)).is_none());
+        assert!(rect
+            .intersection(Rect::new(500.0, 0.0, 10.0, 10.0))
+            .is_none());
 
         let collapsed = rect.inset(Insets::uniform(1000.0));
         assert!(collapsed.is_empty());

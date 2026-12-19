@@ -137,13 +137,22 @@ impl fmt::Display for ParseError {
             Self::EmptyBase => write!(f, "pair is missing its base asset, as in /USDT"),
             Self::EmptyQuote => write!(f, "pair is missing its quote asset, as in BTC/"),
             Self::InvalidCharacter(c) => {
-                write!(f, "pair contains invalid character {c:?}; use letters and digits")
+                write!(
+                    f,
+                    "pair contains invalid character {c:?}; use letters and digits"
+                )
             }
             Self::AssetTooShort(asset) => {
-                write!(f, "asset {asset:?} is shorter than {MIN_ASSET_LEN} characters")
+                write!(
+                    f,
+                    "asset {asset:?} is shorter than {MIN_ASSET_LEN} characters"
+                )
             }
             Self::AssetTooLong(asset) => {
-                write!(f, "asset {asset:?} is longer than {MAX_ASSET_LEN} characters")
+                write!(
+                    f,
+                    "asset {asset:?} is longer than {MAX_ASSET_LEN} characters"
+                )
             }
             Self::SameAsset(asset) => {
                 write!(f, "base and quote are both {asset}; they must differ")
@@ -167,7 +176,9 @@ pub fn normalize_asset(input: &str) -> Result<String, ParseError> {
         }
     }
     if !trimmed.chars().any(|c| c.is_ascii_alphabetic()) {
-        return Err(ParseError::InvalidCharacter(trimmed.chars().next().unwrap_or('?')));
+        return Err(ParseError::InvalidCharacter(
+            trimmed.chars().next().unwrap_or('?'),
+        ));
     }
     let asset = trimmed.to_ascii_uppercase();
     if asset.len() < MIN_ASSET_LEN {
@@ -258,7 +269,10 @@ mod tests {
     #[test]
     fn parses_alternate_separators_and_concatenated_form() {
         assert_eq!(parse_pair("ETH-USDT").expect("dash").slash(), "ETH/USDT");
-        assert_eq!(parse_pair("sol_usdc").expect("underscore").slash(), "SOL/USDC");
+        assert_eq!(
+            parse_pair("sol_usdc").expect("underscore").slash(),
+            "SOL/USDC"
+        );
         assert_eq!(parse_pair("ADA:BTC").expect("colon").slash(), "ADA/BTC");
         assert_eq!(parse_pair("BTCUSDT").expect("concat").slash(), "BTC/USDT");
         assert_eq!(parse_pair("ETHBTC").expect("concat btc").slash(), "ETH/BTC");
@@ -272,13 +286,31 @@ mod tests {
         assert_eq!(parse_pair("   "), Err(ParseError::Empty));
         assert_eq!(parse_pair("/USDT"), Err(ParseError::EmptyBase));
         assert_eq!(parse_pair("BTC/"), Err(ParseError::EmptyQuote));
-        assert_eq!(parse_pair("BTC/USDT/ETH"), Err(ParseError::TooManySeparators));
-        assert_eq!(parse_pair("BTC USDT"), Err(ParseError::InvalidCharacter(' ')));
-        assert_eq!(parse_pair("BTC/USDT!"), Err(ParseError::InvalidCharacter('!')));
-        assert_eq!(parse_pair("BTC/BTC"), Err(ParseError::SameAsset("BTC".to_string())));
+        assert_eq!(
+            parse_pair("BTC/USDT/ETH"),
+            Err(ParseError::TooManySeparators)
+        );
+        assert_eq!(
+            parse_pair("BTC USDT"),
+            Err(ParseError::InvalidCharacter(' '))
+        );
+        assert_eq!(
+            parse_pair("BTC/USDT!"),
+            Err(ParseError::InvalidCharacter('!'))
+        );
+        assert_eq!(
+            parse_pair("BTC/BTC"),
+            Err(ParseError::SameAsset("BTC".to_string()))
+        );
         assert_eq!(parse_pair("XYZQQQ"), Err(ParseError::MissingSeparator));
-        assert_eq!(parse_pair("B/USDT"), Err(ParseError::AssetTooShort("B".to_string())));
-        assert!(matches!(parse_pair("ABCDEFGHIJKLM/USDT"), Err(ParseError::AssetTooLong(_))));
+        assert_eq!(
+            parse_pair("B/USDT"),
+            Err(ParseError::AssetTooShort("B".to_string()))
+        );
+        assert!(matches!(
+            parse_pair("ABCDEFGHIJKLM/USDT"),
+            Err(ParseError::AssetTooLong(_))
+        ));
     }
 
     #[test]

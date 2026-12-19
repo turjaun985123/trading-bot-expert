@@ -371,7 +371,10 @@ pub fn format_minor_units(amount: i64, scale: u8) -> Result<String, CsvError> {
     let magnitude = wide.unsigned_abs();
     let whole = magnitude / divisor;
     let fraction = magnitude % divisor;
-    Ok(format!("{sign}{whole}.{fraction:0width$}", width = usize::from(scale)))
+    Ok(format!(
+        "{sign}{whole}.{fraction:0width$}",
+        width = usize::from(scale)
+    ))
 }
 
 /// Removes the minus sign from a rendered negative zero such as `-0.00`.
@@ -713,7 +716,13 @@ mod tests {
     fn minimal_quoting_escapes_special_fields() {
         let config = CsvConfig::new();
         let row = format_text_row(
-            &["BTCUSDT", "buy, limit", "say \"hi\"", "line1\nline2", " plain"],
+            &[
+                "BTCUSDT",
+                "buy, limit",
+                "say \"hi\"",
+                "line1\nline2",
+                " plain",
+            ],
             &config,
         )
         .expect("row formats");
@@ -795,17 +804,18 @@ mod tests {
         );
         assert_eq!(format_minor_units(12345, 2).expect("minor"), "123.45");
         assert_eq!(format_minor_units(7, 0).expect("minor"), "7");
-        assert_eq!(format_minor_units(i64::MIN, 2).expect("minor"), "-92233720368547758.08");
+        assert_eq!(
+            format_minor_units(i64::MIN, 2).expect("minor"),
+            "-92233720368547758.08"
+        );
     }
 
     #[test]
     fn document_renders_header_rows_and_line_endings() {
         let config = CsvConfig::new().with_line_ending(LineEnding::CrLf);
-        let mut doc = CsvDocument::try_with_header(
-            config,
-            vec!["symbol".to_owned(), "qty".to_owned()],
-        )
-        .expect("document");
+        let mut doc =
+            CsvDocument::try_with_header(config, vec!["symbol".to_owned(), "qty".to_owned()])
+                .expect("document");
         doc.push_row(vec![CsvField::text("BTCUSDT"), CsvField::decimal(0.5, 4)])
             .expect("row fits");
         doc.push_text_row(&["ETHUSDT", "2"]).expect("row fits");
@@ -819,11 +829,9 @@ mod tests {
 
     #[test]
     fn document_rejects_ragged_rows_and_bad_config() {
-        let mut doc = CsvDocument::try_with_header(
-            CsvConfig::new(),
-            vec!["a".to_owned(), "b".to_owned()],
-        )
-        .expect("document");
+        let mut doc =
+            CsvDocument::try_with_header(CsvConfig::new(), vec!["a".to_owned(), "b".to_owned()])
+                .expect("document");
         assert_eq!(
             doc.push_text_row(&["only"]),
             Err(CsvError::ColumnCountMismatch {

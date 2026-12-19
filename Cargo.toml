@@ -10,5 +10,3 @@ members = [
     "crates/brokers/binance",
 ]
 
-[workspace.lints.clippy]
-all = "warn"

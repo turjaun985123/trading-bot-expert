@@ -194,13 +194,14 @@ impl ParsedArgs {
     {
         match self.get(name) {
             None => Ok(None),
-            Some(raw) => raw.parse::<T>().map(Some).map_err(|err| {
-                ArgError::InvalidValue {
+            Some(raw) => raw
+                .parse::<T>()
+                .map(Some)
+                .map_err(|err| ArgError::InvalidValue {
                     name: normalize_name(name),
                     value: raw.to_string(),
                     reason: err.to_string(),
-                }
-            }),
+                }),
         }
     }
 
@@ -211,13 +212,13 @@ impl ParsedArgs {
     pub fn get_bool(&self, name: &str) -> Result<Option<bool>, ArgError> {
         match self.get(name) {
             None => Ok(None),
-            Some(raw) => parse_bool_value(raw).map(Some).map_err(|_| {
-                ArgError::InvalidValue {
+            Some(raw) => parse_bool_value(raw)
+                .map(Some)
+                .map_err(|_| ArgError::InvalidValue {
                     name: normalize_name(name),
                     value: raw.to_string(),
                     reason: "expected a boolean".to_string(),
-                }
-            }),
+                }),
         }
     }
 }
@@ -349,7 +350,11 @@ impl ArgParser {
                 Some(value) => value.to_string(),
                 None => take_next_value(args, index, &spec.name)?,
             };
-            parsed.options.entry(spec.name.clone()).or_default().push(value);
+            parsed
+                .options
+                .entry(spec.name.clone())
+                .or_default()
+                .push(value);
         } else if let Some(value) = inline_value {
             return Err(ArgError::UnexpectedValue {
                 name: spec.name.clone(),
@@ -380,7 +385,11 @@ impl ArgParser {
                 } else {
                     rest.to_string()
                 };
-                parsed.options.entry(spec.name.clone()).or_default().push(value);
+                parsed
+                    .options
+                    .entry(spec.name.clone())
+                    .or_default()
+                    .push(value);
                 break;
             }
             parsed.flags.insert(spec.name.clone());

@@ -126,13 +126,7 @@ pub enum AppendError {
 ///
 /// The hash covers every field except the stored hash itself, so editing
 /// the actor, action, sequence, or timestamp after the fact is detected.
-pub fn compute_hash(
-    seq: u64,
-    timestamp_ms: u64,
-    actor: &str,
-    action: &str,
-    prev_hash: u64,
-) -> u64 {
+pub fn compute_hash(seq: u64, timestamp_ms: u64, actor: &str, action: &str, prev_hash: u64) -> u64 {
     let mut hash = GENESIS_HASH;
     for value in [seq, timestamp_ms, prev_hash] {
         for byte in value.to_le_bytes() {
@@ -251,7 +245,9 @@ pub fn seq_is_contiguous(entries: &[AuditEntry]) -> bool {
 
 /// Returns `true` when timestamps never go backwards.
 pub fn timestamps_are_monotonic(entries: &[AuditEntry]) -> bool {
-    entries.windows(2).all(|pair| pair[1].timestamp_ms >= pair[0].timestamp_ms)
+    entries
+        .windows(2)
+        .all(|pair| pair[1].timestamp_ms >= pair[0].timestamp_ms)
 }
 
 /// Lists the missing sequence numbers implied by gaps in `entries`.
@@ -330,7 +326,8 @@ impl AuditLog {
                 (seq, last.hash)
             }
         };
-        self.entries.push(make_entry(seq, timestamp_ms, actor, action, prev_hash));
+        self.entries
+            .push(make_entry(seq, timestamp_ms, actor, action, prev_hash));
         match self.entries.last() {
             Some(entry) => Ok(entry),
             None => Err(AppendError::SeqOverflow),
@@ -391,9 +388,10 @@ mod tests {
         entries[1].action = "order.rejected".to_string();
         let report = check_ordering(&entries);
         assert!(!report.is_clean());
-        let has_mismatch = report.violations.iter().any(|violation| {
-            matches!(violation, Violation::HashMismatch { index: 1, .. })
-        });
+        let has_mismatch = report
+            .violations
+            .iter()
+            .any(|violation| matches!(violation, Violation::HashMismatch { index: 1, .. }));
         assert!(has_mismatch);
 
         let mut swapped = sample_log().entries;
@@ -426,10 +424,9 @@ mod tests {
             current_ms: 90,
         };
         assert!(report.violations.contains(&backwards));
-        assert!(report.violations.contains(&Violation::DuplicateSeq {
-            index: 2,
-            seq: 3,
-        }));
+        assert!(report
+            .violations
+            .contains(&Violation::DuplicateSeq { index: 2, seq: 3 }));
         assert_eq!(missing_seqs(&entries, 10), vec![1, 2]);
         assert_eq!(missing_seqs(&entries, 1), vec![1]);
         assert!(!seq_is_contiguous(&entries));

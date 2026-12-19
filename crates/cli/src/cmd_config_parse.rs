@@ -317,11 +317,13 @@ impl Config {
     pub fn get_bool(&self, key: &str) -> Result<Option<bool>, ConfigError> {
         match self.get(key) {
             None => Ok(None),
-            Some(raw) => parse_bool(raw).map(Some).ok_or_else(|| ConfigError::InvalidValue {
-                key: key.to_string(),
-                value: raw.to_string(),
-                expected: "boolean",
-            }),
+            Some(raw) => parse_bool(raw)
+                .map(Some)
+                .ok_or_else(|| ConfigError::InvalidValue {
+                    key: key.to_string(),
+                    value: raw.to_string(),
+                    expected: "boolean",
+                }),
         }
     }
 
@@ -334,15 +336,16 @@ impl Config {
     pub fn get_i64(&self, key: &str) -> Result<Option<i64>, ConfigError> {
         match self.get(key) {
             None => Ok(None),
-            Some(raw) => raw
-                .trim()
-                .parse::<i64>()
-                .map(Some)
-                .map_err(|_| ConfigError::InvalidValue {
-                    key: key.to_string(),
-                    value: raw.to_string(),
-                    expected: "integer",
-                }),
+            Some(raw) => {
+                raw.trim()
+                    .parse::<i64>()
+                    .map(Some)
+                    .map_err(|_| ConfigError::InvalidValue {
+                        key: key.to_string(),
+                        value: raw.to_string(),
+                        expected: "integer",
+                    })
+            }
         }
     }
 
@@ -355,15 +358,16 @@ impl Config {
     pub fn get_u64(&self, key: &str) -> Result<Option<u64>, ConfigError> {
         match self.get(key) {
             None => Ok(None),
-            Some(raw) => raw
-                .trim()
-                .parse::<u64>()
-                .map(Some)
-                .map_err(|_| ConfigError::InvalidValue {
-                    key: key.to_string(),
-                    value: raw.to_string(),
-                    expected: "unsigned integer",
-                }),
+            Some(raw) => {
+                raw.trim()
+                    .parse::<u64>()
+                    .map(Some)
+                    .map_err(|_| ConfigError::InvalidValue {
+                        key: key.to_string(),
+                        value: raw.to_string(),
+                        expected: "unsigned integer",
+                    })
+            }
         }
     }
 

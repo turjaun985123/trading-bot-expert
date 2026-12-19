@@ -328,7 +328,11 @@ impl AccountSnapshot {
         }
         let balances = merged
             .into_iter()
-            .map(|(asset, (free, locked))| AssetBalance { asset, free, locked })
+            .map(|(asset, (free, locked))| AssetBalance {
+                asset,
+                free,
+                locked,
+            })
             .collect();
         Ok(Self {
             id: self.id,
@@ -361,9 +365,9 @@ impl AccountSnapshot {
     /// Looks up one asset balance. The symbol is matched case-insensitively.
     pub fn balance(&self, asset: &str) -> Option<&AssetBalance> {
         let wanted = normalize_asset(asset).ok()?;
-        self.balances.iter().find(|entry| {
-            normalize_asset(&entry.asset).is_ok_and(|symbol| symbol == wanted)
-        })
+        self.balances
+            .iter()
+            .find(|entry| normalize_asset(&entry.asset).is_ok_and(|symbol| symbol == wanted))
     }
 
     /// Returns the total (free plus locked) amount for one asset, if held.
@@ -378,7 +382,10 @@ impl AccountSnapshot {
 
     /// Returns how many assets hold a non-zero total.
     pub fn non_zero_count(&self) -> usize {
-        self.balances.iter().filter(|entry| !entry.is_zero()).count()
+        self.balances
+            .iter()
+            .filter(|entry| !entry.is_zero())
+            .count()
     }
 
     /// Returns true when the snapshot holds no balance entries.
@@ -435,7 +442,9 @@ impl AccountSnapshot {
         if parts[0] != "v1" {
             return Err(SnapshotError::InvalidRecord("unknown version"));
         }
-        let id: u64 = parts[1].parse().map_err(|_| SnapshotError::InvalidRecord("bad id"))?;
+        let id: u64 = parts[1]
+            .parse()
+            .map_err(|_| SnapshotError::InvalidRecord("bad id"))?;
         let taken_at_ms: i64 = parts[2]
             .parse()
             .map_err(|_| SnapshotError::InvalidRecord("bad timestamp"))?;
@@ -483,7 +492,10 @@ pub fn balance_map(
             .1
             .checked_add(balance.locked)
             .ok_or(SnapshotError::Overflow)?;
-        entry.0.checked_add(entry.1).ok_or(SnapshotError::Overflow)?;
+        entry
+            .0
+            .checked_add(entry.1)
+            .ok_or(SnapshotError::Overflow)?;
     }
     Ok(map)
 }
@@ -560,7 +572,9 @@ pub struct SnapshotDiff {
 impl SnapshotDiff {
     /// Returns true when no asset was added, removed, or changed.
     pub fn has_changes(&self) -> bool {
-        self.changes.iter().any(|change| change.kind != ChangeKind::Unchanged)
+        self.changes
+            .iter()
+            .any(|change| change.kind != ChangeKind::Unchanged)
     }
 
     /// Returns true when [`SnapshotDiff::has_changes`] is false.
@@ -570,7 +584,10 @@ impl SnapshotDiff {
 
     /// Returns the changes of one kind, in symbol order.
     pub fn changes_of_kind(&self, kind: ChangeKind) -> Vec<&BalanceChange> {
-        self.changes.iter().filter(|change| change.kind == kind).collect()
+        self.changes
+            .iter()
+            .filter(|change| change.kind == kind)
+            .collect()
     }
 
     /// Returns how many assets were added.
@@ -608,7 +625,10 @@ impl SnapshotDiff {
     /// Returns material changes whose absolute total delta exceeds
     /// `threshold` scaled minor units.
     pub fn material_changes(&self, threshold: i128) -> Vec<&BalanceChange> {
-        self.changes.iter().filter(|change| change.is_material(threshold)).collect()
+        self.changes
+            .iter()
+            .filter(|change| change.is_material(threshold))
+            .collect()
     }
 }
 
@@ -659,19 +679,27 @@ pub fn diff_snapshots(
         let before_total = before_free
             .checked_add(before_locked)
             .ok_or(SnapshotError::Overflow)?;
-        let after_total = after_free.checked_add(after_locked).ok_or(SnapshotError::Overflow)?;
+        let after_total = after_free
+            .checked_add(after_locked)
+            .ok_or(SnapshotError::Overflow)?;
         changes.push(BalanceChange {
             asset: asset.clone(),
             kind,
             before_free,
             after_free,
-            delta_free: after_free.checked_sub(before_free).ok_or(SnapshotError::Overflow)?,
+            delta_free: after_free
+                .checked_sub(before_free)
+                .ok_or(SnapshotError::Overflow)?,
             before_locked,
             after_locked,
-            delta_locked: after_locked.checked_sub(before_locked).ok_or(SnapshotError::Overflow)?,
+            delta_locked: after_locked
+                .checked_sub(before_locked)
+                .ok_or(SnapshotError::Overflow)?,
             before_total,
             after_total,
-            delta_total: after_total.checked_sub(before_total).ok_or(SnapshotError::Overflow)?,
+            delta_total: after_total
+                .checked_sub(before_total)
+                .ok_or(SnapshotError::Overflow)?,
         });
     }
 
@@ -757,8 +785,12 @@ impl SnapshotStore {
         to_id: u64,
         include_unchanged: bool,
     ) -> Result<SnapshotDiff, SnapshotError> {
-        let earlier = self.get(from_id).ok_or(SnapshotError::SnapshotNotFound(from_id))?;
-        let later = self.get(to_id).ok_or(SnapshotError::SnapshotNotFound(to_id))?;
+        let earlier = self
+            .get(from_id)
+            .ok_or(SnapshotError::SnapshotNotFound(from_id))?;
+        let later = self
+            .get(to_id)
+            .ok_or(SnapshotError::SnapshotNotFound(to_id))?;
         diff_snapshots(earlier, later, include_unchanged)
     }
 
@@ -901,14 +933,16 @@ mod tests {
         let empty_a = snapshot(3, 0, Vec::new());
         let empty_b = snapshot(4, 0, Vec::new());
         assert!(empty_a.is_empty());
-        assert!(diff_snapshots(&empty_a, &empty_b, true).expect("empty diff").is_empty());
+        assert!(diff_snapshots(&empty_a, &empty_b, true)
+            .expect("empty diff")
+            .is_empty());
     }
 
     #[test]
     fn diff_rejects_different_accounts() {
         let mine = snapshot(1, 0, vec![balance("BTC", 1, 0)]);
-        let other = AccountSnapshot::new(2, "paper-2", 0, "paper", Vec::new())
-            .expect("valid snapshot");
+        let other =
+            AccountSnapshot::new(2, "paper-2", 0, "paper", Vec::new()).expect("valid snapshot");
         let result = diff_snapshots(&mine, &other, false);
         assert!(matches!(result, Err(SnapshotError::AccountMismatch { .. })));
     }
@@ -987,11 +1021,22 @@ mod tests {
         let mut store = SnapshotStore::new();
         assert!(store.is_empty());
         assert!(store.latest("paper-1").is_none());
-        assert_eq!(store.diff_latest_two("paper-1", false).expect("no diff yet"), None);
+        assert_eq!(
+            store
+                .diff_latest_two("paper-1", false)
+                .expect("no diff yet"),
+            None
+        );
 
-        store.push(snapshot(1, 100, vec![balance("BTC", 100, 0)])).expect("push first");
-        store.push(snapshot(2, 300, vec![balance("BTC", 130, 0)])).expect("push second");
-        store.push(snapshot(3, 200, vec![balance("BTC", 120, 0)])).expect("push third");
+        store
+            .push(snapshot(1, 100, vec![balance("BTC", 100, 0)]))
+            .expect("push first");
+        store
+            .push(snapshot(2, 300, vec![balance("BTC", 130, 0)]))
+            .expect("push second");
+        store
+            .push(snapshot(3, 200, vec![balance("BTC", 120, 0)]))
+            .expect("push third");
         assert_eq!(store.len(), 3);
         assert_eq!(store.latest("paper-1").map(|snap| snap.id), Some(2));
         assert_eq!(store.snapshots_for("paper-1").len(), 3);
@@ -999,7 +1044,10 @@ mod tests {
 
         let duplicate = store.push(snapshot(2, 400, Vec::new()));
         assert_eq!(duplicate, Err(SnapshotError::DuplicateSnapshotId(2)));
-        assert_eq!(store.diff_between(1, 99, false), Err(SnapshotError::SnapshotNotFound(99)));
+        assert_eq!(
+            store.diff_between(1, 99, false),
+            Err(SnapshotError::SnapshotNotFound(99))
+        );
 
         let diff = store
             .diff_latest_two("paper-1", false)
@@ -1007,7 +1055,10 @@ mod tests {
             .expect("two snapshots exist");
         assert_eq!(diff.from_id, 3);
         assert_eq!(diff.to_id, 2);
-        assert_eq!(diff.change_for("BTC").map(|change| change.delta_total), Some(10));
+        assert_eq!(
+            diff.change_for("BTC").map(|change| change.delta_total),
+            Some(10)
+        );
 
         assert_eq!(store.retain_last(2), 1);
         assert_eq!(store.len(), 2);

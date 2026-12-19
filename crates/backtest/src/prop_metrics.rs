@@ -485,7 +485,11 @@ mod tests {
     fn drawdown_bounds_hold_for_known_curves() {
         assert!(approx_eq(max_drawdown(&[]), 0.0, EPSILON));
         assert!(approx_eq(max_drawdown(&[100.0]), 0.0, EPSILON));
-        assert!(approx_eq(max_drawdown(&[100.0, 110.0, 120.0]), 0.0, EPSILON));
+        assert!(approx_eq(
+            max_drawdown(&[100.0, 110.0, 120.0]),
+            0.0,
+            EPSILON
+        ));
         assert!(approx_eq(max_drawdown(&[100.0, 50.0]), 0.5, EPSILON));
         assert!(approx_eq(max_drawdown(&[100.0, 0.0]), 1.0, EPSILON));
         // Negative equity is floored, so drawdown caps at 1.0.

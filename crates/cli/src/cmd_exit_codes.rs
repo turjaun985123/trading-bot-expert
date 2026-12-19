@@ -204,7 +204,10 @@ impl CliExitCode {
     /// Unknown codes (including negative values) return `None` rather
     /// than being coerced, so foreign exit codes stay distinguishable.
     pub fn from_code(code: i32) -> Option<Self> {
-        Self::ALL.iter().copied().find(|variant| variant.code() == code)
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|variant| variant.code() == code)
     }
 
     /// Converts to [`std::process::ExitCode`] for returning from `main`.
@@ -408,15 +411,24 @@ mod tests {
         }
         assert!(is_success_code(EXIT_SUCCESS));
         assert!(!is_success_code(EXIT_GENERAL_ERROR));
-        assert_eq!(describe_code(EXIT_CONFIG_ERROR), Some("configuration error"));
+        assert_eq!(
+            describe_code(EXIT_CONFIG_ERROR),
+            Some("configuration error")
+        );
     }
 
     #[test]
     fn error_kinds_map_to_expected_codes() {
         assert_eq!(CliErrorKind::Usage.exit_code().code(), EXIT_USAGE_ERROR);
         assert_eq!(CliErrorKind::Config.exit_code().code(), EXIT_CONFIG_ERROR);
-        assert_eq!(CliErrorKind::Temporary.exit_code().code(), EXIT_TEMPORARY_FAILURE);
-        assert_eq!(CliExitCode::from(CliErrorKind::Interrupted), CliExitCode::Interrupted);
+        assert_eq!(
+            CliErrorKind::Temporary.exit_code().code(),
+            EXIT_TEMPORARY_FAILURE
+        );
+        assert_eq!(
+            CliExitCode::from(CliErrorKind::Interrupted),
+            CliExitCode::Interrupted
+        );
         for kind in CliErrorKind::ALL {
             assert!(!kind.exit_code().is_success());
             assert_eq!(kind.name(), kind.exit_code().name());
@@ -433,18 +445,36 @@ mod tests {
         assert!(!CliExitCode::Interrupted.is_retryable());
         assert_eq!(CliExitCode::Success.category(), ExitCategory::Success);
         assert_eq!(CliExitCode::ConfigError.category(), ExitCategory::User);
-        assert_eq!(CliExitCode::TemporaryFailure.category(), ExitCategory::Transient);
+        assert_eq!(
+            CliExitCode::TemporaryFailure.category(),
+            ExitCategory::Transient
+        );
         assert_eq!(CliExitCode::SoftwareError.category(), ExitCategory::System);
         assert_eq!(ExitCategory::Transient.name(), "transient");
     }
 
     #[test]
     fn error_names_resolve_with_aliases_and_normalisation() {
-        assert_eq!(exit_code_for_error_name("config_error"), Some(CliExitCode::ConfigError));
-        assert_eq!(exit_code_for_error_name("  Config-Error "), Some(CliExitCode::ConfigError));
-        assert_eq!(exit_code_for_error_name("network"), Some(CliExitCode::TemporaryFailure));
-        assert_eq!(exit_code_for_error_name("not found"), Some(CliExitCode::InputError));
-        assert_eq!(exit_code_for_error_name("cancelled"), Some(CliExitCode::Interrupted));
+        assert_eq!(
+            exit_code_for_error_name("config_error"),
+            Some(CliExitCode::ConfigError)
+        );
+        assert_eq!(
+            exit_code_for_error_name("  Config-Error "),
+            Some(CliExitCode::ConfigError)
+        );
+        assert_eq!(
+            exit_code_for_error_name("network"),
+            Some(CliExitCode::TemporaryFailure)
+        );
+        assert_eq!(
+            exit_code_for_error_name("not found"),
+            Some(CliExitCode::InputError)
+        );
+        assert_eq!(
+            exit_code_for_error_name("cancelled"),
+            Some(CliExitCode::Interrupted)
+        );
         assert_eq!(exit_code_for_error_name(""), None);
         assert_eq!(exit_code_for_error_name("   "), None);
         assert_eq!(exit_code_for_error_name("nonsense"), None);

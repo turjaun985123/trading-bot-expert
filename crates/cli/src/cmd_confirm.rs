@@ -227,7 +227,10 @@ pub fn normalize_input(input: &str) -> String {
     let unquoted = input.trim().trim_matches(['"', '\'']).trim();
     let lowered = unquoted.to_ascii_lowercase();
     let unpunctuated = lowered.trim_end_matches(['.', '!', '?']).trim_end();
-    unpunctuated.split_whitespace().collect::<Vec<_>>().join(" ")
+    unpunctuated
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// Returns `true` when `input` is a recognised affirmative token.
@@ -523,11 +526,29 @@ mod tests {
 
     #[test]
     fn lenient_parsing_accepts_common_spellings() {
-        for input in ["y", "YES", " Yes ", "yeah", "ok!", "true", "1", "yes please"] {
+        for input in [
+            "y",
+            "YES",
+            " Yes ",
+            "yeah",
+            "ok!",
+            "true",
+            "1",
+            "yes please",
+        ] {
             assert_eq!(parse_yes_no(input), Some(Confirmation::Yes), "{input:?}");
             assert!(is_affirmative(input), "{input:?}");
         }
-        for input in ["n", "NO", " No. ", "nope", "cancel", "false", "0", "no thanks"] {
+        for input in [
+            "n",
+            "NO",
+            " No. ",
+            "nope",
+            "cancel",
+            "false",
+            "0",
+            "no thanks",
+        ] {
             assert_eq!(parse_yes_no(input), Some(Confirmation::No), "{input:?}");
             assert!(is_negative(input), "{input:?}");
         }
@@ -541,7 +562,10 @@ mod tests {
         assert_eq!(parse_yes_no("yes no"), None);
         assert!(!is_affirmative(""));
         assert!(!is_negative("perhaps"));
-        assert_eq!(parse_confirmation("", DefaultChoice::None), Err(ConfirmError::Empty));
+        assert_eq!(
+            parse_confirmation("", DefaultChoice::None),
+            Err(ConfirmError::Empty)
+        );
         assert_eq!(
             parse_confirmation("  Maybe? ", DefaultChoice::No),
             Err(ConfirmError::Unrecognized("maybe".to_string()))
@@ -550,8 +574,14 @@ mod tests {
 
     #[test]
     fn empty_input_resolves_to_the_default_choice() {
-        assert_eq!(parse_confirmation("", DefaultChoice::Yes), Ok(Confirmation::Yes));
-        assert_eq!(parse_confirmation(" \t ", DefaultChoice::No), Ok(Confirmation::No));
+        assert_eq!(
+            parse_confirmation("", DefaultChoice::Yes),
+            Ok(Confirmation::Yes)
+        );
+        assert_eq!(
+            parse_confirmation(" \t ", DefaultChoice::No),
+            Ok(Confirmation::No)
+        );
         assert_eq!(DefaultChoice::Yes.as_bool(), Some(true));
         assert_eq!(DefaultChoice::No.as_bool(), Some(false));
         assert_eq!(DefaultChoice::None.as_bool(), None);
@@ -571,7 +601,10 @@ mod tests {
             parse_confirmation_strict("ok", DefaultChoice::Yes),
             Err(ConfirmError::Unrecognized("ok".to_string()))
         );
-        assert_eq!(parse_confirmation_strict("", DefaultChoice::No), Ok(Confirmation::No));
+        assert_eq!(
+            parse_confirmation_strict("", DefaultChoice::No),
+            Ok(Confirmation::No)
+        );
     }
 
     #[test]
@@ -585,11 +618,23 @@ mod tests {
 
     #[test]
     fn prompt_rendering_shows_the_default() {
-        assert_eq!(format_prompt("Proceed?", DefaultChoice::No), "Proceed? [y/N]: ");
-        assert_eq!(format_prompt("Proceed?", DefaultChoice::Yes), "Proceed? [Y/n]: ");
-        assert_eq!(format_prompt("Proceed", DefaultChoice::None), "Proceed [y/n]: ");
+        assert_eq!(
+            format_prompt("Proceed?", DefaultChoice::No),
+            "Proceed? [y/N]: "
+        );
+        assert_eq!(
+            format_prompt("Proceed?", DefaultChoice::Yes),
+            "Proceed? [Y/n]: "
+        );
+        assert_eq!(
+            format_prompt("Proceed", DefaultChoice::None),
+            "Proceed [y/n]: "
+        );
         assert_eq!(format_prompt("", DefaultChoice::No), "Continue? [y/N]: ");
-        assert_eq!(format_prompt("Proceed:", DefaultChoice::No), "Proceed [y/N]: ");
+        assert_eq!(
+            format_prompt("Proceed:", DefaultChoice::No),
+            "Proceed [y/N]: "
+        );
         let prompt = ConfirmPrompt::new("Delete it?").with_default(DefaultChoice::No);
         assert_eq!(prompt.render(), "Delete it? [y/N]: ");
         assert_eq!(prompt.parse(""), Ok(Confirmation::No));

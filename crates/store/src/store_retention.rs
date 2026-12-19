@@ -152,9 +152,7 @@ impl RetentionRule {
 
     /// True when the rule imposes no limit and protects nothing extra.
     pub fn is_unlimited(self) -> bool {
-        self.max_age_secs.is_none()
-            && self.max_count.is_none()
-            && self.max_total_bytes.is_none()
+        self.max_age_secs.is_none() && self.max_count.is_none() && self.max_total_bytes.is_none()
     }
 }
 
@@ -305,7 +303,10 @@ impl RetentionError {
                 format!("min_keep exceeds max_count for kind '{}'", kind.as_str())
             }
             RetentionError::ZeroMaxCountWithMinKeep(kind) => {
-                format!("max_count is zero but min_keep is set for kind '{}'", kind.as_str())
+                format!(
+                    "max_count is zero but min_keep is set for kind '{}'",
+                    kind.as_str()
+                )
             }
         }
     }
@@ -698,7 +699,9 @@ mod tests {
             .with_max_count(1)
             .with_min_keep(5);
         policy.rules.push(bad_rule);
-        policy.rules.push(RetentionRule::unlimited(RecordKind::Tick));
+        policy
+            .rules
+            .push(RetentionRule::unlimited(RecordKind::Tick));
         let errors = policy.validate();
         assert_eq!(errors.len(), 2);
         assert!(errors[0].message().contains("tick"));
@@ -717,7 +720,10 @@ mod tests {
         }
         assert_eq!(RecordKind::from_name("nope"), None);
         let rule = RetentionRule::max_age_days(RecordKind::Log, 30);
-        assert_eq!(rule.map(|r| r.max_age_secs), Some(Some(30 * SECONDS_PER_DAY)));
+        assert_eq!(
+            rule.map(|r| r.max_age_secs),
+            Some(Some(30 * SECONDS_PER_DAY))
+        );
         assert!(RetentionRule::max_age_days(RecordKind::Log, u64::MAX).is_none());
         assert!(RetentionRule::unlimited(RecordKind::Log).is_unlimited());
     }

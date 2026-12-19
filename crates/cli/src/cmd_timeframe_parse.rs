@@ -334,7 +334,10 @@ impl fmt::Display for ParseError {
                 write!(f, "timeframe amount {amount} exceeds maximum {MAX_AMOUNT}")
             }
             ParseError::UnknownUnit(unit) => {
-                write!(f, "unknown timeframe unit {unit:?}: use s, m, h, d, w, or M")
+                write!(
+                    f,
+                    "unknown timeframe unit {unit:?}: use s, m, h, d, w, or M"
+                )
             }
         }
     }
@@ -371,7 +374,10 @@ mod tests {
                 unit: TimeUnit::Hour,
             })
         );
-        assert_eq!(Timeframe::parse(" 4h ").unwrap().to_canonical_string(), "4h");
+        assert_eq!(
+            Timeframe::parse(" 4h ").unwrap().to_canonical_string(),
+            "4h"
+        );
         assert_eq!(Timeframe::parse("0015m").unwrap().amount, 15);
     }
 

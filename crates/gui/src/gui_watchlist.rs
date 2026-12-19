@@ -197,7 +197,11 @@ impl Watchlist {
                 max_entries: self.max_entries,
             });
         }
-        self.entries.push(WatchlistEntry::new(symbol, note.trim().to_string(), added_at_ms));
+        self.entries.push(WatchlistEntry::new(
+            symbol,
+            note.trim().to_string(),
+            added_at_ms,
+        ));
         Ok(self.entries.len() - 1)
     }
 
@@ -337,7 +341,10 @@ impl Watchlist {
 
     /// Symbols in current display order.
     pub fn symbols(&self) -> Vec<String> {
-        self.entries.iter().map(|entry| entry.symbol.clone()).collect()
+        self.entries
+            .iter()
+            .map(|entry| entry.symbol.clone())
+            .collect()
     }
 
     /// Entries whose symbol or note contains `query` (case-insensitive).
@@ -351,8 +358,7 @@ impl Watchlist {
         self.entries
             .iter()
             .filter(|entry| {
-                entry.symbol.contains(&needle)
-                    || entry.note.to_ascii_uppercase().contains(&needle)
+                entry.symbol.contains(&needle) || entry.note.to_ascii_uppercase().contains(&needle)
             })
             .collect()
     }
@@ -426,7 +432,10 @@ mod tests {
         assert_eq!(removed.symbol, "BTCUSDT");
         assert!(list.remove("BTCUSDT").is_none());
         assert!(list.remove_at(99).is_none());
-        assert_eq!(list.remove_at(0).map(|e| e.symbol), Some("ETHUSDT".to_string()));
+        assert_eq!(
+            list.remove_at(0).map(|e| e.symbol),
+            Some("ETHUSDT".to_string())
+        );
         assert!(list.is_empty());
         list.clear();
         assert!(list.is_empty());
@@ -435,8 +444,10 @@ mod tests {
     #[test]
     fn sort_orders_are_deterministic_with_quotes_and_pins() {
         let mut list = sample();
-        list.update_quote("BTCUSDT", 100.0, Some(2.5)).expect("btc quote");
-        list.update_quote("ETHUSDT", 50.0, Some(-1.0)).expect("eth quote");
+        list.update_quote("BTCUSDT", 100.0, Some(2.5))
+            .expect("btc quote");
+        list.update_quote("ETHUSDT", 50.0, Some(-1.0))
+            .expect("eth quote");
         // SOLUSDT intentionally has no quote and must sort last by price.
 
         list.sort_by(SortKey::SymbolAsc);
@@ -472,8 +483,12 @@ mod tests {
             list.update_quote("DOGEUSDT", 1.0, None),
             Err(WatchlistError::NotFound("DOGEUSDT".to_string()))
         );
-        list.update_quote("BTCUSDT", 123.25, Some(0.5)).expect("quote");
-        let price = list.get("BTCUSDT").and_then(|e| e.last_price).expect("price");
+        list.update_quote("BTCUSDT", 123.25, Some(0.5))
+            .expect("quote");
+        let price = list
+            .get("BTCUSDT")
+            .and_then(|e| e.last_price)
+            .expect("price");
         assert!((price - 123.25).abs() < 1e-9);
         assert!(list.get("BTCUSDT").expect("entry").has_quote());
 
@@ -492,6 +507,9 @@ mod tests {
         assert_eq!(list.toggle_pinned("ETHUSDT"), Ok(true));
         assert_eq!(list.toggle_pinned("ETHUSDT"), Ok(false));
         list.set_note("ETHUSDT", "  watching  ").expect("note");
-        assert_eq!(list.get("ETHUSDT").map(|e| e.note.as_str()), Some("watching"));
+        assert_eq!(
+            list.get("ETHUSDT").map(|e| e.note.as_str()),
+            Some("watching")
+        );
     }
 }

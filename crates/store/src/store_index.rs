@@ -25,7 +25,10 @@ impl IndexEntry {
     /// Creates an entry from a timestamp and a record identifier.
     #[must_use]
     pub const fn new(timestamp_ms: i64, record_id: u64) -> Self {
-        Self { timestamp_ms, record_id }
+        Self {
+            timestamp_ms,
+            record_id,
+        }
     }
 }
 
@@ -46,13 +49,17 @@ impl TimeIndex {
     /// Creates an empty index.
     #[must_use]
     pub const fn new() -> Self {
-        Self { entries: Vec::new() }
+        Self {
+            entries: Vec::new(),
+        }
     }
 
     /// Creates an empty index with room for `capacity` entries.
     #[must_use]
     pub fn with_capacity(capacity: usize) -> Self {
-        Self { entries: Vec::with_capacity(capacity) }
+        Self {
+            entries: Vec::with_capacity(capacity),
+        }
     }
 
     /// Builds an index from arbitrary entries, sorting and de-duplicating.
@@ -122,7 +129,9 @@ impl TimeIndex {
     /// Returns `true` if `record_id` appears at any timestamp.
     #[must_use]
     pub fn contains_id(&self, record_id: u64) -> bool {
-        self.entries.iter().any(|entry| entry.record_id == record_id)
+        self.entries
+            .iter()
+            .any(|entry| entry.record_id == record_id)
     }
 
     /// Removes the exact pair, returning `true` if it was present.
@@ -191,15 +200,22 @@ impl TimeIndex {
         if start_ms > end_ms {
             return &[];
         }
-        let start = self.entries.partition_point(|entry| entry.timestamp_ms < start_ms);
-        let end = self.entries.partition_point(|entry| entry.timestamp_ms <= end_ms);
+        let start = self
+            .entries
+            .partition_point(|entry| entry.timestamp_ms < start_ms);
+        let end = self
+            .entries
+            .partition_point(|entry| entry.timestamp_ms <= end_ms);
         self.entries.get(start..end).unwrap_or(&[])
     }
 
     /// Returns record ids in the inclusive range, in timestamp order.
     #[must_use]
     pub fn ids_in_range(&self, start_ms: i64, end_ms: i64) -> Vec<u64> {
-        self.range(start_ms, end_ms).iter().map(|entry| entry.record_id).collect()
+        self.range(start_ms, end_ms)
+            .iter()
+            .map(|entry| entry.record_id)
+            .collect()
     }
 
     /// Returns how many entries fall in the inclusive range.
@@ -211,14 +227,18 @@ impl TimeIndex {
     /// Returns entries strictly before `timestamp_ms`.
     #[must_use]
     pub fn before(&self, timestamp_ms: i64) -> &[IndexEntry] {
-        let end = self.entries.partition_point(|entry| entry.timestamp_ms < timestamp_ms);
+        let end = self
+            .entries
+            .partition_point(|entry| entry.timestamp_ms < timestamp_ms);
         self.entries.get(..end).unwrap_or(&[])
     }
 
     /// Returns entries strictly after `timestamp_ms`.
     #[must_use]
     pub fn after(&self, timestamp_ms: i64) -> &[IndexEntry] {
-        let start = self.entries.partition_point(|entry| entry.timestamp_ms <= timestamp_ms);
+        let start = self
+            .entries
+            .partition_point(|entry| entry.timestamp_ms <= timestamp_ms);
         self.entries.get(start..).unwrap_or(&[])
     }
 
@@ -239,9 +259,13 @@ impl TimeIndex {
         if self.entries.is_empty() {
             return None;
         }
-        let position = self.entries.partition_point(|entry| entry.timestamp_ms < timestamp_ms);
+        let position = self
+            .entries
+            .partition_point(|entry| entry.timestamp_ms < timestamp_ms);
         let next = self.entries.get(position).copied();
-        let raw_previous = position.checked_sub(1).and_then(|i| self.entries.get(i).copied());
+        let raw_previous = position
+            .checked_sub(1)
+            .and_then(|i| self.entries.get(i).copied());
         let previous = raw_previous.and_then(|prev| self.at(prev.timestamp_ms).first().copied());
         match (previous, next) {
             (None, candidate) => candidate,
@@ -264,7 +288,9 @@ impl TimeIndex {
     /// Returns how many entries were removed. Entries exactly at the
     /// cutoff are kept.
     pub fn prune_before(&mut self, cutoff_ms: i64) -> usize {
-        let keep_from = self.entries.partition_point(|entry| entry.timestamp_ms < cutoff_ms);
+        let keep_from = self
+            .entries
+            .partition_point(|entry| entry.timestamp_ms < cutoff_ms);
         self.entries.drain(..keep_from);
         keep_from
     }
@@ -274,7 +300,9 @@ impl TimeIndex {
     /// Returns how many entries were removed. Entries exactly at the
     /// cutoff are kept.
     pub fn prune_after(&mut self, cutoff_ms: i64) -> usize {
-        let keep_until = self.entries.partition_point(|entry| entry.timestamp_ms <= cutoff_ms);
+        let keep_until = self
+            .entries
+            .partition_point(|entry| entry.timestamp_ms <= cutoff_ms);
         let removed = self.entries.len().saturating_sub(keep_until);
         self.entries.truncate(keep_until);
         removed
@@ -332,7 +360,11 @@ mod tests {
         assert_eq!(index.earliest_ms(), Some(100));
         assert_eq!(index.latest_ms(), Some(300));
         assert_eq!(index.span_ms(), Some(200));
-        let timestamps: Vec<i64> = index.entries().iter().map(|entry| entry.timestamp_ms).collect();
+        let timestamps: Vec<i64> = index
+            .entries()
+            .iter()
+            .map(|entry| entry.timestamp_ms)
+            .collect();
         assert_eq!(timestamps, vec![100, 200, 200, 300]);
     }
 

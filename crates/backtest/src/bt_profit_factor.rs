@@ -359,7 +359,10 @@ mod tests {
         assert_close(profit_factor(&losing).expect("defined"), 0.0);
         assert!(payoff_ratio(&losing).is_none());
         assert_close(win_rate(&losing).expect("defined"), 0.0);
-        assert_eq!(profit_factor_band(0.5), Some(ProfitFactorBand::BelowBreakEven));
+        assert_eq!(
+            profit_factor_band(0.5),
+            Some(ProfitFactorBand::BelowBreakEven)
+        );
         assert_eq!(profit_factor_band(1.75), Some(ProfitFactorBand::Solid));
         assert_eq!(profit_factor_band(2.5), Some(ProfitFactorBand::Strong));
         assert!(profit_factor_band(-1.0).is_none());
@@ -371,9 +374,15 @@ mod tests {
         // No losses: ratio undefined, but the capped form ranks it.
         let wins_only = [100.0, 50.0];
         assert!(profit_factor(&wins_only).is_none());
-        assert_close(profit_factor_capped(&wins_only, 10.0).expect("defined"), 10.0);
+        assert_close(
+            profit_factor_capped(&wins_only, 10.0).expect("defined"),
+            10.0,
+        );
         // A defined ratio above the cap is clamped to the cap.
-        assert_close(profit_factor_capped(&[1_000.0, -10.0], 5.0).expect("defined"), 5.0);
+        assert_close(
+            profit_factor_capped(&[1_000.0, -10.0], 5.0).expect("defined"),
+            5.0,
+        );
         // All breakeven, empty, and bad caps stay undefined.
         assert!(profit_factor(&[0.0, 0.0]).is_none());
         assert!(profit_factor_capped(&[0.0, 0.0], 10.0).is_none());
@@ -389,13 +398,19 @@ mod tests {
     fn costs_reduce_the_profit_factor() {
         // Cost 10 per trade: 100 -> 90, -50 -> -60, ratio 1.5.
         let pnls = [100.0, -50.0];
-        assert_close(profit_factor_after_costs(&pnls, 10.0).expect("defined"), 1.5);
+        assert_close(
+            profit_factor_after_costs(&pnls, 10.0).expect("defined"),
+            1.5,
+        );
         assert_close(profit_factor_after_costs(&pnls, 0.0).expect("defined"), 2.0);
         // Costs can define a previously loss-free sample: 5 -> -5
         // and 100 -> 95 after a cost of 10, ratio 19.
         let small_win = [5.0, 100.0];
         assert!(profit_factor(&small_win).is_none());
-        assert_close(profit_factor_after_costs(&small_win, 10.0).expect("defined"), 19.0);
+        assert_close(
+            profit_factor_after_costs(&small_win, 10.0).expect("defined"),
+            19.0,
+        );
         assert!(profit_factor_after_costs(&pnls, -1.0).is_none());
         assert!(profit_factor_after_costs(&[], 1.0).is_none());
     }

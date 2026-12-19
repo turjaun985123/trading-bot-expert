@@ -225,7 +225,10 @@ impl EquityCurve {
 
     /// Number of trades applied (points excluding the initial point).
     pub fn trades_applied(&self) -> usize {
-        self.points.iter().filter(|point| !point.is_initial()).count()
+        self.points
+            .iter()
+            .filter(|point| !point.is_initial())
+            .count()
     }
 
     /// True when no trade was applied.
@@ -527,7 +530,6 @@ mod tests {
         );
     }
 
-
     fn assert_values_close(actual: &[f64], expected: &[f64]) {
         assert_eq!(actual.len(), expected.len());
         for (actual_value, expected_value) in actual.iter().zip(expected.iter()) {
@@ -584,7 +586,10 @@ mod tests {
 
         // With sorting disabled the same input is rejected, not reordered.
         let strict = EquityCurveBuilder::new(100.0).with_sort_by_time(false);
-        assert_eq!(strict.build(&trades), Err(EquityCurveError::OutOfOrder { index: 1 }));
+        assert_eq!(
+            strict.build(&trades),
+            Err(EquityCurveError::OutOfOrder { index: 1 })
+        );
     }
 
     #[test]
@@ -598,8 +603,14 @@ mod tests {
         assert_close(summary.win_rate(), 0.0);
         assert_eq!(summary.trades_applied, 0);
 
-        assert_eq!(build_equity_curve(0.0, &[]), Err(EquityCurveError::InvalidInitialEquity));
-        assert_eq!(build_equity_curve(f64::NAN, &[]), Err(EquityCurveError::InvalidInitialEquity));
+        assert_eq!(
+            build_equity_curve(0.0, &[]),
+            Err(EquityCurveError::InvalidInitialEquity)
+        );
+        assert_eq!(
+            build_equity_curve(f64::NAN, &[]),
+            Err(EquityCurveError::InvalidInitialEquity)
+        );
         let bad_pnl = [TradeRecord::new(1, f64::INFINITY, 0.0)];
         assert_eq!(
             build_equity_curve(100.0, &bad_pnl),

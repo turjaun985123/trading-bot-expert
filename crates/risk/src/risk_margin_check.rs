@@ -258,10 +258,7 @@ impl ProposedTrade {
     }
 
     /// Maintenance margin for this trade under `config`.
-    pub fn required_maintenance_margin(
-        &self,
-        config: &MarginConfig,
-    ) -> Result<f64, MarginError> {
+    pub fn required_maintenance_margin(&self, config: &MarginConfig) -> Result<f64, MarginError> {
         required_maintenance_margin(self.notional_value, config.maintenance_margin_rate)
     }
 }
@@ -592,10 +589,7 @@ mod tests {
         let results = check_margin_batch(&account(), &trades, &config).expect("batch succeeds");
         assert_eq!(results.len(), 3);
         assert!(results[0].is_approved());
-        assert_eq!(
-            results[1].status,
-            MarginCheckStatus::InsufficientFreeMargin
-        );
+        assert_eq!(results[1].status, MarginCheckStatus::InsufficientFreeMargin);
         assert!(results[2].is_approved());
         assert_close(results[2].used_margin_after, 9_000.0);
     }
@@ -607,7 +601,10 @@ mod tests {
         assert!(empty.is_empty());
         let flat = MarginAccount::new(1_000.0, 0.0, 0.0).expect("valid account");
         assert!(flat.margin_level_percent().is_none());
-        assert_close(margin_call_amount(&flat, &config).expect("call amount"), 0.0);
+        assert_close(
+            margin_call_amount(&flat, &config).expect("call amount"),
+            0.0,
+        );
     }
 
     #[test]

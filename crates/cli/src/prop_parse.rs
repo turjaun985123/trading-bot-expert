@@ -38,18 +38,7 @@ pub const MAX_KEY_LEN: usize = 32;
 
 /// Asset symbols the pair generator draws from.
 pub const GENERATOR_ASSETS: &[&str] = &[
-    "BTC",
-    "ETH",
-    "SOL",
-    "ADA",
-    "XRP",
-    "DOGE",
-    "LINK",
-    "AVAX",
-    "USDT",
-    "USDC",
-    "EUR",
-    "GBP",
+    "BTC", "ETH", "SOL", "ADA", "XRP", "DOGE", "LINK", "AVAX", "USDT", "USDC", "EUR", "GBP",
 ];
 
 /// Timeframe amounts the timeframe generator draws from.
@@ -68,14 +57,7 @@ pub const GENERATOR_KEYS: &[&str] = &[
 /// Configuration values the key-value generator draws from. One value
 /// deliberately contains `=` to prove only the first `=` separates.
 pub const GENERATOR_VALUES: &[&str] = &[
-    "paper",
-    "testnet",
-    "15m",
-    "1",
-    "true",
-    "BTC/USDT",
-    "a=b",
-    "spot",
+    "paper", "testnet", "15m", "1", "true", "BTC/USDT", "a=b", "spot",
 ];
 
 /// Pair inputs that must always be rejected.
@@ -92,17 +74,8 @@ pub const MALFORMED_PAIRS: &[&str] = &[
 ];
 
 /// Timeframe inputs that must always be rejected.
-pub const MALFORMED_TIMEFRAMES: &[&str] = &[
-    "",
-    "0m",
-    "15",
-    "m",
-    "15x",
-    "-5m",
-    "1.5h",
-    "10001m",
-    "15 m",
-];
+pub const MALFORMED_TIMEFRAMES: &[&str] =
+    &["", "0m", "15", "m", "15x", "-5m", "1.5h", "10001m", "15 m"];
 
 /// Decimal inputs that must always be rejected.
 pub const MALFORMED_DECIMALS: &[&str] = &[
@@ -145,7 +118,11 @@ impl Rng {
     /// Creates a generator from `seed`. Seed zero is remapped to a
     /// fixed non-zero constant, because xorshift is stuck at zero.
     pub fn new(seed: u64) -> Self {
-        let state = if seed == 0 { 0x9E37_79B9_7F4A_7C15 } else { seed };
+        let state = if seed == 0 {
+            0x9E37_79B9_7F4A_7C15
+        } else {
+            seed
+        };
         Self { state }
     }
 
@@ -463,7 +440,10 @@ impl Decimal {
     /// zero collapsed to scale zero.
     pub fn normalized(&self) -> Self {
         if self.scaled == 0 {
-            return Self { scaled: 0, scale: 0 };
+            return Self {
+                scaled: 0,
+                scale: 0,
+            };
         }
         let mut scaled = self.scaled;
         let mut scale = self.scale;
@@ -600,7 +580,10 @@ impl KeyValue {
                 return Err(ParseError::InvalidCharacter(c));
             }
         }
-        Ok(Self { key: key.to_owned(), value: value.to_owned() })
+        Ok(Self {
+            key: key.to_owned(),
+            value: value.to_owned(),
+        })
     }
 }
 
@@ -649,11 +632,16 @@ pub fn gen_pair(rng: &mut Rng) -> Pair {
     let len = GENERATOR_ASSETS.len();
     let first = rng.pick_index(len);
     let bound = u64::try_from(len.saturating_sub(1)).unwrap_or(1);
-    let offset = usize::try_from(rng.next_below(bound)).unwrap_or(0).saturating_add(1);
+    let offset = usize::try_from(rng.next_below(bound))
+        .unwrap_or(0)
+        .saturating_add(1);
     let second = first.saturating_add(offset) % len;
     let base = GENERATOR_ASSETS.get(first).copied().unwrap_or("BTC");
     let quote = GENERATOR_ASSETS.get(second).copied().unwrap_or("USDT");
-    let fallback = Pair { base: "BTC".to_owned(), quote: "USDT".to_owned() };
+    let fallback = Pair {
+        base: "BTC".to_owned(),
+        quote: "USDT".to_owned(),
+    };
     Pair::new(base, quote).unwrap_or(fallback)
 }
 
@@ -669,8 +657,14 @@ pub fn gen_timeframe(rng: &mut Rng) -> Timeframe {
         .get(rng.pick_index(GENERATOR_AMOUNTS.len()))
         .copied()
         .unwrap_or(15);
-    let unit = units.get(rng.pick_index(units.len())).copied().unwrap_or(TimeUnit::Minute);
-    let fallback = Timeframe { amount: 15, unit: TimeUnit::Minute };
+    let unit = units
+        .get(rng.pick_index(units.len()))
+        .copied()
+        .unwrap_or(TimeUnit::Minute);
+    let fallback = Timeframe {
+        amount: 15,
+        unit: TimeUnit::Minute,
+    };
     Timeframe::new(amount, unit).unwrap_or(fallback)
 }
 
@@ -684,7 +678,10 @@ pub fn gen_decimal(rng: &mut Rng) -> Decimal {
         magnitude
     };
     let scale = u32::try_from(rng.next_below(9)).unwrap_or(0);
-    Decimal::new(scaled, scale).unwrap_or(Decimal { scaled: 0, scale: 0 })
+    Decimal::new(scaled, scale).unwrap_or(Decimal {
+        scaled: 0,
+        scale: 0,
+    })
 }
 
 /// Generates a random valid [`KeyValue`].
@@ -697,7 +694,10 @@ pub fn gen_key_value(rng: &mut Rng) -> KeyValue {
         .get(rng.pick_index(GENERATOR_VALUES.len()))
         .copied()
         .unwrap_or("paper");
-    let fallback = KeyValue { key: "mode".to_owned(), value: "paper".to_owned() };
+    let fallback = KeyValue {
+        key: "mode".to_owned(),
+        value: "paper".to_owned(),
+    };
     KeyValue::new(key, value).unwrap_or(fallback)
 }
 
@@ -774,7 +774,9 @@ where
         let text = value.to_string();
         let outcome = match parse(&text) {
             Ok(parsed) if parsed == value && parsed.to_string() == text => Ok(()),
-            Ok(parsed) => Err(format!("{text:?} round-tripped to {parsed:?}, not {value:?}")),
+            Ok(parsed) => Err(format!(
+                "{text:?} round-tripped to {parsed:?}, not {value:?}"
+            )),
             Err(error) => Err(format!("{text:?} failed to re-parse: {error}")),
         };
         report.record(outcome);
@@ -794,7 +796,9 @@ where
         let outcome = match canonicalize(input) {
             Ok(once) => match canonicalize(&once) {
                 Ok(twice) if twice == once => Ok(()),
-                Ok(twice) => Err(format!("{input:?} canonicalised to {once:?} then {twice:?}")),
+                Ok(twice) => Err(format!(
+                    "{input:?} canonicalised to {once:?} then {twice:?}"
+                )),
                 Err(error) => Err(format!("{once:?} failed to re-parse: {error}")),
             },
             Err(error) => Err(format!("{input:?} was rejected: {error}")),
@@ -847,9 +851,18 @@ pub fn check_generated_key_values(seed: u64, cases: usize) -> RoundTripReport {
 /// rejection of every malformed-input table.
 pub fn check_all_invariants(seed: u64, cases_per_kind: usize) -> RoundTripReport {
     let mut report = check_generated_pairs(seed, cases_per_kind);
-    report.merge(check_generated_timeframes(seed.wrapping_add(1), cases_per_kind));
-    report.merge(check_generated_decimals(seed.wrapping_add(2), cases_per_kind));
-    report.merge(check_generated_key_values(seed.wrapping_add(3), cases_per_kind));
+    report.merge(check_generated_timeframes(
+        seed.wrapping_add(1),
+        cases_per_kind,
+    ));
+    report.merge(check_generated_decimals(
+        seed.wrapping_add(2),
+        cases_per_kind,
+    ));
+    report.merge(check_generated_key_values(
+        seed.wrapping_add(3),
+        cases_per_kind,
+    ));
     report.merge(check_rejected(MALFORMED_PAIRS, parse_pair));
     report.merge(check_rejected(MALFORMED_TIMEFRAMES, parse_timeframe));
     report.merge(check_rejected(MALFORMED_DECIMALS, parse_decimal));
@@ -869,13 +882,25 @@ mod tests {
         assert_eq!(pairs.passed, 200);
 
         let timeframes = check_generated_timeframes(7, 200);
-        assert!(timeframes.is_ok(), "timeframe failures: {:?}", timeframes.failures);
+        assert!(
+            timeframes.is_ok(),
+            "timeframe failures: {:?}",
+            timeframes.failures
+        );
 
         let decimals = check_generated_decimals(99, 500);
-        assert!(decimals.is_ok(), "decimal failures: {:?}", decimals.failures);
+        assert!(
+            decimals.is_ok(),
+            "decimal failures: {:?}",
+            decimals.failures
+        );
 
         let key_values = check_generated_key_values(1234, 200);
-        assert!(key_values.is_ok(), "key-value failures: {:?}", key_values.failures);
+        assert!(
+            key_values.is_ok(),
+            "key-value failures: {:?}",
+            key_values.failures
+        );
     }
 
     #[test]
@@ -901,7 +926,10 @@ mod tests {
         let lines = [" mode = paper ", "note=a=b", "risk_pct=1"];
         let report = check_text_idempotent(&lines, canonical_key_value);
         assert!(report.is_ok(), "failures: {:?}", report.failures);
-        assert_eq!(canonical_key_value(" mode = paper ").expect("line"), "mode=paper");
+        assert_eq!(
+            canonical_key_value(" mode = paper ").expect("line"),
+            "mode=paper"
+        );
         assert_eq!(canonical_key_value("note=a=b").expect("line"), "note=a=b");
     }
 
@@ -959,9 +987,15 @@ mod tests {
         assert!(small.is_negative());
         assert_eq!(small.to_string(), "-0.001");
 
-        assert_eq!(Decimal::new(120, 2).expect("decimal"), parse_decimal("1.2").expect("decimal"));
+        assert_eq!(
+            Decimal::new(120, 2).expect("decimal"),
+            parse_decimal("1.2").expect("decimal")
+        );
         assert!(parse_decimal("0.000").expect("decimal").is_zero());
-        assert_eq!(parse_decimal("9999999999999999999999"), Err(ParseError::Overflow));
+        assert_eq!(
+            parse_decimal("9999999999999999999999"),
+            Err(ParseError::Overflow)
+        );
         assert_eq!(Decimal::new(1, 9), Err(ParseError::ScaleTooLarge));
     }
 
@@ -971,8 +1005,14 @@ mod tests {
         assert_eq!(frame.amount, 4);
         assert_eq!(frame.unit, TimeUnit::Hour);
         assert_eq!(frame.total_minutes(), Some(240));
-        assert_eq!(parse_timeframe("1w").expect("timeframe").total_minutes(), Some(10_080));
-        assert_eq!(Timeframe::new(0, TimeUnit::Minute), Err(ParseError::ZeroAmount));
+        assert_eq!(
+            parse_timeframe("1w").expect("timeframe").total_minutes(),
+            Some(10_080)
+        );
+        assert_eq!(
+            Timeframe::new(0, TimeUnit::Minute),
+            Err(ParseError::ZeroAmount)
+        );
 
         let pair = parse_pair("eth/usdt").expect("pair");
         assert_eq!(pair.base, "ETH");

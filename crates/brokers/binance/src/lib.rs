@@ -49,7 +49,9 @@ mod tests {
     fn only_testnet_url() {
         let b = BinanceTestnet;
         assert!(b.is_testnet());
-        assert!(b.klines_url("BTCUSDT", "1m", 10).starts_with(TESTNET_BASE_URL));
+        assert!(b
+            .klines_url("BTCUSDT", "1m", 10)
+            .starts_with(TESTNET_BASE_URL));
     }
 }
 

@@ -225,12 +225,8 @@ impl fmt::Display for InvariantViolation {
             InvariantViolation::PendingWithoutRiskAcknowledgement => {
                 "pending orders without risk acknowledgement"
             }
-            InvariantViolation::RiskAcknowledgedWhileOffline => {
-                "risk acknowledged while offline"
-            }
-            InvariantViolation::ErrorMessageMismatch => {
-                "error state and error message disagree"
-            }
+            InvariantViolation::RiskAcknowledgedWhileOffline => "risk acknowledged while offline",
+            InvariantViolation::ErrorMessageMismatch => "error state and error message disagree",
         };
         write!(f, "{message}")
     }
@@ -498,7 +494,9 @@ mod tests {
 
     fn ready_state() -> GuiState {
         let mut state = connected_state();
-        state.apply(Event::SelectSymbol(" btcusdt ".to_string())).unwrap();
+        state
+            .apply(Event::SelectSymbol(" btcusdt ".to_string()))
+            .unwrap();
         state.apply(Event::AcknowledgeRisk).unwrap();
         state
     }
@@ -510,7 +508,10 @@ mod tests {
         assert!(state.can_submit_order());
 
         let transition = state.apply(Event::OrderSubmitted).unwrap();
-        assert_eq!(transition.from_connection, ConnectionState::ConnectedTestnet);
+        assert_eq!(
+            transition.from_connection,
+            ConnectionState::ConnectedTestnet
+        );
         assert_eq!(transition.to_connection, ConnectionState::ConnectedTestnet);
         assert_eq!(state.pending_orders, 1);
         assert!(state.is_consistent());
@@ -534,7 +535,9 @@ mod tests {
             state.apply(Event::OrderSubmitted),
             Err(TransitionError::SymbolRequired)
         );
-        state.apply(Event::SelectSymbol("ETHUSDT".to_string())).unwrap();
+        state
+            .apply(Event::SelectSymbol("ETHUSDT".to_string()))
+            .unwrap();
         assert_eq!(
             state.apply(Event::OrderSubmitted),
             Err(TransitionError::RiskNotAcknowledged)

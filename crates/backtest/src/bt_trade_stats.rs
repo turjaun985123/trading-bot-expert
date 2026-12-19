@@ -75,14 +75,14 @@ pub struct TradeRecord {
 
 impl TradeRecord {
     /// Creates a trade record from all of its fields.
-    pub fn new(
-        pnl: f64,
-        fees: f64,
-        duration_secs: u64,
-        side: TradeSide,
-        return_pct: f64,
-    ) -> Self {
-        TradeRecord { pnl, fees, duration_secs, side, return_pct }
+    pub fn new(pnl: f64, fees: f64, duration_secs: u64, side: TradeSide, return_pct: f64) -> Self {
+        TradeRecord {
+            pnl,
+            fees,
+            duration_secs,
+            side,
+            return_pct,
+        }
     }
 
     /// Creates a long trade with no fees, duration, or return recorded.
@@ -329,7 +329,9 @@ pub fn compute_trade_stats(trades: &[TradeRecord]) -> TradeStats {
         stats.total_trades = stats.total_trades.saturating_add(1);
         stats.net_pnl += net;
         stats.total_fees += trade.sanitized_fees();
-        stats.total_duration_secs = stats.total_duration_secs.saturating_add(trade.duration_secs);
+        stats.total_duration_secs = stats
+            .total_duration_secs
+            .saturating_add(trade.duration_secs);
 
         let ret = if trade.return_pct.is_finite() {
             trade.return_pct
@@ -482,7 +484,9 @@ impl TradeStatsAccumulator {
 
     /// Creates an accumulator pre-sized for `capacity` trades.
     pub fn with_capacity(capacity: usize) -> Self {
-        TradeStatsAccumulator { trades: Vec::with_capacity(capacity) }
+        TradeStatsAccumulator {
+            trades: Vec::with_capacity(capacity),
+        }
     }
 
     /// Records one closed trade.
@@ -648,7 +652,10 @@ mod tests {
         assert!(approx(median(&[4.0, 1.0, 3.0, 2.0]), 2.5));
         assert!(approx(population_variance(&[], 0.0), 0.0));
         // Values 2, 4, 6 around mean 4: (4 + 0 + 4) / 3.
-        assert!(approx(population_variance(&[2.0, 4.0, 6.0], 4.0), 8.0 / 3.0));
+        assert!(approx(
+            population_variance(&[2.0, 4.0, 6.0], 4.0),
+            8.0 / 3.0
+        ));
         let stats = compute_stats_from_pnls(&[2.0, 4.0, 6.0]);
         assert!(approx(stats.std_dev_pnl, (8.0_f64 / 3.0).sqrt()));
     }

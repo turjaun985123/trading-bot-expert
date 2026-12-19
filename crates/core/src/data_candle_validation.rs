@@ -224,7 +224,7 @@ impl ValidationConfig {
     pub fn for_interval(interval_ms: i64) -> Self {
         Self {
             expected_interval_ms: Some(interval_ms),
-            ..Self::default(),
+            ..Self::default()
         }
     }
 
@@ -798,7 +798,7 @@ mod tests {
 
         let config = ValidationConfig {
             price_tolerance: 0.000_01,
-            ..ValidationConfig::default(),
+            ..ValidationConfig::default()
         };
         assert!(validate_candle_with(&candle, &config).is_valid());
         assert!((sane_tolerance(f64::NAN) - 0.0).abs() < f64::EPSILON);

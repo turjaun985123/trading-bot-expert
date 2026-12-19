@@ -165,19 +165,32 @@ impl fmt::Display for BnKlineRowError {
             BnKlineRowError::EmptyField { index, field } => {
                 write!(f, "kline field {index} ({field}) is empty")
             }
-            BnKlineRowError::InvalidInteger { index, field, value } => write!(
+            BnKlineRowError::InvalidInteger {
+                index,
+                field,
+                value,
+            } => write!(
                 f,
                 "kline field {index} ({field}) is not an integer: {value:?}"
             ),
-            BnKlineRowError::InvalidDecimal { index, field, value } => write!(
+            BnKlineRowError::InvalidDecimal {
+                index,
+                field,
+                value,
+            } => write!(
                 f,
                 "kline field {index} ({field}) is not a decimal: {value:?}"
             ),
-            BnKlineRowError::NonFinite { index, field, value } => write!(
-                f,
-                "kline field {index} ({field}) is not finite: {value:?}"
-            ),
-            BnKlineRowError::NegativeValue { index, field, value } => write!(
+            BnKlineRowError::NonFinite {
+                index,
+                field,
+                value,
+            } => write!(f, "kline field {index} ({field}) is not finite: {value:?}"),
+            BnKlineRowError::NegativeValue {
+                index,
+                field,
+                value,
+            } => write!(
                 f,
                 "kline field {index} ({field}) must not be negative: {value:?}"
             ),
@@ -418,7 +431,11 @@ impl BnKlineRow {
             (BN_KLINE_LOW_INDEX, "low", self.low),
             (BN_KLINE_CLOSE_INDEX, "close", self.close),
             (BN_KLINE_VOLUME_INDEX, "volume", self.volume),
-            (BN_KLINE_QUOTE_VOLUME_INDEX, "quote_asset_volume", self.quote_asset_volume),
+            (
+                BN_KLINE_QUOTE_VOLUME_INDEX,
+                "quote_asset_volume",
+                self.quote_asset_volume,
+            ),
             (
                 BN_KLINE_TAKER_BUY_BASE_INDEX,
                 "taker_buy_base_asset_volume",
@@ -454,16 +471,24 @@ impl BnKlineRow {
             });
         }
         if self.close_time_ms < self.open_time_ms {
-            return Err(BnKlineRowError::Inconsistent { reason: "close_time is before open_time" });
+            return Err(BnKlineRowError::Inconsistent {
+                reason: "close_time is before open_time",
+            });
         }
         if self.high < self.low {
-            return Err(BnKlineRowError::Inconsistent { reason: "high is below low" });
+            return Err(BnKlineRowError::Inconsistent {
+                reason: "high is below low",
+            });
         }
         if self.open > self.high || self.close > self.high {
-            return Err(BnKlineRowError::Inconsistent { reason: "open or close is above high" });
+            return Err(BnKlineRowError::Inconsistent {
+                reason: "open or close is above high",
+            });
         }
         if self.open < self.low || self.close < self.low {
-            return Err(BnKlineRowError::Inconsistent { reason: "open or close is below low" });
+            return Err(BnKlineRowError::Inconsistent {
+                reason: "open or close is below low",
+            });
         }
         if self.taker_buy_base_asset_volume > self.volume + tolerance(self.volume) {
             return Err(BnKlineRowError::Inconsistent {
@@ -571,7 +596,9 @@ pub fn parse_bn_kline_row(fields: &[&str]) -> Result<BnKlineRow, BnKlineRowError
 /// malformed candle does not discard the rest of the batch. An empty
 /// input yields an empty output.
 pub fn parse_bn_kline_rows(rows: &[Vec<String>]) -> Vec<Result<BnKlineRow, BnKlineRowError>> {
-    rows.iter().map(|row| BnKlineRow::parse_row_strings(row)).collect()
+    rows.iter()
+        .map(|row| BnKlineRow::parse_row_strings(row))
+        .collect()
 }
 
 #[cfg(test)]
@@ -693,7 +720,10 @@ mod tests {
         negative[BN_KLINE_VOLUME_INDEX] = "-1.0";
         assert!(matches!(
             BnKlineRow::parse_row(&negative),
-            Err(BnKlineRowError::NegativeValue { field: "volume", .. })
+            Err(BnKlineRowError::NegativeValue {
+                field: "volume",
+                ..
+            })
         ));
 
         let mut nan = base;
@@ -707,14 +737,20 @@ mod tests {
         bad_trades[BN_KLINE_TRADES_INDEX] = "-3";
         assert!(matches!(
             BnKlineRow::parse_row(&bad_trades),
-            Err(BnKlineRowError::NegativeValue { field: "number_of_trades", .. })
+            Err(BnKlineRowError::NegativeValue {
+                field: "number_of_trades",
+                ..
+            })
         ));
 
         let mut bad_time = base;
         bad_time[BN_KLINE_OPEN_TIME_INDEX] = "yesterday";
         assert!(matches!(
             BnKlineRow::parse_row(&bad_time),
-            Err(BnKlineRowError::InvalidInteger { field: "open_time", .. })
+            Err(BnKlineRowError::InvalidInteger {
+                field: "open_time",
+                ..
+            })
         ));
     }
 

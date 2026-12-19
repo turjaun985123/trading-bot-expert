@@ -113,7 +113,11 @@ impl ExpectancyReport {
         let total_pnl = gross_profit - gross_loss;
         let count = trades as f64;
         let (win_rate, loss_rate, expectancy) = if trades > 0 {
-            (wins as f64 / count, losses as f64 / count, total_pnl / count)
+            (
+                wins as f64 / count,
+                losses as f64 / count,
+                total_pnl / count,
+            )
         } else {
             (0.0, 0.0, 0.0)
         };

@@ -462,7 +462,10 @@ mod tests {
     const EPSILON: f64 = 1e-9;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < EPSILON, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < EPSILON,
+            "expected {expected}, got {actual}"
+        );
     }
 
     fn guard() -> DrawdownGuard {
@@ -546,18 +549,30 @@ mod tests {
 
     #[test]
     fn rejects_invalid_config_and_equity() {
-        assert_eq!(DrawdownConfig::new(0.0, 0.0, 0.0), Err(DrawdownError::InvalidMaxDrawdown));
-        assert_eq!(DrawdownConfig::new(1.5, 0.1, 0.0), Err(DrawdownError::InvalidMaxDrawdown));
+        assert_eq!(
+            DrawdownConfig::new(0.0, 0.0, 0.0),
+            Err(DrawdownError::InvalidMaxDrawdown)
+        );
+        assert_eq!(
+            DrawdownConfig::new(1.5, 0.1, 0.0),
+            Err(DrawdownError::InvalidMaxDrawdown)
+        );
         assert_eq!(
             DrawdownConfig::new(0.20, 0.20, 0.0),
             Err(DrawdownError::InvalidWarningFraction)
         );
-        assert_eq!(DrawdownConfig::new(0.20, 0.10, -1.0), Err(DrawdownError::InvalidMinPeakEquity));
+        assert_eq!(
+            DrawdownConfig::new(0.20, 0.10, -1.0),
+            Err(DrawdownError::InvalidMinPeakEquity)
+        );
 
         let mut guard = guard();
         assert_eq!(guard.observe(-1.0), Err(DrawdownError::InvalidEquity));
         assert_eq!(guard.observe(f64::NAN), Err(DrawdownError::InvalidEquity));
-        assert_eq!(guard.observe(f64::INFINITY), Err(DrawdownError::InvalidEquity));
+        assert_eq!(
+            guard.observe(f64::INFINITY),
+            Err(DrawdownError::InvalidEquity)
+        );
         assert_eq!(guard.observations, 0);
         assert!(guard.snapshot().is_none());
     }

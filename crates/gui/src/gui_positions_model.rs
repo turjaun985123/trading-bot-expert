@@ -569,17 +569,18 @@ impl PositionsTableModel {
     ///
     /// Ties break by symbol then side so ordering is deterministic.
     pub fn visible_rows(&self) -> Vec<&PositionRow> {
-        let mut visible: Vec<&PositionRow> =
-            self.rows.iter().filter(|row| self.is_visible(row)).collect();
+        let mut visible: Vec<&PositionRow> = self
+            .rows
+            .iter()
+            .filter(|row| self.is_visible(row))
+            .collect();
         let column = self.sort_column;
         let direction = self.sort_direction;
         visible.sort_by(|a, b| {
             let primary = match column {
                 PositionColumn::Symbol => a.symbol.cmp(&b.symbol),
                 PositionColumn::Side => a.side.label().cmp(b.side.label()),
-                _ => a
-                    .numeric_value(column)
-                    .total_cmp(&b.numeric_value(column)),
+                _ => a.numeric_value(column).total_cmp(&b.numeric_value(column)),
             };
             let ordered = match direction {
                 SortDirection::Ascending => primary,
@@ -831,7 +832,13 @@ mod tests {
 
     #[test]
     fn invalid_inputs_are_sanitized() {
-        let row = PositionRow::new("  ethusdt ", PositionSide::Long, f64::NAN, -5.0, f64::INFINITY);
+        let row = PositionRow::new(
+            "  ethusdt ",
+            PositionSide::Long,
+            f64::NAN,
+            -5.0,
+            f64::INFINITY,
+        );
         assert_eq!(row.symbol, "ETHUSDT");
         assert_close(row.quantity, 0.0);
         assert_close(row.entry_price, 0.0);

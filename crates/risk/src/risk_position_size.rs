@@ -286,10 +286,14 @@ pub fn validate_optional_positive(
 /// Validates a risk percent, which must lie in `(0, 100]`.
 pub fn validate_risk_percent(risk_percent: f64) -> Result<(), PositionSizeError> {
     if !risk_percent.is_finite() {
-        return Err(PositionSizeError::NonFinite { field: "risk_percent" });
+        return Err(PositionSizeError::NonFinite {
+            field: "risk_percent",
+        });
     }
     if risk_percent <= 0.0 || risk_percent > 100.0 {
-        return Err(PositionSizeError::RiskPercentOutOfRange { value: risk_percent });
+        return Err(PositionSizeError::RiskPercentOutOfRange {
+            value: risk_percent,
+        });
     }
     Ok(())
 }
@@ -300,7 +304,9 @@ pub fn risk_amount(equity: f64, risk_percent: f64) -> Result<f64, PositionSizeEr
     validate_risk_percent(risk_percent)?;
     let amount = equity * risk_percent / 100.0;
     if !amount.is_finite() {
-        return Err(PositionSizeError::NonFinite { field: "risk_amount" });
+        return Err(PositionSizeError::NonFinite {
+            field: "risk_amount",
+        });
     }
     Ok(amount)
 }
@@ -415,7 +421,9 @@ pub fn size_position(request: &PositionSizeRequest) -> Result<PositionSize, Posi
     }
 
     if quantity <= 0.0 {
-        let minimum = request.min_quantity.unwrap_or_else(|| request.quantity_step.unwrap_or(0.0));
+        let minimum = request
+            .min_quantity
+            .unwrap_or_else(|| request.quantity_step.unwrap_or(0.0));
         return Err(PositionSizeError::QuantityBelowMinimum { quantity, minimum });
     }
     if let Some(min_quantity) = request.min_quantity {
@@ -487,7 +495,10 @@ mod tests {
 
     fn assert_close(actual: f64, expected: f64) {
         let tolerance = 1e-9 * expected.abs().max(1.0);
-        assert!((actual - expected).abs() <= tolerance, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() <= tolerance,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -561,7 +572,10 @@ mod tests {
     fn invalid_inputs_are_errors_not_panics() {
         assert!(matches!(
             size_position_simple(0.0, 1.0, 100.0, 95.0, Side::Long),
-            Err(PositionSizeError::NonPositive { field: "equity", .. })
+            Err(PositionSizeError::NonPositive {
+                field: "equity",
+                ..
+            })
         ));
         assert!(matches!(
             size_position_simple(10_000.0, 0.0, 100.0, 95.0, Side::Long),
@@ -604,11 +618,20 @@ mod tests {
     #[test]
     fn helpers_and_percent_stop_agree_with_direct_sizing() {
         assert_close(risk_amount(5_000.0, 0.5).expect("risk amount"), 25.0);
-        assert_close(stop_distance(100.0, 97.5, Side::Long).expect("distance"), 2.5);
+        assert_close(
+            stop_distance(100.0, 97.5, Side::Long).expect("distance"),
+            2.5,
+        );
         assert_close(quantity_from_risk(25.0, 2.5).expect("quantity"), 10.0);
         assert_close(round_down_to_step(3.37, 0.25).expect("rounded"), 3.25);
-        assert_close(stop_price_from_percent(100.0, 2.0, Side::Long).expect("stop"), 98.0);
-        assert_close(stop_price_from_percent(100.0, 2.0, Side::Short).expect("stop"), 102.0);
+        assert_close(
+            stop_price_from_percent(100.0, 2.0, Side::Long).expect("stop"),
+            98.0,
+        );
+        assert_close(
+            stop_price_from_percent(100.0, 2.0, Side::Short).expect("stop"),
+            102.0,
+        );
 
         // 1% of 10_000 over a 2% stop on a 100 entry: 100 / 2 = 50 units.
         let sized = size_from_stop_percent(10_000.0, 1.0, 100.0, 2.0, Side::Long)

@@ -225,9 +225,7 @@ impl ValidationError {
             }
             ValidationError::NotionalTooSmall => "Order value is below the minimum notional.",
             ValidationError::NotionalTooLarge => "Order value is above the maximum notional.",
-            ValidationError::PostOnlyNotAllowed => {
-                "Post-only is only available for limit orders."
-            }
+            ValidationError::PostOnlyNotAllowed => "Post-only is only available for limit orders.",
         }
     }
 }
@@ -744,7 +742,10 @@ mod tests {
         let order = form.validate(&limits).expect("market order validates");
         assert_eq!(order.price, None);
         assert!(approx(order.notional.unwrap_or(0.0), 6000.0));
-        assert!(approx(form.estimated_notional(Some(3000.0)).unwrap_or(0.0), 6000.0));
+        assert!(approx(
+            form.estimated_notional(Some(3000.0)).unwrap_or(0.0),
+            6000.0
+        ));
     }
 
     #[test]
@@ -782,7 +783,9 @@ mod tests {
     fn decimal_parsing_and_formatting_are_strict() {
         assert!(approx(parse_positive_decimal(" .5 ").unwrap_or(0.0), 0.5));
         assert!(approx(parse_positive_decimal("5.").unwrap_or(0.0), 5.0));
-        for bad in ["", " ", "0", "-1", "+1", "1e3", "1,000", "1.2.3", "NaN", "."] {
+        for bad in [
+            "", " ", "0", "-1", "+1", "1e3", "1,000", "1.2.3", "NaN", ".",
+        ] {
             assert_eq!(parse_positive_decimal(bad), None, "input {:?}", bad);
         }
         assert_eq!(format_decimal(0.2500, 8), "0.25");

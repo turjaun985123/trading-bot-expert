@@ -245,7 +245,10 @@ impl LeverageCap {
     /// Checks each requested leverage in `requests`, preserving order.
     /// An empty slice yields an empty vector.
     pub fn check_many(self, requests: &[f64]) -> Vec<Result<LeverageAssessment, LeverageCapError>> {
-        requests.iter().map(|&request| self.check_leverage(request)).collect()
+        requests
+            .iter()
+            .map(|&request| self.check_leverage(request))
+            .collect()
     }
 
     /// Summarises a batch of requested leverages against this cap.
@@ -382,9 +385,17 @@ mod tests {
     fn notional_capacity_and_clamping() {
         let cap = LeverageCap::new(3.0).expect("valid cap");
         assert_close(cap.max_notional(1_000.0).expect("valid"), 3_000.0);
-        assert_close(cap.remaining_notional_capacity(1_200.0, 1_000.0).expect("valid"), 1_800.0);
+        assert_close(
+            cap.remaining_notional_capacity(1_200.0, 1_000.0)
+                .expect("valid"),
+            1_800.0,
+        );
         // Already over the cap: no remaining capacity, never negative.
-        assert_close(cap.remaining_notional_capacity(4_000.0, 1_000.0).expect("valid"), 0.0);
+        assert_close(
+            cap.remaining_notional_capacity(4_000.0, 1_000.0)
+                .expect("valid"),
+            0.0,
+        );
         assert_close(cap.clamp_leverage(5.0).expect("valid"), 3.0);
         assert_close(cap.clamp_leverage(1.25).expect("valid"), 1.25);
         assert_close(implied_leverage(500.0, 1_000.0).expect("valid"), 0.5);
@@ -392,7 +403,10 @@ mod tests {
 
     #[test]
     fn invalid_inputs_are_errors_not_panics() {
-        assert_eq!(LeverageCap::new(0.0), Err(LeverageCapError::InvalidMaxLeverage));
+        assert_eq!(
+            LeverageCap::new(0.0),
+            Err(LeverageCapError::InvalidMaxLeverage)
+        );
         assert_eq!(
             LeverageCap::new(f64::INFINITY),
             Err(LeverageCapError::InvalidMaxLeverage)
@@ -415,7 +429,10 @@ mod tests {
             cap.check_leverage(f64::NAN),
             Err(LeverageCapError::InvalidRequestedLeverage)
         );
-        assert_eq!(cap.check_position(100.0, 0.0), Err(LeverageCapError::InvalidEquity));
+        assert_eq!(
+            cap.check_position(100.0, 0.0),
+            Err(LeverageCapError::InvalidEquity)
+        );
         assert_eq!(
             cap.check_position(-100.0, 1_000.0),
             Err(LeverageCapError::InvalidNotional)

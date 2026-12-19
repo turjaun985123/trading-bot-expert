@@ -143,10 +143,14 @@ impl StopLossConfig {
     /// problem found.
     pub fn validate(&self) -> Result<(), StopLossError> {
         if !self.min_distance_bps.is_finite() || self.min_distance_bps < 0.0 {
-            return Err(StopLossError::InvalidConfig("min_distance_bps must be finite and >= 0"));
+            return Err(StopLossError::InvalidConfig(
+                "min_distance_bps must be finite and >= 0",
+            ));
         }
         if !self.max_distance_bps.is_finite() || self.max_distance_bps < 0.0 {
-            return Err(StopLossError::InvalidConfig("max_distance_bps must be finite and >= 0"));
+            return Err(StopLossError::InvalidConfig(
+                "max_distance_bps must be finite and >= 0",
+            ));
         }
         if self.min_distance_bps > self.max_distance_bps {
             return Err(StopLossError::InvalidConfig(
@@ -154,10 +158,14 @@ impl StopLossConfig {
             ));
         }
         if !self.min_distance_abs.is_finite() || self.min_distance_abs < 0.0 {
-            return Err(StopLossError::InvalidConfig("min_distance_abs must be finite and >= 0"));
+            return Err(StopLossError::InvalidConfig(
+                "min_distance_abs must be finite and >= 0",
+            ));
         }
         if !self.tick_size.is_finite() || self.tick_size < 0.0 {
-            return Err(StopLossError::InvalidConfig("tick_size must be finite and >= 0"));
+            return Err(StopLossError::InvalidConfig(
+                "tick_size must be finite and >= 0",
+            ));
         }
         Ok(())
     }
@@ -308,49 +316,87 @@ impl fmt::Display for StopLossError {
                 write!(f, "target price must be finite and positive, got {price}")
             }
             Self::InvalidConfig(reason) => write!(f, "invalid stop-loss config: {reason}"),
-            Self::StopOnWrongSide { side, entry_price, stop_price } => write!(
+            Self::StopOnWrongSide {
+                side,
+                entry_price,
+                stop_price,
+            } => write!(
                 f,
                 "stop {stop_price} is on the wrong side of entry {entry_price} ({side})"
             ),
-            Self::TargetOnWrongSide { side, entry_price, target_price } => write!(
+            Self::TargetOnWrongSide {
+                side,
+                entry_price,
+                target_price,
+            } => write!(
                 f,
                 "target {target_price} is on the wrong side of entry {entry_price} ({side})"
             ),
-            Self::DistanceTooSmall { actual_bps, min_bps } => write!(
+            Self::DistanceTooSmall {
+                actual_bps,
+                min_bps,
+            } => write!(
                 f,
                 "stop distance {actual_bps:.2} bps is below the minimum {min_bps:.2} bps"
             ),
-            Self::DistanceTooLarge { actual_bps, max_bps } => write!(
+            Self::DistanceTooLarge {
+                actual_bps,
+                max_bps,
+            } => write!(
                 f,
                 "stop distance {actual_bps:.2} bps exceeds the maximum {max_bps:.2} bps"
             ),
-            Self::DistanceBelowAbsoluteMinimum { actual_abs, min_abs } => write!(
+            Self::DistanceBelowAbsoluteMinimum {
+                actual_abs,
+                min_abs,
+            } => write!(
                 f,
                 "stop distance {actual_abs} is below the absolute minimum {min_abs}"
             ),
-            Self::StopNotTickAligned { stop_price, tick_size } => {
-                write!(f, "stop {stop_price} is not aligned to tick size {tick_size}")
+            Self::StopNotTickAligned {
+                stop_price,
+                tick_size,
+            } => {
+                write!(
+                    f,
+                    "stop {stop_price} is not aligned to tick size {tick_size}"
+                )
             }
-            Self::NoTickAlignedStopWithinBounds { entry_price, tick_size } => write!(
+            Self::NoTickAlignedStopWithinBounds {
+                entry_price,
+                tick_size,
+            } => write!(
                 f,
                 "no stop aligned to tick {tick_size} fits around entry {entry_price}"
             ),
-            Self::StopPriceNotPositive { entry_price, distance_bps } => write!(
+            Self::StopPriceNotPositive {
+                entry_price,
+                distance_bps,
+            } => write!(
                 f,
                 "a {distance_bps:.2} bps stop from entry {entry_price} is not a positive price"
             ),
             Self::InvalidAtr(atr) => {
                 write!(f, "ATR must be finite and positive, got {atr}")
             }
-            Self::AtrMultipleTooSmall { actual_multiple, min_multiple } => write!(
+            Self::AtrMultipleTooSmall {
+                actual_multiple,
+                min_multiple,
+            } => write!(
                 f,
                 "stop {actual_multiple:.3} ATR is below the minimum {min_multiple:.3} ATR"
             ),
-            Self::AtrMultipleTooLarge { actual_multiple, max_multiple } => write!(
+            Self::AtrMultipleTooLarge {
+                actual_multiple,
+                max_multiple,
+            } => write!(
                 f,
                 "stop {actual_multiple:.3} ATR exceeds the maximum {max_multiple:.3} ATR"
             ),
-            Self::RiskRewardTooLow { actual_ratio, min_ratio } => write!(
+            Self::RiskRewardTooLow {
+                actual_ratio,
+                min_ratio,
+            } => write!(
                 f,
                 "reward-to-risk {actual_ratio:.3} is below the minimum {min_ratio:.3}"
             ),
@@ -432,7 +478,11 @@ pub fn checked_distance_abs(
         return Err(StopLossError::InvalidStopPrice(stop_price));
     }
     if !stop_is_on_correct_side(entry_price, stop_price, side) {
-        return Err(StopLossError::StopOnWrongSide { side, entry_price, stop_price });
+        return Err(StopLossError::StopOnWrongSide {
+            side,
+            entry_price,
+            stop_price,
+        });
     }
     Ok(distance_abs(entry_price, stop_price))
 }
@@ -515,12 +565,17 @@ pub fn stop_price_from_bps(
         return Err(StopLossError::InvalidEntryPrice(entry_price));
     }
     if !distance_bps.is_finite() || distance_bps < 0.0 {
-        return Err(StopLossError::InvalidConfig("distance_bps must be finite and >= 0"));
+        return Err(StopLossError::InvalidConfig(
+            "distance_bps must be finite and >= 0",
+        ));
     }
     let offset = entry_price * distance_bps / BPS_DENOMINATOR;
     let stop_price = entry_price - side.sign() * offset;
     if !is_valid_price(stop_price) {
-        return Err(StopLossError::StopPriceNotPositive { entry_price, distance_bps });
+        return Err(StopLossError::StopPriceNotPositive {
+            entry_price,
+            distance_bps,
+        });
     }
     Ok(stop_price)
 }
@@ -637,7 +692,9 @@ pub fn validate_stop_against_atr(
         return Err(StopLossError::InvalidAtr(atr));
     }
     if !min_multiple.is_finite() || min_multiple < 0.0 {
-        return Err(StopLossError::InvalidConfig("min ATR multiple must be finite and >= 0"));
+        return Err(StopLossError::InvalidConfig(
+            "min ATR multiple must be finite and >= 0",
+        ));
     }
     if !max_multiple.is_finite() || max_multiple < min_multiple {
         return Err(StopLossError::InvalidConfig(
@@ -658,7 +715,11 @@ pub fn validate_stop_against_atr(
             max_multiple,
         });
     }
-    Ok(AtrStopAssessment { distance_abs: dist_abs, atr, atr_multiple })
+    Ok(AtrStopAssessment {
+        distance_abs: dist_abs,
+        atr,
+        atr_multiple,
+    })
 }
 
 /// Reward-to-risk ratio for a trade: target distance divided by stop
@@ -679,7 +740,11 @@ pub fn risk_reward_ratio(
         return Err(StopLossError::InvalidTargetPrice(target_price));
     }
     if !stop_is_on_correct_side(entry_price, target_price, side.opposite()) {
-        return Err(StopLossError::TargetOnWrongSide { side, entry_price, target_price });
+        return Err(StopLossError::TargetOnWrongSide {
+            side,
+            entry_price,
+            target_price,
+        });
     }
     Ok(distance_abs(entry_price, target_price) / risk_abs)
 }
@@ -704,7 +769,10 @@ pub fn validate_min_risk_reward(
     }
     let ratio = risk_reward_ratio(entry_price, stop_price, target_price, side)?;
     if ratio < min_ratio {
-        return Err(StopLossError::RiskRewardTooLow { actual_ratio: ratio, min_ratio });
+        return Err(StopLossError::RiskRewardTooLow {
+            actual_ratio: ratio,
+            min_ratio,
+        });
     }
     Ok(ratio)
 }
@@ -765,7 +833,10 @@ mod tests {
     use super::*;
 
     fn approx(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     fn config() -> StopLossConfig {
@@ -795,11 +866,20 @@ mod tests {
     fn stop_on_wrong_side_or_at_entry_is_rejected() {
         let cfg = config();
         let long_above = validate_stop_loss(200.0, 201.0, PositionSide::Long, &cfg);
-        assert!(matches!(long_above, Err(StopLossError::StopOnWrongSide { .. })));
+        assert!(matches!(
+            long_above,
+            Err(StopLossError::StopOnWrongSide { .. })
+        ));
         let short_below = validate_stop_loss(200.0, 199.0, PositionSide::Short, &cfg);
-        assert!(matches!(short_below, Err(StopLossError::StopOnWrongSide { .. })));
+        assert!(matches!(
+            short_below,
+            Err(StopLossError::StopOnWrongSide { .. })
+        ));
         let at_entry = validate_stop_loss(200.0, 200.0, PositionSide::Long, &cfg);
-        assert!(matches!(at_entry, Err(StopLossError::StopOnWrongSide { .. })));
+        assert!(matches!(
+            at_entry,
+            Err(StopLossError::StopOnWrongSide { .. })
+        ));
     }
 
     #[test]
@@ -807,10 +887,16 @@ mod tests {
         let cfg = config();
         // 0.2 / 200 = 10 bps, below the 50 bps floor.
         let too_close = validate_stop_loss(200.0, 199.8, PositionSide::Long, &cfg);
-        assert!(matches!(too_close, Err(StopLossError::DistanceTooSmall { .. })));
+        assert!(matches!(
+            too_close,
+            Err(StopLossError::DistanceTooSmall { .. })
+        ));
         // 20 / 200 = 1000 bps, above the 500 bps ceiling.
         let too_far = validate_stop_loss(200.0, 180.0, PositionSide::Long, &cfg);
-        assert!(matches!(too_far, Err(StopLossError::DistanceTooLarge { .. })));
+        assert!(matches!(
+            too_far,
+            Err(StopLossError::DistanceTooLarge { .. })
+        ));
         // Exactly on each bound is allowed.
         assert!(validate_stop_loss(200.0, 199.0, PositionSide::Long, &cfg).is_ok());
         assert!(validate_stop_loss(200.0, 190.0, PositionSide::Long, &cfg).is_ok());
@@ -821,7 +907,10 @@ mod tests {
         let cfg = config().with_min_distance_abs(2.0).expect("valid config");
         // 1.0 away is 50 bps (passes bps) but under the 2.0 absolute floor.
         let result = validate_stop_loss(200.0, 199.0, PositionSide::Long, &cfg);
-        assert!(matches!(result, Err(StopLossError::DistanceBelowAbsoluteMinimum { .. })));
+        assert!(matches!(
+            result,
+            Err(StopLossError::DistanceBelowAbsoluteMinimum { .. })
+        ));
         assert!(validate_stop_loss(200.0, 198.0, PositionSide::Long, &cfg).is_ok());
     }
 
@@ -850,8 +939,14 @@ mod tests {
 
     #[test]
     fn stop_price_from_bps_places_stop_on_protective_side() {
-        approx(stop_price_from_bps(200.0, PositionSide::Long, 250.0).expect("long stop"), 195.0);
-        approx(stop_price_from_bps(200.0, PositionSide::Short, 250.0).expect("short stop"), 205.0);
+        approx(
+            stop_price_from_bps(200.0, PositionSide::Long, 250.0).expect("long stop"),
+            195.0,
+        );
+        approx(
+            stop_price_from_bps(200.0, PositionSide::Short, 250.0).expect("short stop"),
+            205.0,
+        );
         // A 100% long stop would land on zero and must be rejected.
         assert!(matches!(
             stop_price_from_bps(200.0, PositionSide::Long, 10_000.0),
@@ -868,13 +963,25 @@ mod tests {
     fn clamp_moves_stop_into_bounds() {
         let cfg = config();
         // Too close (10 bps) is pushed out to the 50 bps floor: 199.0.
-        approx(clamp_stop_to_bounds(200.0, 199.8, PositionSide::Long, &cfg).expect("clamp"), 199.0);
+        approx(
+            clamp_stop_to_bounds(200.0, 199.8, PositionSide::Long, &cfg).expect("clamp"),
+            199.0,
+        );
         // Too far (1000 bps) is pulled in to the 500 bps ceiling: 190.0.
-        approx(clamp_stop_to_bounds(200.0, 180.0, PositionSide::Long, &cfg).expect("clamp"), 190.0);
+        approx(
+            clamp_stop_to_bounds(200.0, 180.0, PositionSide::Long, &cfg).expect("clamp"),
+            190.0,
+        );
         // Wrong side lands at the minimum distance on the correct side.
-        approx(clamp_stop_to_bounds(200.0, 210.0, PositionSide::Long, &cfg).expect("clamp"), 199.0);
+        approx(
+            clamp_stop_to_bounds(200.0, 210.0, PositionSide::Long, &cfg).expect("clamp"),
+            199.0,
+        );
         // Already-valid stops are left alone.
-        approx(clamp_stop_to_bounds(200.0, 196.0, PositionSide::Long, &cfg).expect("clamp"), 196.0);
+        approx(
+            clamp_stop_to_bounds(200.0, 196.0, PositionSide::Long, &cfg).expect("clamp"),
+            196.0,
+        );
         // Every clamped result passes validation.
         for proposed in [150.0, 199.9, 200.0, 205.0, 196.0] {
             let clamped =
@@ -890,12 +997,14 @@ mod tests {
             validate_stop_loss(200.0, 196.25, PositionSide::Long, &cfg).expect("aligned stop");
         approx(aligned.distance_ticks.expect("ticks"), 15.0);
         let misaligned = validate_stop_loss(200.0, 196.10, PositionSide::Long, &cfg);
-        assert!(matches!(misaligned, Err(StopLossError::StopNotTickAligned { .. })));
+        assert!(matches!(
+            misaligned,
+            Err(StopLossError::StopNotTickAligned { .. })
+        ));
         assert!(is_tick_aligned(0.30000000000000004, 0.01));
         assert!(!is_tick_aligned(196.10, 0.25));
         // Clamping a misaligned in-bounds stop rounds away from entry.
-        let clamped =
-            clamp_stop_to_bounds(200.0, 196.10, PositionSide::Long, &cfg).expect("clamp");
+        let clamped = clamp_stop_to_bounds(200.0, 196.10, PositionSide::Long, &cfg).expect("clamp");
         approx(clamped, 196.0);
         assert!(validate_stop_loss(200.0, clamped, PositionSide::Long, &cfg).is_ok());
     }
@@ -906,9 +1015,15 @@ mod tests {
             .expect("2 ATR stop");
         approx(ok.atr_multiple, 2.0);
         let too_close = validate_stop_against_atr(200.0, 198.5, PositionSide::Long, 3.0, 1.0, 3.0);
-        assert!(matches!(too_close, Err(StopLossError::AtrMultipleTooSmall { .. })));
+        assert!(matches!(
+            too_close,
+            Err(StopLossError::AtrMultipleTooSmall { .. })
+        ));
         let too_far = validate_stop_against_atr(200.0, 188.0, PositionSide::Long, 3.0, 1.0, 3.0);
-        assert!(matches!(too_far, Err(StopLossError::AtrMultipleTooLarge { .. })));
+        assert!(matches!(
+            too_far,
+            Err(StopLossError::AtrMultipleTooLarge { .. })
+        ));
         assert!(matches!(
             validate_stop_against_atr(200.0, 194.0, PositionSide::Long, 0.0, 1.0, 3.0),
             Err(StopLossError::InvalidAtr(_))
@@ -959,8 +1074,8 @@ mod tests {
 
     #[test]
     fn error_messages_are_human_readable() {
-        let err = validate_stop_loss(200.0, 199.8, PositionSide::Long, &config())
-            .expect_err("too close");
+        let err =
+            validate_stop_loss(200.0, 199.8, PositionSide::Long, &config()).expect_err("too close");
         let message = err.to_string();
         assert!(message.contains("below the minimum"), "got: {message}");
         assert_eq!(PositionSide::Long.opposite(), PositionSide::Short);

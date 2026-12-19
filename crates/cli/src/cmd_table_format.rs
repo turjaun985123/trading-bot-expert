@@ -213,11 +213,7 @@ impl Table {
             .iter()
             .map(|c| {
                 let header_w = if self.show_header {
-                    c.header
-                        .split('\n')
-                        .map(display_width)
-                        .max()
-                        .unwrap_or(0)
+                    c.header.split('\n').map(display_width).max().unwrap_or(0)
                 } else {
                     0
                 };
@@ -737,10 +733,7 @@ mod tests {
     #[test]
     fn format_table_convenience_and_min_width() {
         let rendered = format_table(["A"], [["1"], ["22"]]);
-        assert_eq!(
-            rendered,
-            "+----+\n| A  |\n+----+\n| 1  |\n| 22 |\n+----+"
-        );
+        assert_eq!(rendered, "+----+\n| A  |\n+----+\n| 1  |\n| 22 |\n+----+");
         let columns = vec![Column::new("A").with_min_width(6)];
         let mut table = Table::with_columns(columns);
         table.add_row(["x"]);

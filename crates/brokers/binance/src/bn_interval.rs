@@ -257,7 +257,10 @@ pub fn validate_interval(input: &str) -> Result<BnInterval, BnIntervalError> {
 
 /// All interval wire strings Binance Spot accepts, in ascending order.
 pub fn all_interval_strings() -> Vec<&'static str> {
-    BnInterval::ALL.iter().map(|interval| interval.as_str()).collect()
+    BnInterval::ALL
+        .iter()
+        .map(|interval| interval.as_str())
+        .collect()
 }
 
 #[cfg(test)]
@@ -286,7 +289,10 @@ mod tests {
         assert_eq!(BnInterval::parse("   "), Err(BnIntervalError::Empty));
         for bad in ["7m", "2d", "1y", "1H", "1S", "60m", "1min", "m", "1", "-1h"] {
             assert!(!BnInterval::is_valid_str(bad), "{bad} must be rejected");
-            assert!(matches!(BnInterval::parse(bad), Err(BnIntervalError::Invalid(_))));
+            assert!(matches!(
+                BnInterval::parse(bad),
+                Err(BnIntervalError::Invalid(_))
+            ));
         }
         // Surrounding whitespace is tolerated; case still distinguishes
         // one minute from one month.
@@ -305,7 +311,10 @@ mod tests {
         assert_eq!(BnInterval::OneMonth.duration_millis(), None);
         assert!(BnInterval::OneMonth.is_calendar_based());
         assert!(!BnInterval::OneWeek.is_calendar_based());
-        assert_eq!(BnInterval::from_duration_seconds(3_600), Some(BnInterval::OneHour));
+        assert_eq!(
+            BnInterval::from_duration_seconds(3_600),
+            Some(BnInterval::OneHour)
+        );
         assert_eq!(BnInterval::from_duration_seconds(420), None);
         assert_eq!(BnInterval::from_duration_seconds(0), None);
     }
@@ -314,8 +323,14 @@ mod tests {
     fn ladder_and_candle_alignment_behave_at_edges() {
         assert_eq!(BnInterval::OneSecond.next_shorter(), None);
         assert_eq!(BnInterval::OneMonth.next_longer(), None);
-        assert_eq!(BnInterval::FifteenMinutes.next_longer(), Some(BnInterval::ThirtyMinutes));
-        assert_eq!(BnInterval::OneHour.next_shorter(), Some(BnInterval::ThirtyMinutes));
+        assert_eq!(
+            BnInterval::FifteenMinutes.next_longer(),
+            Some(BnInterval::ThirtyMinutes)
+        );
+        assert_eq!(
+            BnInterval::OneHour.next_shorter(),
+            Some(BnInterval::ThirtyMinutes)
+        );
         // 01:23:45.678 UTC floored to the containing 15-minute candle.
         let stamp = 3_600_000 + 23 * 60_000 + 45_678;
         assert_eq!(

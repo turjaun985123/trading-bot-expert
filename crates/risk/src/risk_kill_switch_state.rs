@@ -55,9 +55,7 @@ impl KillReason {
     pub fn is_infrastructure(self) -> bool {
         matches!(
             self,
-            KillReason::ConnectivityLoss
-                | KillReason::DataStaleness
-                | KillReason::OrderRejectStorm
+            KillReason::ConnectivityLoss | KillReason::DataStaleness | KillReason::OrderRejectStorm
         )
     }
 }
@@ -400,7 +398,9 @@ impl KillSwitch {
                 to: KillSwitchState::CoolingDown,
             });
         }
-        let deadline = now_ms.checked_add(self.config.cooldown_ms).unwrap_or(u64::MAX);
+        let deadline = now_ms
+            .checked_add(self.config.cooldown_ms)
+            .unwrap_or(u64::MAX);
         self.cooldown_until_ms = Some(deadline);
         self.record(from, KillSwitchState::CoolingDown, None, source, now_ms);
         Ok(self.state)
@@ -514,7 +514,13 @@ impl KillSwitch {
         {
             let from = self.state;
             self.cooldown_until_ms = None;
-            self.record(from, KillSwitchState::Armed, None, KillSource::System, now_ms);
+            self.record(
+                from,
+                KillSwitchState::Armed,
+                None,
+                KillSource::System,
+                now_ms,
+            );
         }
         self.state
     }
@@ -535,12 +541,10 @@ impl KillSwitch {
     /// Reject timestamps that move backwards.
     pub fn check_time(&self, now_ms: u64) -> Result<(), KillSwitchError> {
         match self.last_event_ms {
-            Some(last_ms) if now_ms < last_ms => {
-                Err(KillSwitchError::NonMonotonicTime {
-                    last_ms,
-                    supplied_ms: now_ms,
-                })
-            }
+            Some(last_ms) if now_ms < last_ms => Err(KillSwitchError::NonMonotonicTime {
+                last_ms,
+                supplied_ms: now_ms,
+            }),
             _ => Ok(()),
         }
     }
@@ -623,12 +627,16 @@ mod tests {
         assert!(ks.try_reset(10, KillSource::Operator).is_err());
         ks.acknowledge(100, KillSource::Operator).expect("ack");
         assert_eq!(ks.can_reset_at_ms(), Some(1_100));
-        ks.begin_cooldown(100, KillSource::Operator).expect("cooldown");
+        ks.begin_cooldown(100, KillSource::Operator)
+            .expect("cooldown");
         assert_eq!(ks.remaining_cooldown_ms(600), 500);
         let err = ks
             .try_reset(600, KillSource::Operator)
             .expect_err("too early");
-        assert_eq!(err, KillSwitchError::CooldownNotElapsed { remaining_ms: 500 });
+        assert_eq!(
+            err,
+            KillSwitchError::CooldownNotElapsed { remaining_ms: 500 }
+        );
         assert!(ks.is_halted());
         let state = ks.try_reset(1_100, KillSource::Operator).expect("reset");
         assert_eq!(state, KillSwitchState::Armed);
@@ -647,8 +655,10 @@ mod tests {
             if cycle < 2 {
                 assert_eq!(state, KillSwitchState::Tripped);
                 ks.acknowledge(base + 1, KillSource::Operator).expect("ack");
-                ks.begin_cooldown(base + 1, KillSource::Operator).expect("cooldown");
-                ks.try_reset(base + 2_000, KillSource::Operator).expect("reset");
+                ks.begin_cooldown(base + 1, KillSource::Operator)
+                    .expect("cooldown");
+                ks.try_reset(base + 2_000, KillSource::Operator)
+                    .expect("reset");
             } else {
                 assert_eq!(state, KillSwitchState::Latched);
             }
@@ -662,7 +672,8 @@ mod tests {
             ks.acknowledge(30_000, KillSource::Operator),
             Err(KillSwitchError::Latched)
         );
-        ks.force_reset(30_001, KillSource::Operator).expect("force reset");
+        ks.force_reset(30_001, KillSource::Operator)
+            .expect("force reset");
         assert!(ks.is_trading_allowed());
         assert_eq!(ks.trip_count, 0);
     }
@@ -672,13 +683,21 @@ mod tests {
         let mut ks = switch();
         ks.disable(50, KillSource::Operator).expect("disable");
         assert!(ks.is_halted());
-        assert!(ks.trip(60, KillReason::Manual, KillSource::Operator).is_err());
+        assert!(ks
+            .trip(60, KillReason::Manual, KillSource::Operator)
+            .is_err());
         let err = ks.enable(40, KillSource::Operator).expect_err("backwards");
         assert_eq!(err.label(), "non_monotonic_time");
         ks.enable(70, KillSource::Operator).expect("enable");
         assert!(ks.is_trading_allowed());
-        assert!(can_transition(KillSwitchState::Armed, KillSwitchState::Tripped));
-        assert!(!can_transition(KillSwitchState::Armed, KillSwitchState::CoolingDown));
+        assert!(can_transition(
+            KillSwitchState::Armed,
+            KillSwitchState::Tripped
+        ));
+        assert!(!can_transition(
+            KillSwitchState::Armed,
+            KillSwitchState::CoolingDown
+        ));
         assert_eq!(KillReason::DataStaleness.label(), "data_staleness");
         assert!(KillReason::ConnectivityLoss.is_infrastructure());
         assert!(!KillReason::Manual.is_infrastructure());
@@ -691,12 +710,16 @@ mod tests {
         ks.trip(0, KillReason::DataStaleness, KillSource::Watchdog)
             .expect("trip");
         ks.acknowledge(10, KillSource::Operator).expect("ack");
-        ks.begin_cooldown(10, KillSource::Operator).expect("cooldown");
+        ks.begin_cooldown(10, KillSource::Operator)
+            .expect("cooldown");
         assert_eq!(ks.tick(100), KillSwitchState::CoolingDown);
         // Backwards tick is ignored, not an error.
         assert_eq!(ks.tick(5), KillSwitchState::CoolingDown);
         assert_eq!(ks.tick(510), KillSwitchState::Armed);
-        assert_eq!(ks.last_event().map(|event| event.to), Some(KillSwitchState::Armed));
+        assert_eq!(
+            ks.last_event().map(|event| event.to),
+            Some(KillSwitchState::Armed)
+        );
 
         // History stays bounded under many disable/enable cycles.
         let mut busy = KillSwitch::default();

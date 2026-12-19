@@ -257,12 +257,20 @@ impl PriceFilter {
         check_bound("PRICE_FILTER", "max_price", max_price)?;
         check_bound("PRICE_FILTER", "tick_size", tick_size)?;
         check_range("PRICE_FILTER", min_price, max_price)?;
-        Ok(Self { min_price, max_price, tick_size })
+        Ok(Self {
+            min_price,
+            max_price,
+            tick_size,
+        })
     }
 
     /// A filter that imposes no price constraints.
     pub fn unrestricted() -> Self {
-        Self { min_price: 0.0, max_price: 0.0, tick_size: 0.0 }
+        Self {
+            min_price: 0.0,
+            max_price: 0.0,
+            tick_size: 0.0,
+        }
     }
 
     /// Validates a candidate price against range and tick size.
@@ -342,12 +350,20 @@ impl LotSizeFilter {
         check_bound("LOT_SIZE", "max_qty", max_qty)?;
         check_bound("LOT_SIZE", "step_size", step_size)?;
         check_range("LOT_SIZE", min_qty, max_qty)?;
-        Ok(Self { min_qty, max_qty, step_size })
+        Ok(Self {
+            min_qty,
+            max_qty,
+            step_size,
+        })
     }
 
     /// A filter that imposes no quantity constraints.
     pub fn unrestricted() -> Self {
-        Self { min_qty: 0.0, max_qty: 0.0, step_size: 0.0 }
+        Self {
+            min_qty: 0.0,
+            max_qty: 0.0,
+            step_size: 0.0,
+        }
     }
 
     /// Validates a candidate quantity against range and step size.

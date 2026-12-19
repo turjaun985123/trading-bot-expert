@@ -531,7 +531,10 @@ mod tests {
     use super::*;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -666,7 +669,9 @@ mod tests {
         assert_eq!(tracker.current_day(), None);
 
         assert_eq!(
-            tracker.record_many(3, &[-30.0, 10.0, -20.0]).expect("batch"),
+            tracker
+                .record_many(3, &[-30.0, 10.0, -20.0])
+                .expect("batch"),
             LossStatus::WithinLimit
         );
         assert_close(tracker.net_pnl(), -40.0);

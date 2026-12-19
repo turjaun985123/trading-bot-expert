@@ -264,20 +264,12 @@ impl WeightBudget {
 
     /// Milliseconds until enough entries of `rule`'s kind expire for `cost`
     /// to fit, given current `used`. Assumes `cost <= rule.limit`.
-    pub fn wait_for_rule(
-        &self,
-        rule: &RateLimitRule,
-        used: u32,
-        cost: u32,
-        now_ms: u64,
-    ) -> u64 {
+    pub fn wait_for_rule(&self, rule: &RateLimitRule, used: u32, cost: u32, now_ms: u64) -> u64 {
         let window = rule.window_ms();
         let mut relevant: Vec<&UsageEntry> = self
             .entries
             .iter()
-            .filter(|entry| {
-                entry.kind == rule.kind && entry.at_ms.saturating_add(window) > now_ms
-            })
+            .filter(|entry| entry.kind == rule.kind && entry.at_ms.saturating_add(window) > now_ms)
             .collect();
         relevant.sort_by_key(|entry| entry.at_ms);
         let mut freed: u32 = 0;
@@ -530,7 +522,12 @@ mod tests {
 
     fn small_budget() -> WeightBudget {
         WeightBudget::new(vec![
-            RateLimitRule::new(RateLimitKind::RequestWeight, RateLimitInterval::Minute, 1, 10),
+            RateLimitRule::new(
+                RateLimitKind::RequestWeight,
+                RateLimitInterval::Minute,
+                1,
+                10,
+            ),
             RateLimitRule::new(RateLimitKind::Orders, RateLimitInterval::Second, 10, 2),
         ])
     }
@@ -588,7 +585,9 @@ mod tests {
     fn order_rule_is_independent_of_weight_rule() {
         let mut budget = small_budget();
         assert!(budget.try_acquire(RateLimitKind::Orders, 1, 0).is_allowed());
-        assert!(budget.try_acquire(RateLimitKind::Orders, 1, 100).is_allowed());
+        assert!(budget
+            .try_acquire(RateLimitKind::Orders, 1, 100)
+            .is_allowed());
         let denied = budget.try_acquire(RateLimitKind::Orders, 1, 200);
         assert_eq!(
             denied,
@@ -598,7 +597,10 @@ mod tests {
             }
         );
         // Weight budget is untouched by order spends.
-        assert_eq!(budget.remaining(RateLimitKind::RequestWeight, 200), Some(10));
+        assert_eq!(
+            budget.remaining(RateLimitKind::RequestWeight, 200),
+            Some(10)
+        );
         let util = budget
             .utilization(RateLimitKind::Orders, 200)
             .expect("orders constrained");
@@ -616,13 +618,19 @@ mod tests {
             budget.sync_server_used(RateLimitKind::RequestWeight, 8, 1_000),
             5
         );
-        assert_eq!(budget.remaining(RateLimitKind::RequestWeight, 1_000), Some(2));
+        assert_eq!(
+            budget.remaining(RateLimitKind::RequestWeight, 1_000),
+            Some(2)
+        );
         // A lower server figure never removes local usage.
         assert_eq!(
             budget.sync_server_used(RateLimitKind::RequestWeight, 4, 1_000),
             0
         );
-        assert_eq!(budget.remaining(RateLimitKind::RequestWeight, 1_000), Some(2));
+        assert_eq!(
+            budget.remaining(RateLimitKind::RequestWeight, 1_000),
+            Some(2)
+        );
         // Unknown kind is a no-op.
         assert_eq!(
             budget.sync_server_used(RateLimitKind::RawRequests, 50, 1_000),
@@ -674,7 +682,10 @@ mod tests {
             BanAction::Backoff { wait_ms: 30_000 }
         );
         // Success resets the streak.
-        assert_eq!(tracker.on_http_status(200, 4_000, None), BanAction::Continue);
+        assert_eq!(
+            tracker.on_http_status(200, 4_000, None),
+            BanAction::Continue
+        );
         assert_eq!(tracker.consecutive_429, 0);
         // 418 records a ban honouring Retry-After.
         assert_eq!(

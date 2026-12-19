@@ -255,17 +255,26 @@ impl SlippageModel {
                 validate_positive_parameter("tick_size", tick_size)?;
                 ticks * tick_size
             }
-            SlippageModel::SpreadFraction { spread_bps, fraction } => {
+            SlippageModel::SpreadFraction {
+                spread_bps,
+                fraction,
+            } => {
                 validate_parameter("spread_bps", spread_bps)?;
                 validate_parameter("spread_fraction", fraction)?;
                 reference_price * bps_to_fraction(spread_bps * fraction)
             }
-            SlippageModel::Volatility { coefficient, volatility } => {
+            SlippageModel::Volatility {
+                coefficient,
+                volatility,
+            } => {
                 validate_parameter("volatility_coefficient", coefficient)?;
                 validate_parameter("volatility", volatility)?;
                 reference_price * coefficient * volatility
             }
-            SlippageModel::SqrtImpact { coefficient_bps, reference_quantity } => {
+            SlippageModel::SqrtImpact {
+                coefficient_bps,
+                reference_quantity,
+            } => {
                 validate_parameter("impact_coefficient_bps", coefficient_bps)?;
                 validate_positive_parameter("reference_quantity", reference_quantity)?;
                 let ratio = quantity / reference_quantity;
@@ -486,7 +495,10 @@ impl Default for CombinedSlippage {
 impl CombinedSlippage {
     /// A combined model with only a fixed basis-point floor.
     pub fn fixed_only(fixed_bps: f64) -> Self {
-        CombinedSlippage { fixed_bps, ..CombinedSlippage::default() }
+        CombinedSlippage {
+            fixed_bps,
+            ..CombinedSlippage::default()
+        }
     }
 
     /// Total adverse slippage in basis points for `quantity`.
@@ -533,7 +545,10 @@ mod tests {
 
     fn assert_close(actual: f64, expected: f64) {
         let tolerance = 1e-9 * expected.abs().max(1.0);
-        assert!((actual - expected).abs() <= tolerance, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() <= tolerance,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -552,11 +567,16 @@ mod tests {
 
     #[test]
     fn zero_and_tick_models() {
-        let zero = SlippageModel::Zero.apply(Side::Buy, 50.0, 10.0).expect("zero model");
+        let zero = SlippageModel::Zero
+            .apply(Side::Buy, 50.0, 10.0)
+            .expect("zero model");
         assert_close(zero.fill_price, 50.0);
         assert_close(zero.total_slippage_cost, 0.0);
 
-        let ticks = SlippageModel::FixedTicks { ticks: 2.0, tick_size: 0.05 };
+        let ticks = SlippageModel::FixedTicks {
+            ticks: 2.0,
+            tick_size: 0.05,
+        };
         let fill = ticks.apply(Side::Sell, 50.0, 4.0).expect("tick model");
         assert_close(fill.fill_price, 49.9);
         assert_close(fill.slippage_bps, 20.0);
@@ -564,17 +584,26 @@ mod tests {
 
     #[test]
     fn half_spread_and_volatility_models() {
-        let spread = SlippageModel::SpreadFraction { spread_bps: 8.0, fraction: 0.5 };
+        let spread = SlippageModel::SpreadFraction {
+            spread_bps: 8.0,
+            fraction: 0.5,
+        };
         assert_close(spread.slippage_bps(100.0, 1.0).expect("spread bps"), 4.0);
 
-        let vol = SlippageModel::Volatility { coefficient: 0.1, volatility: 0.02 };
+        let vol = SlippageModel::Volatility {
+            coefficient: 0.1,
+            volatility: 0.02,
+        };
         // 0.1 * 2% = 0.2% = 20 bps.
         assert_close(vol.slippage_bps(100.0, 1.0).expect("vol bps"), 20.0);
     }
 
     #[test]
     fn sqrt_impact_scales_with_square_root_of_size() {
-        let model = SlippageModel::SqrtImpact { coefficient_bps: 5.0, reference_quantity: 100.0 };
+        let model = SlippageModel::SqrtImpact {
+            coefficient_bps: 5.0,
+            reference_quantity: 100.0,
+        };
         let at_ref = model.slippage_bps(100.0, 100.0).expect("at ref");
         let at_quad = model.slippage_bps(100.0, 400.0).expect("at quad");
         let at_zero = model.slippage_bps(100.0, 0.0).expect("at zero");
@@ -587,7 +616,9 @@ mod tests {
     fn linear_impact_and_cap() {
         let model = SlippageModel::LinearImpact { bps_per_unit: 2.0 };
         assert_close(model.slippage_bps(100.0, 10.0).expect("linear bps"), 20.0);
-        let capped = model.apply_capped(Side::Buy, 100.0, 10.0, 15.0).expect("capped fill");
+        let capped = model
+            .apply_capped(Side::Buy, 100.0, 10.0, 15.0)
+            .expect("capped fill");
         assert_close(capped.slippage_bps, 15.0);
         assert_close(capped.fill_price, 100.15);
     }
@@ -595,9 +626,18 @@ mod tests {
     #[test]
     fn invalid_inputs_are_rejected_without_panicking() {
         let model = SlippageModel::FixedBps(10.0);
-        assert_eq!(model.apply(Side::Buy, 0.0, 1.0), Err(SlippageError::InvalidPrice));
-        assert_eq!(model.apply(Side::Buy, f64::NAN, 1.0), Err(SlippageError::InvalidPrice));
-        assert_eq!(model.apply(Side::Buy, 100.0, -1.0), Err(SlippageError::InvalidQuantity));
+        assert_eq!(
+            model.apply(Side::Buy, 0.0, 1.0),
+            Err(SlippageError::InvalidPrice)
+        );
+        assert_eq!(
+            model.apply(Side::Buy, f64::NAN, 1.0),
+            Err(SlippageError::InvalidPrice)
+        );
+        assert_eq!(
+            model.apply(Side::Buy, 100.0, -1.0),
+            Err(SlippageError::InvalidQuantity)
+        );
         assert_eq!(
             SlippageModel::FixedBps(-5.0).apply(Side::Buy, 100.0, 1.0),
             Err(SlippageError::InvalidParameter("fixed_bps"))
@@ -612,11 +652,20 @@ mod tests {
     #[test]
     fn adverse_slippage_sign_convention() {
         // Buy filled above expectation: adverse, positive.
-        assert_close(adverse_slippage_bps(Side::Buy, 100.0, 100.1).expect("buy"), 10.0);
+        assert_close(
+            adverse_slippage_bps(Side::Buy, 100.0, 100.1).expect("buy"),
+            10.0,
+        );
         // Sell filled below expectation: adverse, positive.
-        assert_close(adverse_slippage_bps(Side::Sell, 100.0, 99.9).expect("sell"), 10.0);
+        assert_close(
+            adverse_slippage_bps(Side::Sell, 100.0, 99.9).expect("sell"),
+            10.0,
+        );
         // Buy filled below expectation: improvement, negative.
-        assert_close(adverse_slippage_bps(Side::Buy, 100.0, 99.9).expect("better"), -10.0);
+        assert_close(
+            adverse_slippage_bps(Side::Buy, 100.0, 99.9).expect("better"),
+            -10.0,
+        );
         assert_eq!(adverse_slippage_bps(Side::Buy, 0.0, 100.0), None);
     }
 
@@ -633,7 +682,10 @@ mod tests {
         let fills = apply_to_prices(model, Side::Buy, &[100.0, 200.0], 2.0).expect("batch");
         assert_eq!(fills.len(), 2);
         assert_close(total_slippage_cost(&fills), 0.6);
-        assert_close(weighted_average_slippage_bps(&fills).expect("weighted"), 10.0);
+        assert_close(
+            weighted_average_slippage_bps(&fills).expect("weighted"),
+            10.0,
+        );
         assert_close(worst_slippage_bps(&fills).expect("worst"), 10.0);
     }
 
@@ -650,13 +702,20 @@ mod tests {
         };
         // 2 + 4 + 20 + 5 (at reference quantity) = 31 bps.
         assert_close(combined.total_bps(100.0).expect("total bps"), 31.0);
-        let fill = combined.apply(Side::Sell, 100.0, 100.0).expect("combined fill");
+        let fill = combined
+            .apply(Side::Sell, 100.0, 100.0)
+            .expect("combined fill");
         assert_close(fill.fill_price, 99.69);
         assert_close(fill.total_slippage_cost, 31.0);
 
         let fixed = CombinedSlippage::fixed_only(3.0);
         assert_close(fixed.total_bps(999.0).expect("fixed only"), 3.0);
-        assert_close(CombinedSlippage::default().total_bps(10.0).expect("default zero"), 0.0);
+        assert_close(
+            CombinedSlippage::default()
+                .total_bps(10.0)
+                .expect("default zero"),
+            0.0,
+        );
     }
 
     #[test]

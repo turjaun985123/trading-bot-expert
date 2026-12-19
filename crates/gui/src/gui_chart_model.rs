@@ -212,7 +212,10 @@ impl ChartSeries {
     /// ones.
     pub fn with_points(label: impl Into<String>, points: Vec<ChartPoint>) -> Self {
         let mut series = Self::new(label);
-        series.points = points.into_iter().filter(|point| point.is_finite()).collect();
+        series.points = points
+            .into_iter()
+            .filter(|point| point.is_finite())
+            .collect();
         series
     }
 

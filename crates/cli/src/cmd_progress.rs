@@ -570,7 +570,10 @@ mod tests {
         assert!((progress.percent() - 40.0).abs() < 1e-9);
         assert_eq!(progress.advance(u64::MAX), 10);
         assert!(progress.is_complete());
-        assert_eq!(progress.render(&ascii_bar(10)), "[##########] 100.0% (10/10)");
+        assert_eq!(
+            progress.render(&ascii_bar(10)),
+            "[##########] 100.0% (10/10)"
+        );
         progress.reset();
         assert_eq!(progress.done, 0);
         assert_eq!(progress.set_done(99), 10);

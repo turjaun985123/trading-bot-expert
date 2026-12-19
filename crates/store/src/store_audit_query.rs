@@ -435,8 +435,10 @@ pub fn filter_entries<'a>(
     filter: &AuditFilter,
 ) -> Result<Vec<&'a AuditEntry>, AuditQueryError> {
     filter.validate()?;
-    let mut matched: Vec<&AuditEntry> =
-        entries.iter().filter(|entry| filter.matches(entry)).collect();
+    let mut matched: Vec<&AuditEntry> = entries
+        .iter()
+        .filter(|entry| filter.matches(entry))
+        .collect();
     sort_entries(&mut matched, filter.order);
     let start = filter.offset.min(matched.len());
     let end = match filter.limit {
@@ -541,15 +543,17 @@ pub fn summarize(
     filter: &AuditFilter,
 ) -> Result<AuditQuerySummary, AuditQueryError> {
     filter.validate()?;
-    let matched: Vec<&AuditEntry> =
-        entries.iter().filter(|entry| filter.matches(entry)).collect();
-    let bounds = matched
+    let matched: Vec<&AuditEntry> = entries
         .iter()
-        .map(|entry| entry.timestamp_ms)
-        .fold(None::<(i64, i64)>, |acc, ts| match acc {
+        .filter(|entry| filter.matches(entry))
+        .collect();
+    let bounds = matched.iter().map(|entry| entry.timestamp_ms).fold(
+        None::<(i64, i64)>,
+        |acc, ts| match acc {
             None => Some((ts, ts)),
             Some((lo, hi)) => Some((lo.min(ts), hi.max(ts))),
-        });
+        },
+    );
     let mut counts: BTreeMap<AuditKind, usize> = BTreeMap::new();
     for entry in &matched {
         *counts.entry(entry.kind).or_insert(0) += 1;
@@ -712,13 +716,9 @@ mod tests {
     #[test]
     fn kind_in_window_helper_and_duplicate_kinds() {
         let entries = sample();
-        let result = entries_of_kind_in_window(
-            &entries,
-            AuditKind::OrderFilled,
-            Some(0),
-            Some(6_000),
-        )
-        .expect("valid window");
+        let result =
+            entries_of_kind_in_window(&entries, AuditKind::OrderFilled, Some(0), Some(6_000))
+                .expect("valid window");
         assert_eq!(ids(&result), vec![5]);
 
         let filter = AuditFilter::new()

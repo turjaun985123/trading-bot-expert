@@ -255,7 +255,10 @@ impl fmt::Display for MigrationError {
                 write!(formatter, "missing migration step from {from}")
             }
             Self::IrreversibleStep { from, name } => {
-                write!(formatter, "migration step {name:?} from {from} is irreversible")
+                write!(
+                    formatter,
+                    "migration step {name:?} from {from} is irreversible"
+                )
             }
             Self::BrokenChain { expected, found } => {
                 write!(

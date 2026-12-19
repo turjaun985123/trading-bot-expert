@@ -85,7 +85,10 @@ impl fmt::Display for CsvError {
                 column,
                 value,
                 expected,
-            } => write!(f, "column {column}: value {value:?} is not a valid {expected}"),
+            } => write!(
+                f,
+                "column {column}: value {value:?} is not a valid {expected}"
+            ),
         }
     }
 }
@@ -162,13 +165,19 @@ impl CsvConfig {
     /// Check that the delimiter and quote characters are usable.
     pub fn validate(&self) -> Result<(), CsvError> {
         if self.delimiter == self.quote {
-            return Err(CsvError::InvalidConfig { reason: "delimiter and quote must differ" });
+            return Err(CsvError::InvalidConfig {
+                reason: "delimiter and quote must differ",
+            });
         }
         if self.delimiter == '\n' || self.delimiter == '\r' {
-            return Err(CsvError::InvalidConfig { reason: "delimiter must not be a line break" });
+            return Err(CsvError::InvalidConfig {
+                reason: "delimiter must not be a line break",
+            });
         }
         if self.quote == '\n' || self.quote == '\r' {
-            return Err(CsvError::InvalidConfig { reason: "quote must not be a line break" });
+            return Err(CsvError::InvalidConfig {
+                reason: "quote must not be a line break",
+            });
         }
         Ok(())
     }
@@ -216,7 +225,10 @@ impl CsvRow {
 
     /// Borrow the field at `index`, or report it as out of range.
     pub fn require(&self, index: usize) -> Result<&str, CsvError> {
-        self.get(index).ok_or(CsvError::ColumnOutOfRange { index, len: self.fields.len() })
+        self.get(index).ok_or(CsvError::ColumnOutOfRange {
+            index,
+            len: self.fields.len(),
+        })
     }
 
     /// Borrow all fields as a slice.
@@ -237,21 +249,25 @@ impl CsvRow {
     /// Parse the field at `index` as an `i64`, ignoring surrounding spaces.
     pub fn parse_i64_at(&self, index: usize) -> Result<i64, CsvError> {
         let raw = self.require(index)?;
-        raw.trim().parse::<i64>().map_err(|_| CsvError::InvalidValue {
-            column: index,
-            value: raw.to_string(),
-            expected: "i64",
-        })
+        raw.trim()
+            .parse::<i64>()
+            .map_err(|_| CsvError::InvalidValue {
+                column: index,
+                value: raw.to_string(),
+                expected: "i64",
+            })
     }
 
     /// Parse the field at `index` as a `u64`, ignoring surrounding spaces.
     pub fn parse_u64_at(&self, index: usize) -> Result<u64, CsvError> {
         let raw = self.require(index)?;
-        raw.trim().parse::<u64>().map_err(|_| CsvError::InvalidValue {
-            column: index,
-            value: raw.to_string(),
-            expected: "u64",
-        })
+        raw.trim()
+            .parse::<u64>()
+            .map_err(|_| CsvError::InvalidValue {
+                column: index,
+                value: raw.to_string(),
+                expected: "u64",
+            })
     }
 
     /// Parse the field at `index` as a finite `f64`.
@@ -345,7 +361,9 @@ impl CsvDocument {
 
     /// Total number of data cells across all rows, saturating on overflow.
     pub fn total_cells(&self) -> usize {
-        self.rows.iter().fold(0usize, |acc, row| acc.saturating_add(row.len()))
+        self.rows
+            .iter()
+            .fold(0usize, |acc, row| acc.saturating_add(row.len()))
     }
 
     /// Find the index of a header column by exact name.
@@ -357,7 +375,9 @@ impl CsvDocument {
     /// Find the index of a header column, ignoring ASCII case.
     pub fn column_index_ignore_case(&self, name: &str) -> Option<usize> {
         let header = self.header.as_ref()?;
-        header.iter().position(|field| field.trim().eq_ignore_ascii_case(name))
+        header
+            .iter()
+            .position(|field| field.trim().eq_ignore_ascii_case(name))
     }
 
     /// Borrow the cell at `row_index` under the named header column.
@@ -627,7 +647,10 @@ mod tests {
         assert_eq!(doc.column_index("price"), Some(1));
         assert_eq!(doc.column_index_ignore_case("PRICE"), Some(1));
         assert_eq!(doc.cell(0, "symbol"), Ok("ABC"));
-        assert!(matches!(doc.cell(0, "missing"), Err(CsvError::ColumnNotFound { .. })));
+        assert!(matches!(
+            doc.cell(0, "missing"),
+            Err(CsvError::ColumnNotFound { .. })
+        ));
 
         let row = &doc.rows[0];
         let price = row.parse_f64_at(1).expect("price parses");
@@ -646,7 +669,10 @@ mod tests {
         assert_eq!(row.parse_i64_at(2), Ok(-7));
 
         let bad = CsvConfig::new('"');
-        assert!(matches!(parse_csv_with_config("a,b", &bad), Err(CsvError::InvalidConfig { .. })));
+        assert!(matches!(
+            parse_csv_with_config("a,b", &bad),
+            Err(CsvError::InvalidConfig { .. })
+        ));
     }
 
     #[test]

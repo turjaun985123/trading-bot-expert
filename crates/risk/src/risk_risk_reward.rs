@@ -401,13 +401,16 @@ mod tests {
     use super::*;
 
     fn approx(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
     fn long_trade_ratio_is_reward_over_risk() {
-        let levels = TradeLevels::try_new(Direction::Long, 100.0, 95.0, 110.0)
-            .expect("valid long levels");
+        let levels =
+            TradeLevels::try_new(Direction::Long, 100.0, 95.0, 110.0).expect("valid long levels");
         let profile = RiskReward::compute(&levels).expect("computable profile");
         approx(profile.risk_per_unit, 5.0);
         approx(profile.reward_per_unit, 10.0);
@@ -439,28 +442,44 @@ mod tests {
     #[test]
     fn wrong_side_levels_are_rejected() {
         let bad_stop = TradeLevels::new(Direction::Long, 100.0, 105.0, 110.0);
-        assert_eq!(RiskReward::compute(&bad_stop), Err(RiskRewardError::StopOnWrongSide));
+        assert_eq!(
+            RiskReward::compute(&bad_stop),
+            Err(RiskRewardError::StopOnWrongSide)
+        );
         let bad_target = TradeLevels::new(Direction::Short, 100.0, 105.0, 110.0);
-        assert_eq!(RiskReward::compute(&bad_target), Err(RiskRewardError::TargetOnWrongSide));
+        assert_eq!(
+            RiskReward::compute(&bad_target),
+            Err(RiskRewardError::TargetOnWrongSide)
+        );
         let flat_stop = TradeLevels::new(Direction::Long, 100.0, 100.0, 110.0);
-        assert_eq!(RiskReward::compute(&flat_stop), Err(RiskRewardError::StopOnWrongSide));
+        assert_eq!(
+            RiskReward::compute(&flat_stop),
+            Err(RiskRewardError::StopOnWrongSide)
+        );
     }
 
     #[test]
     fn invalid_inputs_are_rejected_without_panicking() {
         assert!(matches!(
             risk_reward_ratio(Direction::Long, f64::NAN, 95.0, 110.0),
-            Err(RiskRewardError::NonFinite { field: "entry_price" })
+            Err(RiskRewardError::NonFinite {
+                field: "entry_price"
+            })
         ));
         assert!(matches!(
             risk_reward_ratio(Direction::Long, 100.0, -1.0, 110.0),
-            Err(RiskRewardError::NonPositivePrice { field: "stop_loss_price" })
+            Err(RiskRewardError::NonPositivePrice {
+                field: "stop_loss_price"
+            })
         ));
         assert_eq!(
             RiskReward::from_risk_and_reward(0.0, 10.0),
             Err(RiskRewardError::NonPositiveRisk)
         );
-        assert_eq!(RiskRewardConfig::new(-1.0), Err(RiskRewardError::InvalidMinRatio));
+        assert_eq!(
+            RiskRewardConfig::new(-1.0),
+            Err(RiskRewardError::InvalidMinRatio)
+        );
         assert!(breakeven_win_rate(-1.0).is_nan());
     }
 
@@ -473,8 +492,16 @@ mod tests {
             .expect("valid probability");
         approx(breakeven, 0.0);
         approx(profile.expectancy_r(0.5).expect("valid probability"), 0.5);
-        approx(profile.expected_value_per_unit(0.5).expect("valid probability"), 2.5);
-        assert_eq!(profile.expectancy_r(1.5), Err(RiskRewardError::InvalidWinProbability));
+        approx(
+            profile
+                .expected_value_per_unit(0.5)
+                .expect("valid probability"),
+            2.5,
+        );
+        assert_eq!(
+            profile.expectancy_r(1.5),
+            Err(RiskRewardError::InvalidWinProbability)
+        );
     }
 
     #[test]

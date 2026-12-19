@@ -196,8 +196,7 @@ mod tests {
     fn annualized_scales_by_sqrt_periods() {
         let returns = [0.01, 0.03, 0.0, 0.04];
         let per_period = sharpe_ratio(&returns, 0.0).expect("sharpe defined");
-        let annualized =
-            annualized_sharpe_ratio(&returns, 0.0, 365.0).expect("annualized defined");
+        let annualized = annualized_sharpe_ratio(&returns, 0.0, 365.0).expect("annualized defined");
         assert_close(annualized, per_period * 365.0_f64.sqrt());
         assert!(annualized_sharpe_ratio(&returns, 0.0, 0.0).is_none());
         assert!(annualized_sharpe_ratio(&returns, 0.0, -12.0).is_none());

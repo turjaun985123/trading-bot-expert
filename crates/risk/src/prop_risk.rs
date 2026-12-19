@@ -146,9 +146,7 @@ impl RiskLimits {
                 self.max_order_fraction,
                 fallback.max_order_fraction,
             ),
-            min_risk_reward: if self.min_risk_reward.is_finite()
-                && self.min_risk_reward > 0.0
-            {
+            min_risk_reward: if self.min_risk_reward.is_finite() && self.min_risk_reward > 0.0 {
                 self.min_risk_reward
             } else {
                 fallback.min_risk_reward

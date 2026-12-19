@@ -347,7 +347,9 @@ impl CandleKey {
 
     /// Open time of the following candle in the same series.
     pub fn next_open_time_ms(&self) -> Result<i64, CandleKeyError> {
-        self.open_time_ms.checked_add(self.interval.millis()).ok_or(CandleKeyError::Overflow)
+        self.open_time_ms
+            .checked_add(self.interval.millis())
+            .ok_or(CandleKeyError::Overflow)
     }
 
     /// The following candle's key in the same series.
@@ -484,7 +486,10 @@ impl CandleKey {
             });
         }
         let symbol_field = &bytes[1..1 + MAX_SYMBOL_LEN];
-        let symbol_len = symbol_field.iter().position(|&b| b == 0).unwrap_or(MAX_SYMBOL_LEN);
+        let symbol_len = symbol_field
+            .iter()
+            .position(|&b| b == 0)
+            .unwrap_or(MAX_SYMBOL_LEN);
         if symbol_field[symbol_len..].iter().any(|&b| b != 0) {
             return Err(CandleKeyError::MalformedBinaryKey {
                 reason: "symbol padding is not zero-filled",
@@ -524,7 +529,9 @@ impl fmt::Display for CandleKey {
 /// normalized first, so callers may pass any casing.
 pub fn symbol_text_prefix(symbol: &str) -> Result<String, CandleKeyError> {
     let normalized = normalize_symbol(symbol)?;
-    Ok(format!("{TEXT_KEY_PREFIX}{TEXT_KEY_SEPARATOR}{normalized}{TEXT_KEY_SEPARATOR}"))
+    Ok(format!(
+        "{TEXT_KEY_PREFIX}{TEXT_KEY_SEPARATOR}{normalized}{TEXT_KEY_SEPARATOR}"
+    ))
 }
 
 /// Text prefix covering one series: one symbol at one interval.
@@ -623,7 +630,11 @@ mod tests {
 
     #[test]
     fn text_round_trip_and_normalization() {
-        let original = key(" btcusdt ", CandleInterval::FifteenMinutes, 1_700_000_100_000);
+        let original = key(
+            " btcusdt ",
+            CandleInterval::FifteenMinutes,
+            1_700_000_100_000,
+        );
         assert_eq!(original.symbol(), "BTCUSDT");
         let encoded = original.encode_text();
         assert_eq!(encoded, "candle|BTCUSDT|0000000900|0000001700000100000");
@@ -694,14 +705,23 @@ mod tests {
     #[test]
     fn interval_codes_and_seconds_round_trip() {
         for interval in CandleInterval::ALL {
-            assert_eq!(CandleInterval::from_code(interval.code()).expect("code"), interval);
+            assert_eq!(
+                CandleInterval::from_code(interval.code()).expect("code"),
+                interval
+            );
             assert_eq!(
                 CandleInterval::from_seconds(interval.seconds()).expect("seconds"),
                 interval
             );
         }
-        assert_eq!(CandleInterval::from_code("1m").expect("minute"), CandleInterval::OneMinute);
-        assert_eq!(CandleInterval::from_code("1M").expect("month"), CandleInterval::OneMonth);
+        assert_eq!(
+            CandleInterval::from_code("1m").expect("minute"),
+            CandleInterval::OneMinute
+        );
+        assert_eq!(
+            CandleInterval::from_code("1M").expect("month"),
+            CandleInterval::OneMonth
+        );
         assert!(CandleInterval::from_code("7m").is_err());
         assert!(CandleInterval::from_seconds(42).is_err());
     }
@@ -738,9 +758,15 @@ mod tests {
     #[test]
     fn prefix_upper_bound_edge_cases() {
         assert_eq!(text_prefix_upper_bound(""), None);
-        assert_eq!(text_prefix_upper_bound("candle|BTC|").as_deref(), Some("candle|BTC}"));
+        assert_eq!(
+            text_prefix_upper_bound("candle|BTC|").as_deref(),
+            Some("candle|BTC}")
+        );
         assert_eq!(binary_prefix_upper_bound(&[]), None);
         assert_eq!(binary_prefix_upper_bound(&[0xFF, 0xFF]), None);
-        assert_eq!(binary_prefix_upper_bound(&[1, 0xFF]).as_deref(), Some([2].as_slice()));
+        assert_eq!(
+            binary_prefix_upper_bound(&[1, 0xFF]).as_deref(),
+            Some([2].as_slice())
+        );
     }
 }

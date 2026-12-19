@@ -275,10 +275,9 @@ pub enum ValidationError {
 impl fmt::Display for ValidationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::RefreshIntervalOutOfRange { value, min, max } => write!(
-                f,
-                "refresh interval {value} ms is outside {min}..={max} ms"
-            ),
+            Self::RefreshIntervalOutOfRange { value, min, max } => {
+                write!(f, "refresh interval {value} ms is outside {min}..={max} ms")
+            }
             Self::FontScaleOutOfRange { value, min, max } => {
                 write!(f, "font scale {value} is outside {min}..={max}")
             }
@@ -487,8 +486,7 @@ impl GuiSettings {
     pub fn validate(&self) -> Result<(), Vec<ValidationError>> {
         let mut errors: Vec<ValidationError> = Vec::new();
 
-        if !(MIN_REFRESH_INTERVAL_MS..=MAX_REFRESH_INTERVAL_MS)
-            .contains(&self.refresh_interval_ms)
+        if !(MIN_REFRESH_INTERVAL_MS..=MAX_REFRESH_INTERVAL_MS).contains(&self.refresh_interval_ms)
         {
             errors.push(ValidationError::RefreshIntervalOutOfRange {
                 value: self.refresh_interval_ms,
@@ -600,8 +598,7 @@ impl GuiSettings {
         result.window_height = result
             .window_height
             .clamp(MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT);
-        result.price_decimal_places =
-            result.price_decimal_places.min(MAX_PRICE_DECIMAL_PLACES);
+        result.price_decimal_places = result.price_decimal_places.min(MAX_PRICE_DECIMAL_PLACES);
 
         let mut watchlist: Vec<String> = Vec::new();
         for symbol in &self.watchlist {
@@ -635,10 +632,7 @@ impl GuiSettings {
 
     /// Sets the refresh interval if it is in range, leaving the old value
     /// untouched otherwise.
-    pub fn set_refresh_interval_ms(
-        &mut self,
-        value: u32,
-    ) -> Result<(), ValidationError> {
+    pub fn set_refresh_interval_ms(&mut self, value: u32) -> Result<(), ValidationError> {
         if !(MIN_REFRESH_INTERVAL_MS..=MAX_REFRESH_INTERVAL_MS).contains(&value) {
             return Err(ValidationError::RefreshIntervalOutOfRange {
                 value,
@@ -666,11 +660,7 @@ impl GuiSettings {
 
     /// Sets the initial window size if both dimensions are in range,
     /// leaving the old size untouched otherwise.
-    pub fn set_window_size(
-        &mut self,
-        width: u32,
-        height: u32,
-    ) -> Result<(), ValidationError> {
+    pub fn set_window_size(&mut self, width: u32, height: u32) -> Result<(), ValidationError> {
         if !(MIN_WINDOW_WIDTH..=MAX_WINDOW_WIDTH).contains(&width) {
             return Err(ValidationError::WindowWidthOutOfRange {
                 value: width,
@@ -691,10 +681,7 @@ impl GuiSettings {
     }
 
     /// Sets the default symbol from raw user input, normalizing it first.
-    pub fn set_default_symbol(
-        &mut self,
-        symbol: &str,
-    ) -> Result<(), ValidationError> {
+    pub fn set_default_symbol(&mut self, symbol: &str) -> Result<(), ValidationError> {
         match normalize_symbol(symbol) {
             Some(normalized) => {
                 self.default_symbol = normalized;
@@ -711,10 +698,7 @@ impl GuiSettings {
     ///
     /// Returns `Ok(true)` when the symbol was added, `Ok(false)` when it was
     /// already present, and an error for invalid input or a full watchlist.
-    pub fn add_to_watchlist(
-        &mut self,
-        symbol: &str,
-    ) -> Result<bool, ValidationError> {
+    pub fn add_to_watchlist(&mut self, symbol: &str) -> Result<bool, ValidationError> {
         let normalized = match normalize_symbol(symbol) {
             Some(value) => value,
             None => {
@@ -728,11 +712,7 @@ impl GuiSettings {
             return Ok(false);
         }
         if self.watchlist.len() >= MAX_WATCHLIST_SYMBOLS {
-            let count = self
-                .watchlist
-                .len()
-                .checked_add(1)
-                .unwrap_or(usize::MAX);
+            let count = self.watchlist.len().checked_add(1).unwrap_or(usize::MAX);
             return Err(ValidationError::WatchlistTooLarge {
                 count,
                 max: MAX_WATCHLIST_SYMBOLS,
@@ -759,9 +739,7 @@ impl GuiSettings {
     #[must_use]
     pub fn contains_symbol(&self, symbol: &str) -> bool {
         match normalize_symbol(symbol) {
-            Some(normalized) => {
-                self.watchlist.iter().any(|known| known == &normalized)
-            }
+            Some(normalized) => self.watchlist.iter().any(|known| known == &normalized),
             None => false,
         }
     }
@@ -1007,10 +985,9 @@ mod tests {
         assert!(errors
             .iter()
             .any(|e| matches!(e, ValidationError::NonTestnetEndpoint { .. })));
-        assert!(errors.iter().any(|e| matches!(
-            e,
-            ValidationError::SoundWithoutNotifications
-        )));
+        assert!(errors
+            .iter()
+            .any(|e| matches!(e, ValidationError::SoundWithoutNotifications)));
         for error in &errors {
             assert!(!error.to_string().is_empty());
         }
@@ -1143,10 +1120,9 @@ mod tests {
         assert_eq!(parsed.default_symbol, "SOLUSDT");
         assert_eq!(parsed.watchlist.len(), 2);
 
-        let errors = GuiSettings::from_config_str(
-            "nonsense\nunknown_key=1\nrefresh_interval_ms=soon\n",
-        )
-        .expect_err("bad input must be rejected");
+        let errors =
+            GuiSettings::from_config_str("nonsense\nunknown_key=1\nrefresh_interval_ms=soon\n")
+                .expect_err("bad input must be rejected");
         assert_eq!(errors.len(), 3);
         assert!(errors
             .iter()
@@ -1154,10 +1130,7 @@ mod tests {
 
         // Safety fields cannot be switched off through configuration.
         assert!(GuiSettings::from_config_str("testnet_only=false\n").is_err());
-        assert!(GuiSettings::from_config_str(
-            "rest_base_url=https://example.invalid\n"
-        )
-        .is_err());
+        assert!(GuiSettings::from_config_str("rest_base_url=https://example.invalid\n").is_err());
         assert!(GuiSettings::from_config_str("refresh_interval_ms=0\n").is_err());
     }
 
@@ -1183,10 +1156,7 @@ mod tests {
         assert_eq!(normalize_symbol(""), None);
         assert_eq!(normalize_symbol("ab"), None);
         assert_eq!(normalize_symbol("btc usdt"), None);
-        assert_eq!(
-            normalize_symbol(" btcusdt "),
-            Some("BTCUSDT".to_string())
-        );
+        assert_eq!(normalize_symbol(" btcusdt "), Some("BTCUSDT".to_string()));
         assert!(validate_symbol("BTCUSDT").is_ok());
         assert!(validate_symbol("btcusdt").is_err());
         assert!(validate_symbol("").is_err());

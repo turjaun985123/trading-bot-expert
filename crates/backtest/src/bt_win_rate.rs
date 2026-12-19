@@ -156,7 +156,11 @@ pub fn classify_pnl(pnl: f64, epsilon: f64) -> TradeOutcome {
     if !pnl.is_finite() {
         return TradeOutcome::Breakeven;
     }
-    let tolerance = if epsilon.is_finite() { epsilon.abs() } else { 0.0 };
+    let tolerance = if epsilon.is_finite() {
+        epsilon.abs()
+    } else {
+        0.0
+    };
     if pnl > tolerance {
         TradeOutcome::Win
     } else if pnl < -tolerance {
@@ -187,7 +191,10 @@ pub fn rate(numerator: usize, denominator: usize) -> f64 {
 
 /// Counts how many trades in `outcomes` equal `target`.
 pub fn count_outcome(outcomes: &[TradeOutcome], target: TradeOutcome) -> usize {
-    outcomes.iter().filter(|&&outcome| outcome == target).count()
+    outcomes
+        .iter()
+        .filter(|&&outcome| outcome == target)
+        .count()
 }
 
 /// Returns wins divided by all trades (`0.0` for an empty sequence).
@@ -202,7 +209,10 @@ pub fn loss_rate(outcomes: &[TradeOutcome]) -> f64 {
 
 /// Returns breakeven trades divided by all trades (`0.0` when empty).
 pub fn breakeven_rate(outcomes: &[TradeOutcome]) -> f64 {
-    rate(count_outcome(outcomes, TradeOutcome::Breakeven), outcomes.len())
+    rate(
+        count_outcome(outcomes, TradeOutcome::Breakeven),
+        outcomes.len(),
+    )
 }
 
 /// Returns wins divided by decisive trades (wins plus losses).
@@ -226,7 +236,11 @@ pub fn streaks(outcomes: &[TradeOutcome]) -> Vec<Streak> {
             Some(last) if last.outcome == outcome => {
                 last.len = last.len.saturating_add(1);
             }
-            _ => runs.push(Streak { outcome, len: 1, start_index: index }),
+            _ => runs.push(Streak {
+                outcome,
+                len: 1,
+                start_index: index,
+            }),
         }
     }
     runs
@@ -393,7 +407,11 @@ pub fn win_rate_confidence_interval(
     outcomes: &[TradeOutcome],
     z: f64,
 ) -> Option<ConfidenceInterval> {
-    wilson_interval(count_outcome(outcomes, TradeOutcome::Win), outcomes.len(), z)
+    wilson_interval(
+        count_outcome(outcomes, TradeOutcome::Win),
+        outcomes.len(),
+        z,
+    )
 }
 
 /// Computes the full set of win-rate and streak statistics for `outcomes`.
@@ -447,7 +465,10 @@ mod tests {
     use super::*;
 
     fn assert_close(actual: f64, expected: f64) {
-        assert!((actual - expected).abs() < 1e-9, "expected {expected}, got {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "expected {expected}, got {actual}"
+        );
     }
 
     #[test]
@@ -495,7 +516,11 @@ mod tests {
         assert_eq!(stats.loss_streak_count, 2);
         assert_close(stats.average_win_streak, 4.0 / 3.0);
         assert_close(stats.average_loss_streak, 2.0);
-        let expected = Streak { outcome: Win, len: 1, start_index: 8 };
+        let expected = Streak {
+            outcome: Win,
+            len: 1,
+            start_index: 8,
+        };
         assert_eq!(stats.current_streak, Some(expected));
     }
 

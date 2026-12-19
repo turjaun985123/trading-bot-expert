@@ -690,7 +690,8 @@ impl TieredFeeSchedule {
         notional: f64,
         liquidity: Liquidity,
     ) -> Result<f64, FeeError> {
-        self.schedule_for_volume(volume)?.fee_for(notional, liquidity)
+        self.schedule_for_volume(volume)?
+            .fee_for(notional, liquidity)
     }
 }
 
@@ -701,8 +702,12 @@ mod tests {
     #[test]
     fn maker_fill_is_cheaper_than_taker_fill() {
         let schedule = FeeSchedule::new(2.0, 10.0).expect("valid schedule");
-        let maker = schedule.fee_for(10_000.0, Liquidity::Maker).expect("maker fee");
-        let taker = schedule.fee_for(10_000.0, Liquidity::Taker).expect("taker fee");
+        let maker = schedule
+            .fee_for(10_000.0, Liquidity::Maker)
+            .expect("maker fee");
+        let taker = schedule
+            .fee_for(10_000.0, Liquidity::Taker)
+            .expect("taker fee");
         assert!((maker - 2.0).abs() < 1e-9);
         assert!((taker - 10.0).abs() < 1e-9);
         let saving = schedule.maker_saving_bps().expect("saving");
@@ -719,7 +724,9 @@ mod tests {
         let small = schedule.fee_for(10.0, Liquidity::Taker).expect("small fee");
         assert!((small - 0.50).abs() < 1e-9);
         // Raw fee 100.0 is lowered to the 5.0 maximum.
-        let large = schedule.fee_for(100_000.0, Liquidity::Taker).expect("large fee");
+        let large = schedule
+            .fee_for(100_000.0, Liquidity::Taker)
+            .expect("large fee");
         assert!((large - 5.0).abs() < 1e-9);
         // Zero-size trades stay free despite the minimum.
         let zero = schedule.fee_for(0.0, Liquidity::Taker).expect("zero fee");
@@ -784,7 +791,9 @@ mod tests {
         assert!((base.taker_bps - 10.0).abs() < 1e-9);
         let mid = tiered.schedule_for_volume(250_000.0).expect("mid schedule");
         assert!((mid.maker_bps - 5.0).abs() < 1e-9);
-        let top_fee = tiered.fee_for(2_000_000.0, 10_000.0, Liquidity::Maker).expect("top fee");
+        let top_fee = tiered
+            .fee_for(2_000_000.0, 10_000.0, Liquidity::Maker)
+            .expect("top fee");
         assert!(top_fee.abs() < 1e-9);
     }
 
@@ -815,7 +824,10 @@ mod tests {
             Fill::new(Side::Buy, Liquidity::Maker, 100.0, -1.0),
             Err(FeeError::InvalidQuantity)
         );
-        assert_eq!(TieredFeeSchedule::new(Vec::new()), Err(FeeError::EmptyTiers));
+        assert_eq!(
+            TieredFeeSchedule::new(Vec::new()),
+            Err(FeeError::EmptyTiers)
+        );
         assert_eq!(schedule.discounted(1.5), Err(FeeError::InvalidDiscount));
         assert_eq!(
             schedule.with_bounds(10.0, Some(1.0)),

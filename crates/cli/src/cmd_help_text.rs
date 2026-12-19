@@ -220,7 +220,12 @@ pub struct HelpConfig {
 
 impl Default for HelpConfig {
     fn default() -> Self {
-        Self { width: 80, indent: 2, sort_commands: false, footer: None }
+        Self {
+            width: 80,
+            indent: 2,
+            sort_commands: false,
+            footer: None,
+        }
     }
 }
 
@@ -569,10 +574,7 @@ pub fn format_entries(entries: &[(String, String)], config: &HelpConfig) -> Vec<
 
 /// Orders command references per the config: spec order, or by name.
 #[must_use]
-pub fn ordered_commands<'a>(
-    specs: &'a [CommandSpec],
-    config: &HelpConfig,
-) -> Vec<&'a CommandSpec> {
+pub fn ordered_commands<'a>(specs: &'a [CommandSpec], config: &HelpConfig) -> Vec<&'a CommandSpec> {
     let mut ordered: Vec<&CommandSpec> = specs.iter().collect();
     if config.sort_commands {
         ordered.sort_by(|left, right| {
@@ -609,7 +611,10 @@ pub fn build_help(spec: &CommandSpec, config: &HelpConfig) -> String {
 
     let description = wrap_text(spec.description.trim(), body_width);
     if !description.is_empty() {
-        sections.push(section("DESCRIPTION", &indent_lines(&description, config.indent)));
+        sections.push(section(
+            "DESCRIPTION",
+            &indent_lines(&description, config.indent),
+        ));
     }
 
     let aliases: Vec<&str> = spec
@@ -781,8 +786,8 @@ pub fn suggest_commands(specs: &[CommandSpec], query: &str, limit: usize) -> Vec
             {
                 continue;
             }
-            let mut candidates = std::iter::once(spec.name.as_str())
-                .chain(spec.aliases.iter().map(String::as_str));
+            let mut candidates =
+                std::iter::once(spec.name.as_str()).chain(spec.aliases.iter().map(String::as_str));
             let matches = candidates.any(|candidate| {
                 let candidate = candidate.trim().to_lowercase();
                 if prefix_only {
@@ -818,9 +823,7 @@ mod tests {
         CommandSpec::new("paper", "Run paper trading on testnet")
             .with_description("Simulates orders against testnet data. No real funds move.")
             .with_alias("sim")
-            .with_arg(
-                ArgSpec::positional("strategy", "Strategy name to run").with_required(true),
-            )
+            .with_arg(ArgSpec::positional("strategy", "Strategy name to run").with_required(true))
             .with_arg(
                 ArgSpec::option("symbol", "SYMBOL", "Trading pair to watch")
                     .with_default_value("BTCUSDT"),
@@ -894,7 +897,10 @@ mod tests {
         assert!(backtest_at < paper_at && paper_at < status_at);
         assert!(index.contains("Run 'trading-bot <command> --help'"));
 
-        assert_eq!(find_command(&specs, " SIM ").map(|spec| spec.name.as_str()), Some("paper"));
+        assert_eq!(
+            find_command(&specs, " SIM ").map(|spec| spec.name.as_str()),
+            Some("paper")
+        );
         assert!(find_command(&specs, "").is_none());
         assert!(find_command(&specs, "nope").is_none());
         assert_eq!(suggest_commands(&specs, "ba", 5), vec!["backtest"]);
@@ -904,12 +910,11 @@ mod tests {
 
     #[test]
     fn narrow_width_stacks_help_and_stays_in_bounds() {
-        let spec = CommandSpec::new("paper", "Run paper trading")
-            .with_arg(ArgSpec::option(
-                "very-long-option-name",
-                "VALUE",
-                "An option whose label is far too wide for a narrow terminal",
-            ));
+        let spec = CommandSpec::new("paper", "Run paper trading").with_arg(ArgSpec::option(
+            "very-long-option-name",
+            "VALUE",
+            "An option whose label is far too wide for a narrow terminal",
+        ));
         let config = HelpConfig::default().with_width(36);
         let text = build_help(&spec, &config);
         assert!(text.contains("--very-long-option-name <VALUE>"));
@@ -924,7 +929,12 @@ mod tests {
 
     #[test]
     fn config_clamps_and_builder_matches_free_functions() {
-        let config = HelpConfig { width: 0, indent: 99, sort_commands: false, footer: None };
+        let config = HelpConfig {
+            width: 0,
+            indent: 99,
+            sort_commands: false,
+            footer: None,
+        };
         let clamped = config.clamped();
         assert_eq!(clamped.width, MIN_WIDTH);
         assert_eq!(clamped.indent, MAX_INDENT);
@@ -935,10 +945,13 @@ mod tests {
         assert_eq!(builder.build(&spec), build_help(&spec, &builder.config));
         assert_eq!(builder.usage_line(&spec), "paper [OPTIONS] <strategy>");
 
-        let explicit = CommandSpec::new("kill", "Stop everything")
-            .with_usage("trading-bot kill [--force]");
+        let explicit =
+            CommandSpec::new("kill", "Stop everything").with_usage("trading-bot kill [--force]");
         assert_eq!(build_usage_line(&explicit), "trading-bot kill [--force]");
         assert_eq!(format_arg_name(&ArgSpec::flag("v", "Verbose")), "-v");
-        assert_eq!(format_arg_name(&ArgSpec::option("", "", "")), "--option <VALUE>");
+        assert_eq!(
+            format_arg_name(&ArgSpec::option("", "", "")),
+            "--option <VALUE>"
+        );
     }
 }

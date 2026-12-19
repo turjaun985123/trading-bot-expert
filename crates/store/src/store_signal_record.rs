@@ -67,7 +67,10 @@ impl SignalDirection {
 
     /// Whether this direction asks for a position change.
     pub fn is_actionable(&self) -> bool {
-        matches!(self, SignalDirection::Long | SignalDirection::Short | SignalDirection::Flat)
+        matches!(
+            self,
+            SignalDirection::Long | SignalDirection::Short | SignalDirection::Flat
+        )
     }
 
     /// Signed unit value: `+1.0` long, `-1.0` short, `0.0` otherwise.
@@ -260,7 +263,8 @@ impl SignalRecord {
         if let Some(entry) = self.metadata.iter_mut().find(|(k, _)| k == key) {
             entry.1 = value.trim().to_string();
         } else {
-            self.metadata.push((key.to_string(), value.trim().to_string()));
+            self.metadata
+                .push((key.to_string(), value.trim().to_string()));
         }
         Ok(self)
     }
@@ -273,7 +277,10 @@ impl SignalRecord {
 
     /// Look up a metadata value by exact key.
     pub fn metadata_value(&self, key: &str) -> Option<&str> {
-        self.metadata.iter().find(|(k, _)| k == key).map(|(_, value)| value.as_str())
+        self.metadata
+            .iter()
+            .find(|(k, _)| k == key)
+            .map(|(_, value)| value.as_str())
     }
 
     /// Confidence with direction applied: positive long, negative short.
@@ -384,15 +391,25 @@ impl SignalRecord {
         if fields.len() != 11 {
             return Err(SignalRecordError::MalformedLine);
         }
-        let id: u64 = fields[0].parse().map_err(|_| SignalRecordError::MalformedLine)?;
-        let timestamp_ms: u64 = fields[1].parse().map_err(|_| SignalRecordError::MalformedLine)?;
+        let id: u64 = fields[0]
+            .parse()
+            .map_err(|_| SignalRecordError::MalformedLine)?;
+        let timestamp_ms: u64 = fields[1]
+            .parse()
+            .map_err(|_| SignalRecordError::MalformedLine)?;
         let direction =
             SignalDirection::parse(&fields[4]).ok_or(SignalRecordError::MalformedLine)?;
-        let confidence: f64 = fields[5].parse().map_err(|_| SignalRecordError::MalformedLine)?;
+        let confidence: f64 = fields[5]
+            .parse()
+            .map_err(|_| SignalRecordError::MalformedLine)?;
         let reference_price = if fields[6].is_empty() {
             None
         } else {
-            Some(fields[6].parse::<f64>().map_err(|_| SignalRecordError::MalformedLine)?)
+            Some(
+                fields[6]
+                    .parse::<f64>()
+                    .map_err(|_| SignalRecordError::MalformedLine)?,
+            )
         };
         let mut record = SignalRecord::new(
             id,
@@ -407,7 +424,9 @@ impl SignalRecord {
         record = record.with_timeframe(&fields[7]).with_reason(&fields[8]);
         if !fields[9].is_empty() {
             for tag in split_escaped(&fields[9], ',') {
-                record = record.add_tag(&tag).map_err(|_| SignalRecordError::MalformedLine)?;
+                record = record
+                    .add_tag(&tag)
+                    .map_err(|_| SignalRecordError::MalformedLine)?;
             }
         }
         if !fields[10].is_empty() {
@@ -582,14 +601,20 @@ mod tests {
 
     #[test]
     fn from_line_rejects_short_and_bad_input() {
-        assert_eq!(SignalRecord::from_line(""), Err(SignalRecordError::MalformedLine));
-        assert_eq!(SignalRecord::from_line("1|2|BTCUSDT"), Err(SignalRecordError::MalformedLine));
+        assert_eq!(
+            SignalRecord::from_line(""),
+            Err(SignalRecordError::MalformedLine)
+        );
+        assert_eq!(
+            SignalRecord::from_line("1|2|BTCUSDT"),
+            Err(SignalRecordError::MalformedLine)
+        );
         assert_eq!(
             SignalRecord::from_line("x|0|BTCUSDT|s|long|0.5|||||"),
             Err(SignalRecordError::MalformedLine)
         );
-        let minimal = SignalRecord::from_line("3|100|ethusdt|s1|hold|0|||||")
-            .expect("minimal line decodes");
+        let minimal =
+            SignalRecord::from_line("3|100|ethusdt|s1|hold|0|||||").expect("minimal line decodes");
         assert_eq!(minimal.symbol, "ETHUSDT");
         assert_eq!(minimal.reference_price, None);
         assert!(!minimal.is_actionable(0.0));
