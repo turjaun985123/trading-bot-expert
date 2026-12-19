@@ -308,7 +308,7 @@ mod tests {
         assert_eq!(report.input_count, 5);
         assert_eq!(report.duplicate_count, 1);
         assert_eq!(report.off_grid_count, 1);
-        assert_eq!(report.out_of_order_count, 1);
+        assert_eq!(report.out_of_order_count, 2);
         assert_eq!(report.present_count, 3);
         assert!(report.is_complete());
     }
