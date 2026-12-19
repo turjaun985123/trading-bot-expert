@@ -140,10 +140,12 @@ pub fn strip_inline_comment(text: &str) -> &str {
             b'\\' if in_double => escaped = true,
             b'\'' if !in_double => in_single = !in_single,
             b'"' if !in_single => in_double = !in_double,
-            b'#' | b';' if !in_single && !in_double => {
-                if i == 0 || bytes[i - 1].is_ascii_whitespace() {
-                    return &text[..i];
-                }
+            b'#' | b';'
+                if !in_single
+                    && !in_double
+                    && (i == 0 || bytes[i - 1].is_ascii_whitespace()) =>
+            {
+                return &text[..i];
             }
             _ => {}
         }

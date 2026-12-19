@@ -401,7 +401,7 @@ pub fn parse_timeframe(input: &str) -> Result<Timeframe, ParseError> {
         if !c.is_ascii_digit() {
             return Err(ParseError::InvalidCharacter(c));
         }
-        let digit = u32::from(c.to_digit(10).unwrap_or(0));
+        let digit = c.to_digit(10).unwrap_or(0);
         let next = amount.checked_mul(10).and_then(|a| a.checked_add(digit));
         let Some(next) = next else {
             return Err(ParseError::Overflow);

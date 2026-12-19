@@ -227,7 +227,7 @@ pub fn pad_to_width(text: &str, width: usize) -> String {
         Some(extra) => {
             let mut out = String::with_capacity(text.len().saturating_add(extra));
             out.push_str(text);
-            out.extend(std::iter::repeat(' ').take(extra));
+            out.extend(std::iter::repeat_n(' ', extra));
             out
         }
     }

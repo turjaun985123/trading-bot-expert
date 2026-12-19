@@ -651,8 +651,10 @@ mod tests {
         let empty = Table::default();
         assert!(empty.is_empty());
         assert_eq!(empty.render(), "");
-        let mut messaged = Table::default();
-        messaged.empty_message = "(no data)".to_string();
+        let messaged = Table {
+            empty_message: "(no data)".to_string(),
+            ..Table::default()
+        };
         assert_eq!(messaged.render(), "(no data)");
 
         // Headers but no rows: header plus borders only.
