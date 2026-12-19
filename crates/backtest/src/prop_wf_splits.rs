@@ -146,16 +146,19 @@ pub fn plan_splits(spec: &SplitSpec) -> Vec<FoldRanges> {
         return folds;
     }
     let mut train_start = 0_usize;
-    loop {
-        let Some(train_end) = train_start.checked_add(spec.train_len) else {
-            break;
-        };
-        let Some(test_start) = train_end.checked_add(spec.gap) else {
-            break;
-        };
-        let Some(test_end) = test_start.checked_add(spec.test_len) else {
-            break;
-        };
+    while let Some((train_end, test_start, test_end)) = train_start
+        .checked_add(spec.train_len)
+        .and_then(|train_end| {
+            train_end
+                .checked_add(spec.gap)
+                .map(|test_start| (train_end, test_start))
+        })
+        .and_then(|(train_end, test_start)| {
+            test_start
+                .checked_add(spec.test_len)
+                .map(|test_end| (train_end, test_start, test_end))
+        })
+    {
         if test_end > spec.total {
             break;
         }

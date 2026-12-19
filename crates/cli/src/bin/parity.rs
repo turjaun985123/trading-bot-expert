@@ -78,7 +78,7 @@ fn recorded_slice(path: &str) -> (Vec<i64>, Vec<i64>) {
             closes.push(parse_cents(fields[4]));
         }
     }
-    let start = opens.len().saturating_sub(480);
+    let start = opens.len().saturating_sub(120);
     (opens[start..].to_vec(), closes[start..].to_vec())
 }
 

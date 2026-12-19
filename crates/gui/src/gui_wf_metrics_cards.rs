@@ -159,7 +159,7 @@ pub fn return_tone(frac: f64) -> CardTone {
 pub fn profit_factor_tone(profit_factor: Option<f64>) -> CardTone {
     match profit_factor {
         Some(pf) if pf.is_finite() && pf > 1.0 => CardTone::Positive,
-        Some(pf) if pf.is_finite() && pf >= 0.0 && pf < 1.0 => CardTone::Caution,
+        Some(pf) if pf.is_finite() && (0.0..1.0).contains(&pf) => CardTone::Caution,
         _ => CardTone::Neutral,
     }
 }

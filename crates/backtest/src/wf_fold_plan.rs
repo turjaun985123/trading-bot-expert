@@ -118,7 +118,7 @@ impl FoldPlanConfig {
 /// Candles per day for an interval that divides a day evenly.
 pub fn candles_per_day(interval_minutes: usize) -> Result<usize, FoldPlanError> {
     const MINUTES_PER_DAY: usize = 24 * 60;
-    if interval_minutes == 0 || MINUTES_PER_DAY % interval_minutes != 0 {
+    if interval_minutes == 0 || !MINUTES_PER_DAY.is_multiple_of(interval_minutes) {
         return Err(FoldPlanError::InvalidIntervalMinutes);
     }
     Ok(MINUTES_PER_DAY / interval_minutes)

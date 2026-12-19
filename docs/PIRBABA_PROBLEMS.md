@@ -130,3 +130,16 @@ recorded candles: opens+closes embedded as sixteen 60-element arrays
 (P2 no JSON + P7 array-size trap workarounds combined). The embedding
 scale itself is the dogfood signal: a recorded-data variant cannot
 read its own dataset until P2 (JSON/CSV parsing help) lands.
+
+## P8 — Many-parameter accessor / large embedded dataset type mismatch (Step 4)
+- Hit in CI run 50513500859 (2026-12-19): extending parity to the last
+  480 recorded candles with 8-array accessor functions (9-10 parameters)
+  failed with `error at 18444:163 / EN: type mismatch` on v0.9.0, with
+  no usable source location (offset past end of file).
+- Expected: either it compiles, or a located error naming the limit.
+- Actual: unlocated type mismatch.
+- Severity: medium (blocks larger embedded parity slices).
+- Workaround: parity slice reduced to last 120 recorded candles with
+  the proven 2-array accessor shape.
+- Recommended agents: 20 (compiler bug/diagnostics), after 3-agent
+  triage to bisect parameter-count vs locals vs file-size threshold.

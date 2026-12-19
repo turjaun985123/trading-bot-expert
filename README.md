@@ -70,5 +70,5 @@ testnet-only; archive data is backtest-only.
 - Measured on that period: 8 folds, OOS compounded about **-18%** at
   15bps/side vs buy-and-hold about **-24%**. Negative is the honest
   result; no profit claim. See `docs/RESULTS_STEP4.md`.
-- Pirbaba parity now also covers the last 480 recorded candles
+- Pirbaba parity now also covers the last 120 recorded candles
   (identical integer-cents output from both variants, CI-gated).

@@ -198,7 +198,7 @@ impl SmaWindow {
         }
         self.head = (self.head + 1) % self.period;
         self.pushes += 1;
-        if self.is_ready() && self.pushes % self.period == 0 {
+        if self.is_ready() && self.pushes.is_multiple_of(self.period) {
             // Periodic exact refresh bounds sliding-sum drift.
             self.window_sum = self.ring.iter().sum();
         }
