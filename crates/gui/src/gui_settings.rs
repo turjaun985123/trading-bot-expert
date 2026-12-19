@@ -712,7 +712,7 @@ impl GuiSettings {
             return Ok(false);
         }
         if self.watchlist.len() >= MAX_WATCHLIST_SYMBOLS {
-            let count = self.watchlist.len().checked_add(1).unwrap_or(usize::MAX);
+            let count = self.watchlist.len().saturating_add(1);
             return Err(ValidationError::WatchlistTooLarge {
                 count,
                 max: MAX_WATCHLIST_SYMBOLS,
@@ -754,11 +754,7 @@ impl GuiSettings {
     /// interval, or `None` when the interval is zero.
     #[must_use]
     pub fn refreshes_per_minute(&self) -> Option<u32> {
-        if self.refresh_interval_ms == 0 {
-            None
-        } else {
-            Some(60_000 / self.refresh_interval_ms)
-        }
+        60_000u32.checked_div(self.refresh_interval_ms)
     }
 
     /// Applies the font scale to a base size in pixels.
@@ -831,7 +827,7 @@ impl GuiSettings {
         let mut errors: Vec<ValidationError> = Vec::new();
 
         for (index, raw_line) in input.lines().enumerate() {
-            let line_number = index.checked_add(1).unwrap_or(usize::MAX);
+            let line_number = index.saturating_add(1);
             let line = raw_line.trim();
             if line.is_empty() || line.starts_with('#') {
                 continue;

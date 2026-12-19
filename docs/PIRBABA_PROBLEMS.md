@@ -65,7 +65,7 @@ Triage first: 3 agents (reproduce, root-cause, scope) before scaling.
 - Workaround: append-only file log in the Pirbaba variant.
 - Recommended agents: 30–50 (big std feature), after 3-agent triage.
 
-## P6 — Installed binary via symlink cannot find std (`module not found`)
+## P6 — Released binary cannot find std outside the project dir (`module not found`)
 - Hit in CI run 50507193376 (2026-12-19): after `install.sh`, running
   `pirbaba chalao pirbaba/main.prr` through the `~/.local/bin/pirbaba`
   symlink failed at `byabohar std;` (line 7):
@@ -74,10 +74,14 @@ Triage first: 3 agents (reproduce, root-cause, scope) before scaling.
   `byabohar std;` program through the `~/.local/bin/pirbaba` symlink.
 - Expected: std resolves relative to the real install dir (symlink target)
   or via PIRBABA_HOME, as install.sh's own verification promises.
-- Actual: std not found when invoked through the symlink (v0.9.0 release;
-  the exe-dir/PIRBABA_HOME discovery fix is recorded as landing in v0.10,
-  not yet released at Step 2).
+- Actual: std not found from an unrelated directory in the v0.9.0
+  release — through the symlink AND via the real binary path
+  `~/.local/share/pirbaba/0.9.0/pirbaba` (CI run 50507352570). install.sh
+  itself says plainly: "this release cannot find std outside the project
+  directory yet"; the exe-dir/PIRBABA_HOME discovery fix is recorded as
+  landing in v0.10, not yet released at Step 2.
 - Severity: high for every installed user / CI consumer of the release.
-- Workaround in this repo's CI: call the real binary path
-  `~/.local/share/pirbaba/<version>/pirbaba` directly, never the symlink.
+- Workaround in this repo's CI (install.sh's own official workaround):
+  `cp -r ~/.local/share/pirbaba/<version>/std pirbaba/std` before
+  compiling, plus PIRBABA_HOME set to the install dir.
 - Recommended agents: 5–10 (install/UX), after 3-agent triage.

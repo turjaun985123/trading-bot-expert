@@ -76,12 +76,9 @@ impl RecordKind {
 
     /// Parse a kind from its [`RecordKind::as_str`] name.
     pub fn from_name(name: &str) -> Option<RecordKind> {
-        for kind in RecordKind::all() {
-            if kind.as_str() == name {
-                return Some(kind);
-            }
-        }
-        None
+        RecordKind::all()
+            .into_iter()
+            .find(|kind| kind.as_str() == name)
     }
 }
 

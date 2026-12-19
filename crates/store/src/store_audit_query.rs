@@ -473,12 +473,12 @@ pub fn count_matching(
 
 /// Entries of one kind inside the half-open window `[from_ms, to_ms)`,
 /// oldest first. Either bound may be omitted.
-pub fn entries_of_kind_in_window<'a>(
-    entries: &'a [AuditEntry],
+pub fn entries_of_kind_in_window(
+    entries: &[AuditEntry],
     kind: AuditKind,
     from_ms: Option<i64>,
     to_ms: Option<i64>,
-) -> Result<Vec<&'a AuditEntry>, AuditQueryError> {
+) -> Result<Vec<&AuditEntry>, AuditQueryError> {
     let mut filter = AuditFilter::new().with_kind(kind);
     filter.from_ms = from_ms;
     filter.to_ms = to_ms;
