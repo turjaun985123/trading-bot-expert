@@ -429,9 +429,14 @@ pub fn parse_bn_error_body(input: &str) -> Result<BnErrorBody, BnErrorParseError
     scanner.bump();
     let mut code: Option<i64> = None;
     let mut msg = String::new();
+    let mut after_comma = false;
     loop {
         scanner.skip_ws();
         if scanner.peek() == Some('}') {
+            if after_comma {
+                // Trailing comma: {"code":-1121,} is not valid JSON.
+                return Err(BnErrorParseError::Malformed);
+            }
             scanner.bump();
             break;
         }
@@ -452,10 +457,13 @@ pub fn parse_bn_error_body(input: &str) -> Result<BnErrorBody, BnErrorParseError
         } else {
             scanner.skip_value_at_depth(0)?;
         }
+        after_comma = false;
         scanner.skip_ws();
         match scanner.peek() {
             Some(',') => {
                 scanner.bump();
+                after_comma = true;
+                continue;
             }
             Some('}') => {
                 scanner.bump();
